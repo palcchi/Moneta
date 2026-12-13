@@ -14,3 +14,86 @@ a.btn { text-decoration: none; }
 .deck-stage { touch-action: pan-y; }
 .ticket-stub img { min-width: 140px; }
 @media (max-width:767px) { .container { padding-inline: 13px; } }
+
+:root {
+    --background: #f5f6f9;
+    --ink: #171b2f;
+    --muted: #51596e;
+    --primary: #4c35c9;
+    --paper: #fff;
+    --line: #e5e8f1;
+}
+body { min-height: 100vh; }
+.site-header { background: #fbfcfe; }
+.header-inner { min-height: 72px; }
+.preview-mark { border: 1px solid var(--line); border-radius: 999px; padding: 5px 10px; }
+.main-nav { position: relative; isolation: isolate; border-radius: 16px; }
+.main-nav a[aria-current="page"] { border-radius: 12px; view-transition-name: moneta-nav; }
+.main-content { padding-top: clamp(24px, 4vw, 43px); animation: none; }
+.page-heading h1 { letter-spacing: -.082em; font-size: clamp(2.85rem, 8vw, 5.1rem); }
+.page-heading p { margin-top: 10px; max-width: 43ch; }
+.surface { box-shadow: 0 2px 8px #18203905, 0 18px 42px #18203908; border-radius: 24px; }
+.wallet-panel { background: #edf0fa; border-color: #e1e6f6; }
+.wallet-panel .section-heading { margin-bottom: 5px; }
+.wallet-panel .wallet-deck { width: min(100%, 430px); margin-top: 12px; }
+.wallet-panel .deck-stage { cursor: grab; }
+.wallet-panel .deck-stage:active { cursor: grabbing; }
+.wallet-panel .deck-card { transition: transform .58s cubic-bezier(.2, .75, .25, 1.12), opacity .36s; }
+.wallet-panel .deck-card[data-pos="1"] { --rise: -12px; }
+.wallet-panel .deck-card[data-pos="2"] { --rise: -23px; }
+.wallet-panel .deck-card[data-pos="3"] { --rise: -32px; }
+.deck-controls { margin-top: 10px; gap: 10px; }
+.deck-controls button { cursor: pointer; min-width: 44px; min-height: 44px; }
+.deck-controls output { min-width: 54px; text-align: center; font-variant-numeric: tabular-nums; }
+.card-open { display: block; color: inherit; border-radius: 20px; text-decoration: none; }
+.card-open:hover { color: inherit; text-decoration: none; }
+.card-open:focus-visible { outline-offset: 5px; }
+.widget { padding: clamp(15px, 2vw, 22px); }
+.widget .list-row:last-child { margin-bottom: 0; }
+.collection-card { padding: 10px; }
+.collection-card .card-face { border-radius: 15px; }
+.collection-actions { padding: 9px 0 0; }
+.collection-actions .btn { padding-inline: 11px; }
+.preview-filter { display: flex; flex-direction: column; gap: 5px; }
+.preview-filter label, .preview-filter .muted { margin: 0; }
+.preview-filter .muted:empty { display: none; }
+.preview-filter input { width: 100%; max-width: 430px; }
+.preview-filter input:focus { border-color: var(--primary); }
+.search-exit { pointer-events: none; position: fixed; z-index: 4; margin: 0; }
+.ticket-link { border-radius: 11px; }
+.ticket-link:hover { background: #f3f1fc; }
+.ticket-paper { box-shadow: 0 20px 48px #20275019; }
+.ticket-cover { min-height: 132px; background: radial-gradient(ellipse at 74% 136%, #bbaaff 8%, transparent 74%), linear-gradient(134deg, #202344, #4d36bc); }
+.card-detail { max-width: 500px; margin-inline: auto; }
+.card-detail .page-heading { margin-bottom: 13px; }
+.card-detail h1 { font-size: clamp(2.3rem, 8vw, 3.7rem); }
+.card-detail .surface { padding: 14px; }
+.card-detail .card-face { box-shadow: none; }
+.card-detail .collection-actions { margin-top: 5px; }
+.roll { display: inline-flex; align-items: baseline; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.roller { display: inline-block; vertical-align: bottom; overflow: hidden; position: relative; height: 1.25em; min-width: .63em; text-align: center; line-height: 1.25; }
+.roller > span { display: block; }
+.roller .leaving { position: absolute; inset-inline: 0; top: 0; }
+@keyframes enter-item { from { opacity: 0; translate: 0 12px; scale: .98; } }
+@keyframes enter-page { from { opacity: .1; translate: 0 10px; } }
+@keyframes leave-page { to { opacity: 0; translate: 0 -7px; } }
+::view-transition-old(root) { animation: 135ms ease-out both leave-page; }
+::view-transition-new(root) { animation: 270ms cubic-bezier(.22,.78,.28,1) both enter-page; }
+::view-transition-group(*) { animation-duration: 430ms; animation-timing-function: cubic-bezier(.2,.72,.23,1.04); }
+::view-transition-group(moneta-nav) { animation-duration: 360ms; }
+::view-transition-old(moneta-nav) { animation: 220ms ease-out both leave-page; }
+::view-transition-new(moneta-nav) { animation: 290ms ease-out both enter-page; }
+@media (max-width: 767px) {
+    .header-inner { min-height: 61px; }
+    .main-nav { border-radius: 0; padding-inline: 9px; }
+    .page-heading { margin-bottom: 15px; }
+    .page-heading h1 { font-size: clamp(2.7rem, 12vw, 4rem); }
+    .page-heading p { margin-top: 5px; }
+    .wallet-panel { padding: 12px; }
+    .wallet-panel .section-heading { padding-inline: 3px; }
+    .dashboard-grid, .dashboard-side { gap: 12px; }
+    .surface { border-radius: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: .01ms !important; }
+}
