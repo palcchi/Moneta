@@ -10,7 +10,7 @@
     <link rel="apple-touch-icon" href="<?= base_url('asset/img/moneta-mark.png') ?>">
     <link rel="stylesheet" href="<?= base_url('asset/css/bootstrap.min.css') ?>">
     <link rel="stylesheet" href="<?= base_url('asset/css/moneta.css') ?>">
-    <link rel="stylesheet" href="<?= base_url('asset/css/wallet.css') ?>?v=3">
+    <link rel="stylesheet" href="<?= base_url('asset/css/wallet.css') ?>?v=4">
 </head>
 <body>
     <a class="sr-only sr-only-focusable" href="#konten">Langsung ke konten</a>

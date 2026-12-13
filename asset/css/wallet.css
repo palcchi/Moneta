@@ -234,11 +234,11 @@ button.holo-sticker[aria-pressed="true"] { outline:2px solid #5143a0; outline-of
 .account-panel h1 { margin-bottom:16px; }
 
 /* Tablet follows the mobile wallet; the desktop layout uses two columns. */
-@media (max-width:1023px) {
+@media (max-width:1023px), (pointer:coarse) {
     .dashboard-grid { grid-template-columns:minmax(0,1fr); gap:28px; max-width:560px; margin:auto; }
     .main-nav { position:fixed; inset:auto auto calc(16px + env(safe-area-inset-bottom)) 50%; transform:translateX(-50%); }
 }
-@media (min-width:1024px) {
+@media (min-width:1024px) and (pointer:fine) {
     .container { max-width:1280px; padding-inline:44px; }
     .header-inner { min-height:88px; }
     .main-content { padding-block:36px 80px; }
