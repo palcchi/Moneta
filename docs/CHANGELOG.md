@@ -8,3 +8,10 @@
 - Stiker memiliki skala, rotasi, urutan, urungkan, ulangi, dan reset. Reset mengembalikan susunan terakhir yang tersimpan.
 - MariaDB mendapat kolom nullable `material_options`. Migrasi aditif ada di `application/database/migrations/20261213_card_material.sql`. Terapkan sebelum mengganti controller pada instalasi yang sudah ada. Instalasi baru memakai `application/database/moneta.sql`.
 - Tidak ada dependensi produksi baru. Editor JavaScript hanya dimuat pada halaman tambah/edit.
+
+## Foto kartu dan logo M
+
+- Studio menerima JPG, PNG, dan WebP. Hosting memvalidasi gambar, membuat JPEG hingga 1.280 piksel, dan menyimpan foto dengan akses berbasis kepemilikan kartu.
+- Kartu tanpa foto memakai warna palet yang stabil setelah disimpan, dengan wordmark Moneta dan efek cahaya menyapu yang mengikuti reduced motion.
+- UI stiker dilepas. Susunan lama tetap disimpan di database.
+- Terapkan `application/database/migrations/20261213_card_photo.sql` sebelum mengganti aplikasi. PHP GD diperlukan untuk unggah foto.
