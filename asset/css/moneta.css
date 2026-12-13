@@ -116,7 +116,7 @@ button.text-link { border: 0; padding: 6px 4px; background: transparent; min-hei
 .card-kind { display: block; font-size: .73rem; font-weight: 650; }
 .card-name { display: block; font-size: clamp(1.05rem, 3.9vw, 1.63rem); font-weight: 800; letter-spacing: -.04em; line-height: 1.02; overflow-wrap: anywhere; }
 .card-number { font-size: .84rem; font-weight: 750; white-space: nowrap; padding: 4px 7px; background: var(--face); border-radius: 7px; }
-.card-deck { width: min(100%, 415px); margin: 17px auto 0; }
+.wallet-deck { width: min(100%, 415px); margin: 17px auto 0; }
 .deck-stage { position: relative; padding-top: 33px; aspect-ratio: 1.48; touch-action: pan-y; isolation: isolate; }
 .deck-card {
     position: absolute; inset: 33px 0 auto; opacity: 0; pointer-events: none;
@@ -129,10 +129,10 @@ button.text-link { border: 0; padding: 6px 4px; background: transparent; min-hei
 .deck-card[data-pos="2"] { --rise: -21px; --size: .87; z-index: 2; }
 .deck-card[data-pos="3"] { --rise: -31px; --size: .80; z-index: 1; }
 .deck-card[data-pos="0"], .deck-card[data-pos="1"], .deck-card[data-pos="2"], .deck-card[data-pos="3"] { transform: translateY(var(--rise)) scale(var(--size)); }
-.card-deck:not(.deck-ready) .deck-card { animation: stack-in .63s var(--curve) backwards; }
-.card-deck:not(.deck-ready) .deck-card[data-pos="1"] { animation-delay: .05s; }
-.card-deck:not(.deck-ready) .deck-card[data-pos="2"] { animation-delay: .10s; }
-.card-deck:not(.deck-ready) .deck-card[data-pos="3"] { animation-delay: .15s; }
+.wallet-deck:not(.deck-ready) .deck-card { animation: stack-in .63s var(--curve) backwards; }
+.wallet-deck:not(.deck-ready) .deck-card[data-pos="1"] { animation-delay: .05s; }
+.wallet-deck:not(.deck-ready) .deck-card[data-pos="2"] { animation-delay: .10s; }
+.wallet-deck:not(.deck-ready) .deck-card[data-pos="3"] { animation-delay: .15s; }
 @keyframes stack-in { from { opacity: 0; transform: translateY(25px) scale(.90); } }
 .deck-controls { display: flex; align-items: center; justify-content: center; gap: 13px; margin-top: 11px; color: var(--muted); font-size: .84rem; }
 .icon-button { width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--line); background: white; color: var(--ink); font-size: 1rem; }

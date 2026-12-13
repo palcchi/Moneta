@@ -23,7 +23,7 @@
                 <p>Pakai salah satu dari empat desain Moneta untuk kartu bank atau uang elektronik yang sudah kamu punya.</p>
             </div>
         <?php else: ?>
-            <div class="card-deck" data-deck aria-label="Kartu di dompet">
+            <div class="wallet-deck" data-deck aria-label="Kartu di dompet">
                 <div class="deck-stage" data-deck-stage>
                     <?php foreach ($kartu as $index => $item): ?>
                         <article class="deck-card" data-card data-pos="<?= $index ?>" <?= $index ? 'aria-hidden="true"' : '' ?>>
