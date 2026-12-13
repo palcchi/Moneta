@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f7fb">
+  <title>Moneta · Preview dompet</title>
+  <link rel="icon" href="asset/img/moneta-mark.png">
+  <link rel="apple-touch-icon" href="asset/img/moneta-mark.png">
+  <link rel="stylesheet" href="asset/css/moneta.css">
+  <link rel="stylesheet" href="asset/css/preview.css">
+  <script defer src="asset/js/qrcode.js"></script>
+  <script defer src="asset/js/preview.js"></script>
+</head>
+<body>
+  <a class="skip" href="#konten">Langsung ke konten</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#dompet"><img src="asset/img/moneta-mark.png" width="38" height="38" alt="">Moneta</a>
+      <nav class="main-nav" aria-label="Navigasi utama">
+        <a href="#dompet"><span class="nav-icon icon-wallet" aria-hidden="true"></span>Dompet</a>
+        <a href="#kartu"><span class="nav-icon icon-card" aria-hidden="true"></span>Kartu</a>
+        <a href="#tiket"><span class="nav-icon icon-ticket" aria-hidden="true"></span>Tiket</a>
+        <a href="#catatan"><span class="nav-icon icon-notes" aria-hidden="true"></span>Catatan</a>
+      </nav>
+      <span class="preview-mark">Preview interaktif</span>
+    </div>
+  </header>
+  <main id="konten" class="container main-content"></main>
+  <noscript>Aktifkan JavaScript untuk mencoba preview Moneta.</noscript>
+  <template id="card-template">
+    <div class="card-face">
+      <div class="card-decoration" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="card-top"><span class="card-issuer"></span><img src="asset/img/moneta-mark.png" width="35" height="35" alt=""></div>
+      <div class="card-bottom"><div><span class="card-kind"></span><strong class="card-name"></strong></div><span class="card-number"></span></div>
+    </div>
+  </template>
+</body>
+</html>

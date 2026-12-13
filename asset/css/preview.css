@@ -1,0 +1,16 @@
+.container { width: 100%; padding-inline: 16px; margin-inline: auto; }
+.skip { position: fixed; top: 0; left: 0; z-index: 15; background: white; padding: 8px; transform: translateY(-110%); }
+.skip:focus { transform: translateY(0); }
+a.btn { text-decoration: none; }
+.btn { border: 1px solid transparent; cursor: pointer; font-family: inherit; }
+.preview-mark { color: var(--muted); font-size: .76rem; font-weight: 700; }
+.preview-filter { margin-bottom: 16px; }
+.preview-filter label { display: block; margin-bottom: 5px; }
+.preview-filter input { width: min(100%, 400px); padding-inline: 12px; }
+.preview-filter .muted { margin: 6px 0 0; }
+[data-favorite] { cursor: pointer; }
+[data-favorite][aria-pressed="true"] { background: var(--primary-tint); color: var(--primary-dark); }
+.collection-actions { justify-content: space-between; }
+.deck-stage { touch-action: pan-y; }
+.ticket-stub img { min-width: 140px; }
+@media (max-width:767px) { .container { padding-inline: 13px; } }
