@@ -117,9 +117,9 @@ body { font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-
     --index: 0;
     --glide: 460ms cubic-bezier(.22,.82,.21,1);
 }
-.main-nav:has(a:nth-child(2)[aria-current]) { --index: 1; }
-.main-nav:has(a:nth-child(3)[aria-current]) { --index: 2; }
-.main-nav:has(a:nth-child(4)[aria-current]) { --index: 3; }
+.main-nav:has(a:nth-of-type(2)[aria-current]) { --index: 1; }
+.main-nav:has(a:nth-of-type(3)[aria-current]) { --index: 2; }
+.main-nav:has(a:nth-of-type(4)[aria-current]) { --index: 3; }
 .dock-indicator {
     position: absolute;
     pointer-events: none;
@@ -166,3 +166,5 @@ body { background: var(--background); }
     @view-transition { navigation: none; }
     .wallet-deck .deck-card, .deck-card .card-decoration { animation:none !important; transition:none; }
 }
+
+::view-transition { pointer-events: none; }
