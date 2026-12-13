@@ -1,10 +1,10 @@
 'use strict';
 
 const cards = [
-    { id: 'tide', issuer: 'BCA', name: 'Kartu harian', kind: 'Kartu bank', last: '4218' },
+    { id: 'tide', issuer: 'BCA', name: 'Kartu harian', kind: 'Kartu bank', network: 'Visa', last: '4218' },
     { id: 'pulse', issuer: 'Mandiri', name: 'Transportasi', kind: 'Uang elektronik', last: '0073' },
     { id: 'bloom', issuer: 'GoPay', name: 'Jajan & kopi', kind: 'Uang elektronik', last: '6910' },
-    { id: 'ink', issuer: 'Jenius', name: 'Belanja online', kind: 'Kartu bank', last: '5302' },
+    { id: 'ink', issuer: 'Jenius', name: 'Belanja online', kind: 'Kartu bank', network: 'Mastercard', last: '5302' },
     { id: 'daily', theme: 'pulse', issuer: 'BRI', name: 'Dana darurat', kind: 'Kartu bank', last: '1689' },
     { id: 'metro', theme: 'ink', issuer: 'Flazz', name: 'Perjalanan', kind: 'Uang elektronik', last: '9041' },
     { id: 'cash', theme: 'bloom', issuer: 'BNI', name: 'Tabungan', kind: 'Kartu bank', last: '5106' }
@@ -106,23 +106,21 @@ function markup(html) {
     return template.content.firstElementChild;
 }
 
-const artwork = Object.fromEntries(Object.entries({
-    tide: '<path d="M100 0a100 100 0 0 0 0 200V0M200 0a100 100 0 0 0 0 200V0"/><circle cx="300" cy="100" r="100"/>',
-    ink: '<path d="M0 200 100 0h76L76 200zM112 200 212 0h76L188 200zM224 200 324 0h76L300 200z"/>',
-    bloom: '<path d="M0 0q100 0 100 100Q100 0 200 0q0 100-100 100 100 0 100 100-100 0-100-100 0 100-100 100 0-100 100-100Q0 100 0 0"/><circle cx="300" cy="100" r="100" fill="none" stroke="currentColor" stroke-width="90" transform="translate(93 31) scale(.69)"/>',
-    pulse: '<path d="M0 0h100v100H0zm0 100h100v100a100 100 0 0 1-100-100M100 0a100 100 0 0 1 100 100h-100zm0 200a100 100 0 0 1 100-100v100zM200 0h200L200 200z"/>'
-}).map(([key, paths]) => [key, '<svg viewBox="0 0 400 200" preserveAspectRatio="none" fill="currentColor">' + paths + '</svg>']));
+const shades = {
+    tide:'#912348', pulse:'#344d42', bloom:'#684073', ink:'#2f3e68',
+    daily:'#845a40', metro:'#235a61', cash:'#714b55'
+};
 
 function face(card) {
     const element = document.querySelector('#card-template').content.firstElementChild.cloneNode(true);
-    element.classList.add('theme-' + (card.theme || card.id));
     element.dataset.card = card.id;
-    element.querySelector('.card-decoration').innerHTML = artwork[card.theme || card.id];
+    element.style.setProperty('--accent', shades[card.id]);
+    element.querySelector('.card-chip').hidden = card.kind !== 'Kartu bank';
     element.style.viewTransitionName = 'card-' + card.id;
     element.querySelector('.card-issuer').textContent = card.issuer;
     element.querySelector('.card-kind').textContent = card.kind;
     element.querySelector('.card-name').textContent = card.name;
-    element.querySelector('.card-number').textContent = '•• ' + card.last;
+    element.querySelector('.card-number').textContent = ((card.network !== undefined) ? card.network + ' · ' : '') + '•• ' + card.last;
     return element;
 }
 
@@ -229,13 +227,16 @@ function home() {
         <div class="dashboard-grid">
             <section class="wallet-panel">
                 <div class="hero">
-                    <h1>Kelola<br><span>Kartumu</span></h1>
-                    <a href="#kartu" aria-label="Cari kartu"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg></a>
+                    <h1>Dompet <span>Moneta</span></h1>
+                </div>
+                <div class="wallet-overview">
+                    <div><h2>Total saldo</h2><p class="balance-unlinked">Belum terhubung</p><p>Pratinjau dengan kartu contoh.</p></div>
+                    <div class="wallet-overview-actions"><a class="btn btn-secondary" href="#kartu">Lihat kartu</a><a class="btn btn-secondary" href="#tiket">Tiket QR</a></div>
                 </div>
             </section>
             <div class="dashboard-side">
                 <section class="widget"><div class="section-heading"><h2>Tiket terdekat</h2><a class="text-link" href="#tiket">Semua ↗︎</a></div></section>
-                <section class="widget"><div class="section-heading"><h2>Catatan terbaru</h2><a class="text-link" href="#catatan">Semua ↗︎</a></div></section>
+                <section class="widget"><div class="section-heading"><h2>Aktivitas contoh</h2><a class="text-link" href="#catatan">Semua ↗︎</a></div></section>
             </div>
         </div>`);
     grid.querySelector('.wallet-panel').append(deck());
@@ -308,7 +309,6 @@ function collection(id) {
 function noteRow() {
     const row = markup('<div class="list-row"><span class="list-icon note-icon" aria-hidden="true">↗︎</span><span class="list-main"><strong>Makan siang</strong><small>Kartu harian · Catatan contoh</small></span><span class="amount" role="img"></span></div>');
     const amount = row.querySelector('.amount');
-    if (!motion.matches) amount.dataset.value = '−Rp00.000';
     rollingNumber(amount, '−Rp28.000', 1, 'Pengeluaran Rp28.000');
     return row;
 }
@@ -352,11 +352,12 @@ function render() {
     if (selected === 'kartu') collection(id);
     else if (selected === 'tiket') ticketPage(id);
     else if (selected === 'catatan') {
-        title('Catatan', 'Riwayat pengeluaran yang dicatat sendiri.');
+        title('Aktivitas', 'Riwayat contoh untuk pratinjau.');
         const panel = markup('<section class="surface data-panel"></section>');
         panel.append(noteRow());
         main.append(panel);
     } else home();
+    document.dispatchEvent(new Event('moneta:render'));
     window.scrollTo(0, 0);
 }
 
