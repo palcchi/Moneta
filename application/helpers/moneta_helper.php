@@ -60,52 +60,13 @@ function tanggal_moneta($tanggal)
     return $waktu->format('j') . ' ' . $bulan[(int) $waktu->format('n') - 1] . ' ' . $waktu->format('Y');
 }
 
-function stiker_moneta()
+function palet_kartu()
 {
-    return array(
-        'star' => 'Nova', 'planet' => 'Orbit', 'smile' => 'Disco',
-        'diamond' => 'Crystal', 'bolt' => 'Voltage', 'moon' => 'Lunar',
-        'flower' => 'Bloom', 'wave' => 'Flare', 'heart' => 'Love', 'crown' => 'Royal'
-    );
+    return array('#233831', '#29344b', '#4b3336', '#40364b', '#594432', '#163a48', '#3a4533');
 }
 
-function stiker_kartu($json)
+function warna_kartu_acak()
 {
-    $items = json_decode((string) $json, TRUE);
-    $hasil = array();
-    if (!is_array($items)) {
-        return $hasil;
-    }
-
-    $katalog = stiker_moneta();
-    foreach ($items as $item) {
-        if (!is_array($item) || !is_string($item['id'] ?? NULL)
-            || !isset($katalog[$item['id']])
-            || !is_int($item['x'] ?? NULL) || !is_int($item['y'] ?? NULL)) {
-            continue;
-        }
-
-        $hasil[$item['id']] = array(
-            'id' => $item['id'],
-            'x' => max(9, min(91, $item['x'])),
-            'y' => max(15, min(85, $item['y'])),
-            'scale' => is_int($item['scale'] ?? NULL) ? max(60, min(140, $item['scale'])) : 100,
-            'angle' => is_int($item['angle'] ?? NULL) ? max(-180, min(180, $item['angle'])) : 0
-        );
-    }
-    return array_values($hasil);
-}
-
-function material_kartu($values = NULL)
-{
-    if (is_string($values)) {
-        $values = json_decode($values, TRUE);
-    }
-    $color = $values['color'] ?? '';
-    $result = array('color' => is_string($color) && preg_match('/^#[0-9a-f]{6}$/iD', $color) ? $color : '#b7c2d9');
-    foreach (array('direction' => array(360, 35), 'reflection' => array(100, 45), 'motion' => array(100, 45)) as $key => $range) {
-        $value = filter_var($values[$key] ?? NULL, FILTER_VALIDATE_INT);
-        $result[$key] = $value === FALSE ? $range[1] : max(0, min($range[0], $value));
-    }
-    return $result;
+    $palet = palet_kartu();
+    return $palet[random_int(0, count($palet) - 1)];
 }

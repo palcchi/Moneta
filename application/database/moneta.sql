@@ -43,3 +43,9 @@ CREATE TABLE IF NOT EXISTS tiket_wallet (
     UNIQUE KEY idx_kode_wallet (pemilik, sidik_kode),
     INDEX idx_tiket_wallet (pemilik, arsip, id_tiket)
 ) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS foto_kartu_wallet (
+    id_kartu INT UNSIGNED PRIMARY KEY,
+    revisi CHAR(16) NOT NULL,
+    gambar MEDIUMBLOB NOT NULL,
+    FOREIGN KEY (id_kartu) REFERENCES kartu_wallet(id_kartu) ON DELETE CASCADE
+) ENGINE=InnoDB;

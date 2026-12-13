@@ -196,29 +196,6 @@ body { background: var(--background); }
     background:linear-gradient(145deg,#ffffff18,transparent 35%,#0003 75%,#ffffff2b);
 }
 @keyframes turn-metal { to { transform:rotate(1turn); } }
-.card-stickers { position:absolute; inset:0; z-index:3; pointer-events:none; }
-.holo-sticker,.sticker-option {
-    --holo:linear-gradient(145deg,#fff 7%,#c0b7ff 24%,#76dfeb 40%,#f7ffd2 54%,#f9b8e8 71%,#949aff 90%);
-    display:grid; place-items:center; color:#252446; background:var(--holo); background-size:170% 170%;
-    border:1px solid #fff; box-shadow:inset 0 0 0 2px #fff6,0 3px 8px #17182e54;
-    border-radius:35%; line-height:1; font-weight:800;
-}
-.holo-sticker {
-    position:absolute; left:var(--x); top:var(--y); translate:-50% -50%;
-    width:12cqw; aspect-ratio:1; font-size:7cqw; padding:0;
-}
-button.holo-sticker,.sticker-option { pointer-events:auto; touch-action:none; cursor:grab; }
-button.holo-sticker[aria-pressed="true"] { outline:2px solid #5143a0; outline-offset:2px; }
-.sticker-option { width:42px; height:42px; font-size:22px; }
-.sticker-ghost { position:fixed; z-index:50; translate:-50% -50%; pointer-events:none; rotate:-9deg; }
-.sticker-snap { animation:stick-down .52s cubic-bezier(.26,.85,.3,1.15) both; }
-@keyframes stick-down {
-    0% { scale:1.65; rotate:-18deg; background-position:100% 0; filter:drop-shadow(0 12px 8px #16173360); }
-    63% { scale:.89; rotate:5deg; background-position:0 100%; }
-    100% { scale:1; rotate:0; background-position:40% 60%; }
-}
-.sticker-palette { display:grid; grid-template-columns:repeat(5,42px); gap:9px; margin-block:12px; }
-.sticker-tools { padding-block:12px; }
 .studio-grid { display:grid; gap:24px; }
 .studio-preview h2 { margin:0 0 14px; }
 .finish-picker label { margin-inline-end:16px; font-weight:500; }
@@ -254,7 +231,7 @@ button.holo-sticker[aria-pressed="true"] { outline:2px solid #5143a0; outline-of
     .studio-grid { grid-template-columns:minmax(300px,.95fr) minmax(0,1.05fr); gap:36px; }
 }
 @media(prefers-reduced-motion:reduce) {
-    .metal-sheen,.sticker-snap { animation:none; }
+    .metal-sheen { animation:none; }
     ::view-transition-group(*) { animation-duration:.01ms; }
 }
 

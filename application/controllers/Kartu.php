@@ -30,6 +30,21 @@ class Kartu extends CI_Controller
         $this->load->view('v_footer');
     }
 
+    public function foto($id, $revisi)
+    {
+        if (!ctype_digit((string) $id) || !preg_match('/^[a-f0-9]{16}$/D', $revisi)) {
+            show_404();
+        }
+        $foto = $this->m_kartu->foto($id, $revisi);
+        if (!$foto) {
+            show_404();
+        }
+        $this->output->set_content_type('image/jpeg')
+            ->set_header('Cache-Control: private, no-store')
+            ->set_header('X-Content-Type-Options: nosniff')
+            ->set_output($foto->gambar);
+    }
+
     public function tambah()
     {
         $this->form_kartu();
@@ -75,11 +90,9 @@ class Kartu extends CI_Controller
         $this->form_validation->set_rules('penerbit', 'Penerbit', 'trim|required|max_length[40]');
         $this->form_validation->set_rules('jenis', 'Jenis kartu', 'required|in_list[bank,emoney,lainnya]');
         $this->form_validation->set_rules('digit_akhir', 'Empat digit terakhir', 'trim|exact_length[4]|numeric');
-        $this->form_validation->set_rules('finish', 'Bahan', 'required|in_list[black,silver]');
-        $this->form_validation->set_rules('accent', 'Warna', 'required|regex_match[/^#[0-9a-fA-F]{6}$/D]');
 
         if (!$this->form_validation->run()) {
-            $this->form_kartu($kartu, 'Periksa nama, penerbit, dan pilihan desain. Nomor kartu cukup empat digit terakhir.');
+            $this->form_kartu($kartu, 'Periksa nama, penerbit, dan jenis kartu. Nomor kartu cukup empat digit terakhir.');
             return;
         }
 
@@ -95,23 +108,18 @@ class Kartu extends CI_Controller
             'jenis' => $this->input->post('jenis'),
             'digit_akhir' => $digit,
             'template' => $kartu->template ?? 'ink',
-            'finish' => $this->input->post('finish'),
-            'accent' => $this->input->post('accent'),
-            'material_options' => json_encode(material_kartu($this->input->post('material')))
+            'accent' => $kartu->accent ?? warna_kartu_acak()
         );
 
-        if ($kartu) {
-            $stickers = $this->input->post('stickers');
-            if (!is_string($stickers) || strlen($stickers) > 1800) {
-                $this->form_kartu($kartu, 'Susunan stiker tidak valid.');
-                return;
-            }
-            $data['stickers'] = json_encode(stiker_kartu($stickers));
+        try {
+            $foto = $this->siapkan_foto($_FILES['foto_kartu'] ?? NULL);
+        } catch (RuntimeException $error) {
+            $this->form_kartu($kartu, $error->getMessage());
+            return;
         }
 
-        $berhasil = $kartu
-            ? $this->m_kartu->update_data($kartu->id_kartu, $data)
-            : $this->m_kartu->insert_data($data);
+        $berhasil = $this->m_kartu->simpan_personalisasi($kartu->id_kartu ?? NULL, $data, $foto,
+            $this->input->post('hapus_foto') === '1');
 
         if (!$berhasil) {
             $this->form_kartu($kartu, 'Kartu gagal disimpan. Coba lagi.');
@@ -120,6 +128,42 @@ class Kartu extends CI_Controller
 
         $this->session->set_flashdata('sukses', $kartu ? 'Perubahan kartu disimpan.' : 'Kartu disimpan ke dompet.');
         redirect($kartu ? 'kartu/detail/'.$kartu->id_kartu : 'kartu');
+    }
+
+    private function siapkan_foto($file)
+    {
+        if (!$file || ($file['error'] ?? NULL) === UPLOAD_ERR_NO_FILE) {
+            return NULL;
+        }
+        if (($file['error'] ?? NULL) !== UPLOAD_ERR_OK || !is_string($file['tmp_name'] ?? NULL)
+            || !is_uploaded_file($file['tmp_name']) || filesize($file['tmp_name']) > 5 * 1024 * 1024) {
+            throw new RuntimeException('Foto gagal diunggah. Maksimal 5 MB.');
+        }
+        $ukuran = @getimagesize($file['tmp_name']);
+        if (!$ukuran || !in_array($ukuran[2], array(IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP), TRUE)
+            || $ukuran[0] < 1 || $ukuran[1] < 1 || $ukuran[0] * $ukuran[1] > 16000000) {
+            throw new RuntimeException('Pilih foto JPG, PNG, atau WebP dengan resolusi hingga 16 megapiksel.');
+        }
+        if (!function_exists('imagecreatefromstring') || !function_exists('imagejpeg')) {
+            throw new RuntimeException('Pemroses foto belum tersedia di hosting.');
+        }
+        $gambar = @imagecreatefromstring(file_get_contents($file['tmp_name']));
+        if (!$gambar) {
+            throw new RuntimeException('Foto tidak bisa dibaca. Coba pilih foto lain.');
+        }
+        $skala = min(1, 1280 / max($ukuran[0], $ukuran[1]));
+        $lebar = max(1, (int) round($ukuran[0] * $skala));
+        $tinggi = max(1, (int) round($ukuran[1] * $skala));
+        $kanvas = imagecreatetruecolor($lebar, $tinggi);
+        imagefill($kanvas, 0, 0, imagecolorallocate($kanvas, 255, 255, 255));
+        imagecopyresampled($kanvas, $gambar, 0, 0, 0, 0, $lebar, $tinggi, $ukuran[0], $ukuran[1]);
+        ob_start();
+        $berhasil = imagejpeg($kanvas, NULL, 83);
+        $jpeg = ob_get_clean();
+        if (!$berhasil || $jpeg === '' || strlen($jpeg) > 1024 * 1024) {
+            throw new RuntimeException('Foto belum bisa disimpan. Coba foto dengan ukuran lebih kecil.');
+        }
+        return $jpeg;
     }
 
     private function ambil_kartu($id)

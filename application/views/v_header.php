@@ -6,19 +6,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#f5f5f2">
     <title><?= html_escape($title) ?> · Moneta</title>
-    <link rel="icon" type="image/png" href="<?= base_url('asset/img/moneta-mark.png') ?>">
-    <link rel="apple-touch-icon" href="<?= base_url('asset/img/moneta-mark.png') ?>">
+    <link rel="icon" type="image/svg+xml" href="<?= base_url('asset/img/moneta-m.svg') ?>">
+    <link rel="apple-touch-icon" href="<?= base_url('asset/img/moneta-touch.png') ?>">
     <link rel="stylesheet" href="<?= base_url('asset/css/bootstrap.min.css') ?>">
     <link rel="stylesheet" href="<?= base_url('asset/css/moneta.css') ?>">
     <link rel="stylesheet" href="<?= base_url('asset/css/wallet.css') ?>?v=5">
-    <link rel="stylesheet" href="<?= base_url('asset/css/workspace.css') ?>?v=2">
+    <link rel="stylesheet" href="<?= base_url('asset/css/workspace.css') ?>?v=3">
 </head>
 <body>
     <a class="sr-only sr-only-focusable" href="#konten">Langsung ke konten</a>
     <header class="site-header">
         <div class="container header-inner">
-            <a class="brand" href="<?= site_url() ?>">
-                <img src="<?= base_url('asset/img/moneta-mark.png') ?>" width="38" height="38" alt="">Moneta
+            <a class="brand" aria-label="Moneta" href="<?= site_url() ?>">
+                <img src="<?= base_url('asset/img/moneta-m.svg') ?>" width="38" height="38" alt=""><span aria-hidden="true">oneta</span>
             </a>
             <nav class="main-nav" aria-label="Navigasi utama">
                 <span class="dock-indicator" aria-hidden="true"></span>

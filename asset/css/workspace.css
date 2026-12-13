@@ -103,27 +103,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .studio-panel { max-width:none; }
 .studio-title p { margin:4px 0 var(--space-6); }
 .studio-grid { gap:var(--space-6); }
-.material-controls { margin-bottom:var(--space-4); }
-.material-controls summary { padding-block:var(--space-3); cursor:pointer; font-weight:650; }
-.material-controls label, .sticker-inspector label { display:block; margin:var(--space-2) 0 0; }
-.material-controls input, .sticker-inspector input { width:100%; min-height:32px; accent-color:var(--primary); }
 .studio-preview { min-width:0; }
 .studio-preview .card-metal { max-width:550px; margin-inline:auto; }
-.sticker-tools { padding:var(--space-4) 0 0; }
-.sticker-palette { grid-template-columns:repeat(5,44px); gap:var(--space-2); }
-.sticker-option,.holo-sticker {
-    border:none; background:transparent; box-shadow:none; padding:0; border-radius:8px;
-}
-.sticker-option { width:44px; height:44px; background:#eef0eb; }
-.sticker-option:hover { background:#e2e8e0; }
-.holo-sticker {
-    width:clamp(26px,12cqw,70px); height:auto; min-height:0; aspect-ratio:1;
-    transform:rotate(var(--sticker-angle,0deg)) scale(var(--sticker-scale,100%));
-}
-.holo-sticker img, .sticker-option img { width:100%; height:100%; pointer-events:none; filter:drop-shadow(0 2px 2px #17182e65); }
-.sticker-option img { width:76%; height:76%; }
-.sticker-history { display:flex; flex-wrap:wrap; gap:var(--space-2); }
-.sticker-inspector { border-top:1px solid var(--line); margin-top:var(--space-3); padding-top:var(--space-3); }
 .studio-save {
     display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-2);
     padding-top:var(--space-4); margin-top:var(--space-4); border-top:1px solid var(--line);
@@ -139,8 +120,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 @media (max-width:390px) {
     .workspace-heading { align-items:flex-start; }
     .workspace-heading .btn { padding-inline:10px; }
-    .sticker-palette { grid-template-columns:repeat(5,minmax(0,44px)); }
-    .sticker-option { width:100%; }
 }
 @media(min-width:1024px) and (pointer:fine) {
     body { padding-left:var(--sidebar-width); }
@@ -180,4 +159,41 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 @media (prefers-reduced-motion:reduce) {
     .btn:active,.card-open:active .card-metal { scale:1; }
     .card-metal .metal-sheen { animation:none; }
+}
+
+.site-header .brand { gap:0; font-size:1.52rem; letter-spacing:-.065em; }
+.site-header .brand img { width:34px; height:34px; border-radius:0; filter:none; margin-right:-2px; }
+.site-header .brand span { line-height:1; }
+.card-face.card-photo { color:#fff; background:var(--accent,#233831); border-color:#ffffff38; display:flex; overflow:hidden; }
+.card-photo-image { position:absolute; inset:0; z-index:-1; width:100%; height:100%; object-fit:cover; }
+.card-photo.card-metal .metal-sheen {
+    inset:-25%; z-index:1; opacity:0;
+    background:linear-gradient(112deg,transparent 38%,#ffffff0a 44%,#ffffff69 50%,#ffffff0a 56%,transparent 62%);
+    animation:card-light-sweep 1.45s cubic-bezier(.22,.75,.22,1) 1 both;
+}
+.card-open:hover .card-photo.card-in-view .metal-sheen,
+.card-open:focus-visible .card-photo.card-in-view .metal-sheen { animation:card-light-sweep-hover 1.2s ease-out 1 both; }
+.card-photo.card-metal::before { background:linear-gradient(180deg,#000b,transparent 35% 58%,#000c); }
+.card-photo.card-metal::after { display:none; }
+.card-mark { background:#ffffffea; border-radius:7px !important; }
+.card-wordmark {
+    font-size:clamp(1.4rem,15cqw,5rem); font-weight:650; letter-spacing:-.087em; line-height:1;
+    position:absolute; inset:0; display:grid; place-items:center; pointer-events:none; z-index:1;
+}
+.has-photo .card-wordmark { display:none; }
+.photo-controls input[type=file] { display:block; width:100%; min-height:44px; }
+.photo-remove { display:flex; align-items:center; gap:8px; min-height:44px; }
+@keyframes card-light-sweep {
+    from { opacity:0; transform:translateX(-54%); }
+    18%, 68% { opacity:.8; }
+    to { opacity:0; transform:translateX(54%); }
+}
+@keyframes card-light-sweep-hover {
+    from { opacity:0; transform:translateX(-54%); }
+    18%, 68% { opacity:.8; }
+    to { opacity:0; transform:translateX(54%); }
+}
+@media(prefers-reduced-motion:reduce) {
+    .card-photo.card-metal .metal-sheen, .card-open:hover .card-photo.card-metal .metal-sheen,
+    .card-open:focus-visible .card-photo.card-metal .metal-sheen { animation:none; }
 }
