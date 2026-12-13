@@ -8,7 +8,7 @@
     <?php endif; ?>
     <script defer src="<?= base_url('asset/js/moneta.js') ?>?v=4"></script>
     <?php if ($this->router->class === 'kartu' && in_array($this->router->method, array('edit','tambah','insert','update'), TRUE)): ?>
-        <script defer src="<?= base_url('asset/js/card-editor.js') ?>?v=2"></script>
+        <script defer src="<?= base_url('asset/js/card-editor.js') ?>?v=3"></script>
     <?php endif; ?>
 </body>
 </html>
