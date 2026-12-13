@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS kartu_wallet (
     finish ENUM('black', 'silver') NOT NULL DEFAULT 'black',
     accent CHAR(7) NOT NULL DEFAULT '#8c79ff',
     stickers TEXT DEFAULT NULL,
+    material_options VARCHAR(250) DEFAULT NULL,
     arsip TINYINT(1) NOT NULL DEFAULT 0,
     INDEX idx_kartu_wallet (pemilik, arsip, id_kartu)
 ) ENGINE=InnoDB;
