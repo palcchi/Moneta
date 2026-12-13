@@ -11,14 +11,15 @@
     <link rel="stylesheet" href="<?= base_url('asset/css/bootstrap.min.css') ?>">
     <link rel="stylesheet" href="<?= base_url('asset/css/moneta.css') ?>">
     <link rel="stylesheet" href="<?= base_url('asset/css/wallet.css') ?>?v=5">
-    <link rel="stylesheet" href="<?= base_url('asset/css/workspace.css') ?>?v=3">\n    <link rel="stylesheet" href="<?= base_url('asset/css/orbit.css') ?>?v=1">
+    <link rel="stylesheet" href="<?= base_url('asset/css/workspace.css') ?>?v=3">
+    <link rel="stylesheet" href="<?= base_url('asset/css/orbit.css') ?>?v=1">
 </head>
 <body>
     <a class="sr-only sr-only-focusable" href="#konten">Langsung ke konten</a>
     <header class="site-header">
         <div class="container header-inner">
             <a class="brand" aria-label="Moneta" href="<?= site_url() ?>">
-                <img src="<?= base_url('asset/img/moneta-m.svg') ?>" width="38" height="38" alt=""><span aria-hidden="true">moneta</span>
+                <img src="<?= base_url('asset/img/moneta-orbit.svg') ?>" width="38" height="38" alt=""><span aria-hidden="true">moneta</span>
             </a>
             <nav class="main-nav" aria-label="Navigasi utama">
                 <span class="dock-indicator" aria-hidden="true"></span>
