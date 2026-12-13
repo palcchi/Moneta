@@ -7,13 +7,13 @@
         <?php if (!$kartu): ?>
             <div class="wallet-empty">
                 <div class="sample-deck" aria-hidden="true">
-                    <div class="sample-card theme-ink"></div>
-                    <div class="sample-card theme-tide"></div>
-                    <div class="sample-card theme-bloom"></div>
-                    <div class="sample-card theme-pulse"><div class="card-decoration"><i></i><i></i><i></i></div><img src="<?= base_url('asset/img/moneta-mark.png') ?>" width="37" height="37" alt=""></div>
+                    <div class="sample-card sample-black"></div>
+                    <div class="sample-card sample-silver"></div>
+                    <div class="sample-card sample-black"></div>
+                    <div class="sample-card sample-silver"><img src="<?= base_url('asset/img/moneta-mark.png') ?>" width="37" height="37" alt=""></div>
                 </div>
                 <h3>Tambahkan kartu pertamamu</h3>
-                <p>Pakai salah satu dari empat desain Moneta untuk kartu bank atau uang elektronik yang sudah kamu punya.</p>
+                <p>Simpan kartu bank atau uang elektronik yang sudah kamu punya, lalu atur tampilannya.</p>
                 <a class="btn btn-primary" href="<?= site_url('kartu/tambah') ?>">Tambah kartu</a>
             </div>
         <?php else: ?>
@@ -21,10 +21,9 @@
                 <div class="deck-stage" data-deck-stage>
                     <?php foreach ($kartu as $index => $item): ?>
                         <article class="deck-card" data-card data-pos="<?= $index ?>" style="--position:0;--depth:0" <?= $index ? 'aria-hidden="true"' : '' ?>>
-                            <?php $this->load->view('kartu/v_kartu_visual', array(
-                                'warna' => $item->template, 'penerbit' => $item->penerbit,
-                                'label_jenis' => jenis_kartu()[$item->jenis], 'nama' => $item->nama_kartu, 'digit' => $item->digit_akhir
-                            )); ?>
+                            <a class="card-open" href="<?= site_url('kartu/detail/'.$item->id_kartu) ?>">
+                                <?php $this->load->view('kartu/v_kartu_visual', array('item' => $item)); ?>
+                            </a>
                         </article>
                     <?php endforeach; ?>
                 </div>
@@ -41,6 +40,13 @@
     </section>
 
     <div class="dashboard-side">
+        <section class="surface widget wallet-summary">
+            <h2>Ringkasan dompet</h2>
+            <div class="wallet-summary-body">
+                <p><strong><?= count($kartu) ?></strong><span>Kartu aktif</span></p>
+                <a class="btn btn-secondary" href="<?= site_url('kartu') ?>">Kelola kartu</a>
+            </div>
+        </section>
         <section class="surface widget">
             <div class="section-heading">
                 <h2>Tiket saya</h2>
@@ -53,19 +59,6 @@
                 <p class="muted">Simpan QR tiket dari kamera atau foto.</p>
             <?php endif; ?>
             <a class="btn btn-secondary" href="<?= site_url('tiket/tambah') ?>">Scan tiket <span aria-hidden="true">↗</span></a>
-        </section>
-        <section class="surface widget">
-            <div class="section-heading">
-                <h2>Catatan terbaru</h2>
-                <a class="text-link" href="<?= site_url('transaksi') ?>">Lihat semua <span aria-hidden="true">↗</span></a>
-            </div>
-            <?php foreach ($catatan as $item): ?>
-                <?php $this->load->view('transaksi/v_catatan_ringkas', array('item' => $item)); ?>
-            <?php endforeach; ?>
-            <?php if (!$catatan): ?>
-                <p class="muted">Catat pengeluaran atau uang masuk dari kartumu.</p>
-            <?php endif; ?>
-            <a class="btn btn-secondary" href="<?= site_url('transaksi/tambah') ?>">Tambah catatan</a>
         </section>
     </div>
 </div>

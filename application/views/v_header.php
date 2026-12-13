@@ -10,7 +10,7 @@
     <link rel="apple-touch-icon" href="<?= base_url('asset/img/moneta-mark.png') ?>">
     <link rel="stylesheet" href="<?= base_url('asset/css/bootstrap.min.css') ?>">
     <link rel="stylesheet" href="<?= base_url('asset/css/moneta.css') ?>">
-    <link rel="stylesheet" href="<?= base_url('asset/css/wallet.css') ?>?v=2">
+    <link rel="stylesheet" href="<?= base_url('asset/css/wallet.css') ?>?v=3">
 </head>
 <body>
     <a class="sr-only sr-only-focusable" href="#konten">Langsung ke konten</a>
@@ -21,7 +21,7 @@
             </a>
             <nav class="main-nav" aria-label="Navigasi utama">
                 <span class="dock-indicator" aria-hidden="true"></span>
-                <?php foreach (array('dashboard' => array('Dompet', 'wallet'), 'kartu' => array('Kartu', 'card'), 'tiket' => array('Tiket', 'ticket'), 'transaksi' => array('Catatan', 'notes')) as $route => $menu): ?>
+                <?php foreach (array('dashboard' => array('Dompet', 'wallet'), 'kartu' => array('Kartu', 'card'), 'tiket' => array('Tiket', 'ticket'), 'auth' => array('Akun', 'account')) as $route => $menu): ?>
                     <a href="<?= site_url($route) ?>" <?= strtolower($this->router->class) === $route ? 'aria-current="page"' : '' ?>>
                         <span class="nav-icon icon-<?= $menu[1] ?>" aria-hidden="true"></span><?= $menu[0] ?>
                     </a>
@@ -30,13 +30,6 @@
         </div>
     </header>
     <main id="konten" class="container main-content">
-        <?php if ($this->session->userdata('google_wallet_owner')): ?>
-            <?= form_open('auth/keluar') ?>
-                <button class="btn btn-secondary" type="submit">Keluar akun Google</button>
-            <?= form_close() ?>
-        <?php elseif (is_https() && parse_url(MONETA_SETTINGS['GOOGLE_REDIRECT_URI'] ?? '', PHP_URL_HOST) === $this->input->server('HTTP_HOST') && !empty(MONETA_SETTINGS['GOOGLE_CLIENT_ID'])): ?>
-            <a class="btn btn-secondary" href="<?= site_url('auth/google') ?>">Masuk dengan Google</a>
-        <?php endif; ?>
         <?php foreach (array('sukses' => 'success', 'gagal' => 'danger') as $jenis_pesan => $kelas_pesan): ?>
             <?php $pesan = $this->session->flashdata($jenis_pesan); ?>
             <?php if ($pesan): ?>

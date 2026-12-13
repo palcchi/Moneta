@@ -1,0 +1,4 @@
+ALTER TABLE kartu_wallet
+    ADD COLUMN IF NOT EXISTS finish ENUM('black', 'silver') NOT NULL DEFAULT 'black',
+    ADD COLUMN IF NOT EXISTS accent CHAR(7) NOT NULL DEFAULT '#8c79ff',
+    ADD COLUMN IF NOT EXISTS stickers TEXT DEFAULT NULL;
