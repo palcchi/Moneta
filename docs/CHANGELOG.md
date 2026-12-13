@@ -15,3 +15,11 @@
 - Kartu tanpa foto memakai warna palet yang stabil setelah disimpan, dengan wordmark Moneta dan efek cahaya menyapu yang mengikuti reduced motion.
 - UI stiker dilepas. Susunan lama tetap disimpan di database.
 - Terapkan `application/database/migrations/20261213_card_photo.sql` sebelum mengganti aplikasi. PHP GD diperlukan untuk unggah foto.
+
+## Aksen pink dan kartu dengan kedalaman
+
+- Kartu memakai rasio 1,6, tepi berlapis, tilt ringan untuk pointer, dan pantulan lembut berbasis CSS. Chip pada visual kartu bank bersifat ilustratif.
+- Huruf M simetris dipakai sendiri pada kartu dan digabung dengan `oneta` di navigasi.
+- Dashboard menampilkan status total saldo yang belum tersambung dan akses ke kartu serta tiket QR.
+- Editor memberi saran penerbit dari daftar internal. Pilihan teks tetap bebas untuk mendukung penerbit lain.
+- Rilis ini tidak menambah skema atau koneksi bank. Tampilan jaringan kartu pada GitHub Pages memakai data contoh.
