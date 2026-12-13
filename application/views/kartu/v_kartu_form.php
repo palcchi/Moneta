@@ -15,8 +15,13 @@
             </div>
             <div class="form-group">
                 <label for="penerbit">Penerbit</label>
-                <input class="form-control" id="penerbit" name="penerbit" maxlength="40" required
+                <input class="form-control" id="penerbit" name="penerbit" list="daftar_penerbit" maxlength="40" required
                        placeholder="Contoh: BCA" value="<?= set_value('penerbit', $kartu->penerbit ?? '') ?>">
+                <datalist id="daftar_penerbit">
+                    <?php foreach ($penerbit_kartu as $penerbit): ?>
+                        <option value="<?= html_escape($penerbit) ?>"></option>
+                    <?php endforeach; ?>
+                </datalist>
             </div>
             <div class="form-group">
                 <label for="jenis">Jenis kartu</label>

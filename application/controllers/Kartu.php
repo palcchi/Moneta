@@ -182,6 +182,8 @@ class Kartu extends CI_Controller
         $data['title'] = $kartu ? 'Edit kartu' : 'Tambah kartu';
         $data['kartu'] = $kartu;
         $data['gagal'] = $gagal;
+        $this->config->load('penerbit');
+        $data['penerbit_kartu'] = $this->config->item('penerbit_kartu');
 
         $this->load->view('v_header', $data);
         $this->load->view('kartu/v_kartu_form');

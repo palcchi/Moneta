@@ -2,6 +2,17 @@
     <div><h1>Dompet</h1><p><?= $this->session->userdata('google_wallet_owner') ? 'Akun Moneta' : 'Dompet di perangkat ini' ?></p></div>
     <a class="btn btn-primary" href="<?= site_url('kartu/tambah') ?>">Tambah kartu</a>
 </header>
+<div class="wallet-overview" aria-label="Ringkasan dompet">
+    <div>
+        <h2>Total saldo</h2>
+        <p class="balance-unlinked">Belum terhubung</p>
+        <p>Saldo bank dan e-money belum tersinkron.</p>
+    </div>
+    <div class="wallet-overview-actions">
+        <a class="btn btn-secondary" href="<?= site_url('kartu') ?>">Lihat kartu</a>
+        <a class="btn btn-secondary" href="<?= site_url('tiket/tambah') ?>">Scan tiket QR</a>
+    </div>
+</div>
 <div class="dashboard-grid">
     <section class="wallet-panel" aria-labelledby="judul-kartu">
         <div class="section-heading">
@@ -14,7 +25,7 @@
                     <div class="sample-card sample-black"></div>
                     <div class="sample-card sample-silver"></div>
                     <div class="sample-card sample-black"></div>
-                    <div class="sample-card sample-silver"><img src="<?= base_url('asset/img/moneta-m.svg') ?>" width="37" height="37" alt=""></div>
+                    <div class="sample-card sample-silver"><img src="<?= base_url('asset/img/moneta-m.svg') ?>?v=2" width="37" height="37" alt=""></div>
                 </div>
                 <h3>Tambahkan kartu pertamamu</h3>
                 <p>Simpan kartu bank atau uang elektronik yang sudah kamu punya, lalu atur tampilannya.</p>
@@ -43,13 +54,6 @@
     </section>
 
     <div class="dashboard-side">
-        <section class="wallet-context">
-            <h2>Status dompet</h2>
-            <dl>
-                <div><dt>Kartu aktif</dt><dd><?= count($kartu) ?></dd></div>
-                <div><dt>Saldo bank</dt><dd>Belum terhubung</dd></div>
-            </dl>
-        </section>
         <section class="surface widget">
             <div class="section-heading">
                 <h2>Tiket saya</h2>

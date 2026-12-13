@@ -2,7 +2,7 @@
     <a class="text-link back-link" href="<?= site_url('tiket') ?>">← Tiket</a>
     <article class="ticket-paper">
         <div class="ticket-cover">
-            <img src="<?= base_url('asset/img/moneta-m.svg') ?>" width="40" height="40" alt="">
+            <img src="<?= base_url('asset/img/moneta-m.svg') ?>?v=2" width="40" height="40" alt="">
             <span>Tiket tersimpan</span>
         </div>
         <div class="ticket-info">
