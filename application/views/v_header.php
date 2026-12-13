@@ -4,13 +4,14 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#efefed">
+    <meta name="theme-color" content="#f5f5f2">
     <title><?= html_escape($title) ?> · Moneta</title>
     <link rel="icon" type="image/png" href="<?= base_url('asset/img/moneta-mark.png') ?>">
     <link rel="apple-touch-icon" href="<?= base_url('asset/img/moneta-mark.png') ?>">
     <link rel="stylesheet" href="<?= base_url('asset/css/bootstrap.min.css') ?>">
     <link rel="stylesheet" href="<?= base_url('asset/css/moneta.css') ?>">
-    <link rel="stylesheet" href="<?= base_url('asset/css/wallet.css') ?>?v=4">
+    <link rel="stylesheet" href="<?= base_url('asset/css/wallet.css') ?>?v=5">
+    <link rel="stylesheet" href="<?= base_url('asset/css/workspace.css') ?>?v=2">
 </head>
 <body>
     <a class="sr-only sr-only-focusable" href="#konten">Langsung ke konten</a>
@@ -27,9 +28,13 @@
                     </a>
                 <?php endforeach; ?>
             </nav>
+            <a class="workspace-account" href="<?= site_url('auth') ?>">
+                <span class="nav-icon icon-account" aria-hidden="true"></span>
+                <span><?= $this->session->userdata('google_wallet_owner') ? 'Akun terhubung' : 'Dompet tamu' ?></span>
+            </a>
         </div>
     </header>
-    <main id="konten" class="container main-content">
+    <main tabindex="-1" id="konten" class="container main-content">
         <?php foreach (array('sukses' => 'success', 'gagal' => 'danger') as $jenis_pesan => $kelas_pesan): ?>
             <?php $pesan = $this->session->flashdata($jenis_pesan); ?>
             <?php if ($pesan): ?>

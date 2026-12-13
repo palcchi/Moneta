@@ -4,5 +4,5 @@
         <strong><?= html_escape($item->nama_tiket) ?></strong>
         <small><?= $item->tanggal ? tanggal_moneta($item->tanggal) : 'Tiket tersimpan' ?><?= $item->lokasi ? ' · ' . html_escape($item->lokasi) : '' ?></small>
     </span>
-    <span class="muted" aria-hidden="true">↗</span>
+    <span class="muted" aria-hidden="true">›</span>
 </a>

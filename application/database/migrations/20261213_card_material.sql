@@ -1,0 +1,2 @@
+ALTER TABLE kartu_wallet
+    ADD COLUMN IF NOT EXISTS material_options VARCHAR(250) DEFAULT NULL;

@@ -23,6 +23,8 @@ class Kartu extends CI_Controller
     {
         $data['title'] = 'Detail kartu';
         $data['item'] = $this->ambil_kartu($id);
+        $this->load->model('m_transaksi');
+        $data['riwayat'] = $this->m_transaksi->tampil_data($id, '', 12);
         $this->load->view('v_header', $data);
         $this->load->view('kartu/v_kartu_detail');
         $this->load->view('v_footer');
@@ -94,7 +96,8 @@ class Kartu extends CI_Controller
             'digit_akhir' => $digit,
             'template' => $kartu->template ?? 'ink',
             'finish' => $this->input->post('finish'),
-            'accent' => $this->input->post('accent')
+            'accent' => $this->input->post('accent'),
+            'material_options' => json_encode(material_kartu($this->input->post('material')))
         );
 
         if ($kartu) {
