@@ -4,12 +4,13 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#f6f7fb">
+    <meta name="theme-color" content="#efefed">
     <title><?= html_escape($title) ?> · Moneta</title>
     <link rel="icon" type="image/png" href="<?= base_url('asset/img/moneta-mark.png') ?>">
     <link rel="apple-touch-icon" href="<?= base_url('asset/img/moneta-mark.png') ?>">
     <link rel="stylesheet" href="<?= base_url('asset/css/bootstrap.min.css') ?>">
     <link rel="stylesheet" href="<?= base_url('asset/css/moneta.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('asset/css/wallet.css') ?>?v=1">
 </head>
 <body>
     <a class="sr-only sr-only-focusable" href="#konten">Langsung ke konten</a>
@@ -19,6 +20,7 @@
                 <img src="<?= base_url('asset/img/moneta-mark.png') ?>" width="38" height="38" alt="">Moneta
             </a>
             <nav class="main-nav" aria-label="Navigasi utama">
+                <span class="dock-indicator" aria-hidden="true"></span>
                 <?php foreach (array('dashboard' => array('Dompet', 'wallet'), 'kartu' => array('Kartu', 'card'), 'tiket' => array('Tiket', 'ticket'), 'transaksi' => array('Catatan', 'notes')) as $route => $menu): ?>
                     <a href="<?= site_url($route) ?>" <?= strtolower($this->router->class) === $route ? 'aria-current="page"' : '' ?>>
                         <span class="nav-icon icon-<?= $menu[1] ?>" aria-hidden="true"></span><?= $menu[0] ?>
