@@ -1,5 +1,7 @@
 # Laporan QA Moneta
 
+Lihat [rilis Orbital Studio dan hasil QA terbaru](SPATIAL_STUDIO.md). Bagian di bawah mendokumentasikan iterasi sebelumnya.
+
 ## Ringkasan
 
 Rilis diterapkan di [InfinityFree](https://moneta.ct.ws/index.php/dashboard). Tampilan lama berupa kartu bertumpuk dan dock horizontal. Rilis menambahkan workspace desktop, informasi status yang jujur, serta kontrol personalisasi yang dapat disimpan. Screenshot sebelum, sesudah, dan studio diperoleh langsung dari situs live, dengan rekaman uji terpisah dari dompet pengguna.

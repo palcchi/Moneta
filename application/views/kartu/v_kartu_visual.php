@@ -9,7 +9,7 @@ $pilihan = array('orbit','comet','nova','bloom','bolt','heart','moon','wave','di
 $sticker_data = json_decode($item->stickers ?? '[]', TRUE);
 $sticker_data = is_array($sticker_data) ? array_slice($sticker_data, 0, 10) : array();
 ?>
-<div class="card-face card-metal card-photo finish-<?= $finish ?> <?= $foto ? 'has-photo' : '' ?> orbital-card" style="--accent:<?= html_escape($warna) ?>;<?= $index && empty($editor_foto) ? 'view-transition-name:wallet-card-'.$index : '' ?>" data-orbital-card>
+<div class="card-face card-metal card-photo finish-<?= $finish ?> <?= $foto ? 'has-photo' : '' ?> orbital-card" style="--accent:<?= html_escape($warna) ?>;<?= $index && empty($editor_foto) && empty($tanpa_transisi) ? 'view-transition-name:wallet-card-'.$index : '' ?>" data-orbital-card>
     <?php if ($foto || !empty($editor_foto)): ?>
         <img class="card-photo-image" data-card-photo <?= $foto ? 'src="'.html_escape($foto).'"' : 'hidden' ?> alt="" draggable="false" decoding="async">
     <?php endif; ?>

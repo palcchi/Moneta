@@ -70,3 +70,23 @@ function warna_kartu_acak()
     $palet = palet_kartu();
     return $palet[random_int(0, count($palet) - 1)];
 }
+
+function material_spasial_kartu($kartu)
+{
+    $opsi = json_decode($kartu->material_options ?? '', TRUE);
+    $material = $opsi['spatial_finish'] ?? $kartu->finish ?? 'silver';
+    return in_array($material, array('silver', 'black', 'chrome', 'iridescent'), TRUE) ? $material : 'silver';
+}
+
+function kategori_pass()
+{
+    return array(
+        'event' => 'Tiket acara',
+        'campus' => 'Akses kampus',
+        'member' => 'Kartu anggota',
+        'loyalty' => 'Kartu loyalti',
+        'library' => 'Kartu perpustakaan',
+        'club' => 'Organisasi mahasiswa',
+        'custom' => 'Pass QR pribadi'
+    );
+}

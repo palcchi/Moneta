@@ -1,5 +1,7 @@
 # Sistem desain Moneta
 
+Lihat [rilis Orbital Studio dan hasil QA terbaru](SPATIAL_STUDIO.md). Bagian di bawah mendokumentasikan iterasi sebelumnya.
+
 Workspace desktop memakai sidebar 224 px, ruang kerja dengan batas lebar, dan grid kartu serta status dompet. Tablet sentuh memakai susunan satu kolom dan navigasi bawah yang menghormati safe area.
 
 | Token | Nilai | Pemakaian |

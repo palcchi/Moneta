@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS kartu_wallet (
     accent CHAR(7) NOT NULL DEFAULT '#8c79ff',
     stickers TEXT DEFAULT NULL,
     material_options VARCHAR(250) DEFAULT NULL,
+    pin TINYINT(1) NOT NULL DEFAULT 0,
     arsip TINYINT(1) NOT NULL DEFAULT 0,
     INDEX idx_kartu_wallet (pemilik, arsip, id_kartu)
 ) ENGINE=InnoDB;
@@ -35,6 +36,7 @@ CREATE TABLE IF NOT EXISTS tiket_wallet (
     id_tiket INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     pemilik CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     nama_tiket VARCHAR(80) NOT NULL,
+    kategori VARCHAR(16) NOT NULL DEFAULT 'event',
     lokasi VARCHAR(80) NOT NULL DEFAULT '',
     tanggal DATE DEFAULT NULL,
     kode TEXT NOT NULL,
@@ -47,5 +49,14 @@ CREATE TABLE IF NOT EXISTS foto_kartu_wallet (
     id_kartu INT UNSIGNED PRIMARY KEY,
     revisi CHAR(16) NOT NULL,
     gambar MEDIUMBLOB NOT NULL,
+    FOREIGN KEY (id_kartu) REFERENCES kartu_wallet(id_kartu) ON DELETE CASCADE
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS stiker_galeri_wallet (
+    id_kartu INT UNSIGNED NOT NULL,
+    id_stiker CHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    lapisan TINYINT UNSIGNED NOT NULL,
+    pengaturan VARCHAR(255) NOT NULL,
+    gambar MEDIUMBLOB NOT NULL,
+    PRIMARY KEY (id_kartu, id_stiker),
     FOREIGN KEY (id_kartu) REFERENCES kartu_wallet(id_kartu) ON DELETE CASCADE
 ) ENGINE=InnoDB;

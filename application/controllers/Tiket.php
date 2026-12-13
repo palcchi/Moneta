@@ -12,7 +12,9 @@ class Tiket extends CI_Controller
     public function index()
     {
         $data['title'] = 'Tiket';
-        $data['tiket'] = $this->m_tiket->tampil_data(FALSE);
+        $cari = $this->input->get('q');
+        $data['cari'] = is_string($cari) ? mb_substr(trim($cari), 0, 80) : '';
+        $data['tiket'] = $this->m_tiket->tampil_data(FALSE, NULL, $data['cari']);
 
         $this->load->view('v_header', $data);
         $this->load->view('tiket/v_tiket');
@@ -101,6 +103,11 @@ class Tiket extends CI_Controller
             'tanggal' => $tanggal ?: NULL,
             'kode' => $kode
         );
+        $kategori = $this->input->post('kategori');
+        if ($this->db->field_exists('kategori', 'tiket_wallet')) {
+            $data['kategori'] = is_string($kategori) && isset(kategori_pass()[$kategori]) ?
+                $kategori : ($tiket->kategori ?? 'event');
+        }
         if (!$this->m_tiket->simpan_data($data, $tiket->id_tiket ?? NULL)) {
             $this->form_tiket($tiket, 'Tiket gagal disimpan. Cek apakah kode ini sudah ada di dompet atau arsip.');
             return;

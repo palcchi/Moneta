@@ -1,9 +1,9 @@
 <section class="ticket-stage">
     <a class="text-link back-link" href="<?= site_url('tiket') ?>">← Tiket</a>
-    <article class="ticket-paper">
+    <article class="ticket-paper ticket-kind-<?= html_escape($tiket->kategori ?? 'event') ?>">
         <div class="ticket-cover">
-            <img src="<?= base_url('asset/img/moneta-m.svg') ?>" width="40" height="40" alt="">
-            <span>Tiket tersimpan</span>
+            <img src="<?= base_url('asset/img/moneta-orbit.svg') ?>" width="40" height="40" alt="">
+            <span><?= html_escape(kategori_pass()[$tiket->kategori ?? 'event'] ?? 'Pass QR') ?></span>
         </div>
         <div class="ticket-info">
             <?php if ($tiket->arsip): ?><span class="status-pill">Arsip</span><?php endif; ?>
@@ -15,6 +15,13 @@
         </div>
         <div class="ticket-stub">
             <div class="ticket-qr" data-ticket-code="<?= html_escape(base64_encode($tiket->kode)) ?>"></div>
+            <button class="btn btn-secondary" type="button" data-expand-qr hidden>Perbesar QR</button>
+            <p class="muted ticket-code-hint">QR dari kode tersimpan. Untuk QR yang berubah, buka aplikasi penerbit.</p>
+            <dialog class="ticket-qr-dialog" data-qr-dialog aria-labelledby="qr-dialog-title">
+                <h2 id="qr-dialog-title">Kode QR</h2>
+                <div data-qr-large></div>
+                <form method="dialog"><button class="btn btn-secondary" autofocus>Tutup</button></form>
+            </dialog>
             <details><summary>Lihat isi kode</summary><code><?= html_escape($tiket->kode) ?></code></details>
         </div>
         <div class="ticket-actions">

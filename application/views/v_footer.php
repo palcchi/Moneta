@@ -6,9 +6,9 @@
     <?php if (!empty($qr)): ?>
         <script defer src="<?= base_url('asset/js/qrcode.js') ?>"></script>
     <?php endif; ?>
-    <script defer src="<?= base_url('asset/js/moneta.js') ?>?v=4"></script>
-    <?php if ($this->router->class === 'kartu' && in_array($this->router->method, array('edit','tambah','insert','update'), TRUE)): ?>
-        <script defer src="<?= base_url('asset/js/card-editor.js') ?>?v=3"></script>
+    <script defer src="<?= base_url('asset/js/moneta.js') ?>?v=5"></script>
+    <?php if (!empty($studio_spasial)): ?>
+        <script type="module" src="<?= base_url('docs/studio/studio.js') ?>"></script>
     <?php endif; ?>
 </body>
 </html>

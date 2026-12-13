@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Moneta Orbit">
+<defs><linearGradient id="orb" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#151515"/><stop offset="1" stop-color="#292929"/></linearGradient></defs>
+<circle cx="60" cy="60" r="55" fill="url(#orb)"/>
+<path d="M38 35C49 23 67 28 78 40C96 58 95 77 82 87C69 98 51 89 40 76C25 59 26 47 38 35ZM46 45C38 53 48 70 59 77C71 85 82 76 75 64C68 50 54 37 46 45Z" fill="#fff" fill-rule="evenodd"/>
+</svg>
