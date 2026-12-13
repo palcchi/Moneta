@@ -4,7 +4,10 @@ const cards = [
     { id: 'tide', issuer: 'BCA', name: 'Kartu harian', kind: 'Kartu bank', last: '4218' },
     { id: 'pulse', issuer: 'Mandiri', name: 'Transportasi', kind: 'Uang elektronik', last: '0073' },
     { id: 'bloom', issuer: 'GoPay', name: 'Jajan & kopi', kind: 'Uang elektronik', last: '6910' },
-    { id: 'ink', issuer: 'Jenius', name: 'Belanja online', kind: 'Kartu bank', last: '5302' }
+    { id: 'ink', issuer: 'Jenius', name: 'Belanja online', kind: 'Kartu bank', last: '5302' },
+    { id: 'daily', theme: 'pulse', issuer: 'BRI', name: 'Dana darurat', kind: 'Kartu bank', last: '1689' },
+    { id: 'metro', theme: 'ink', issuer: 'Flazz', name: 'Perjalanan', kind: 'Uang elektronik', last: '9041' },
+    { id: 'cash', theme: 'bloom', issuer: 'BNI', name: 'Tabungan', kind: 'Kartu bank', last: '5106' }
 ];
 
 const tickets = [
@@ -62,6 +65,7 @@ function favoriteButton(card, after) {
         try { localStorage.setItem('moneta-demo-favorites', JSON.stringify([...favorites])); } catch {}
         label();
         animate(button, [{ borderRadius: '12px', scale: 1 }, { borderRadius: '24px', scale: .9 }, { borderRadius: '18px', scale: 1.07 }, { borderRadius: '12px', scale: 1 }], { duration: 395, easing: 'ease-out' });
+        front = undefined;
         if (after) after();
     });
     label();
@@ -102,9 +106,18 @@ function markup(html) {
     return template.content.firstElementChild;
 }
 
+const artwork = Object.fromEntries(Object.entries({
+    tide: '<path d="M100 0a100 100 0 0 0 0 200V0M200 0a100 100 0 0 0 0 200V0"/><circle cx="300" cy="100" r="100"/>',
+    ink: '<path d="M0 200 100 0h76L76 200zM112 200 212 0h76L188 200zM224 200 324 0h76L300 200z"/>',
+    bloom: '<path d="M0 0q100 0 100 100Q100 0 200 0q0 100-100 100 100 0 100 100-100 0-100-100 0 100-100 100 0-100 100-100Q0 100 0 0"/><circle cx="300" cy="100" r="100" fill="none" stroke="currentColor" stroke-width="90" transform="translate(93 31) scale(.69)"/>',
+    pulse: '<path d="M0 0h100v100H0zm0 100h100v100a100 100 0 0 1-100-100M100 0a100 100 0 0 1 100 100h-100zm0 200a100 100 0 0 1 100-100v100zM200 0h200L200 200z"/>'
+}).map(([key, paths]) => [key, '<svg viewBox="0 0 400 200" preserveAspectRatio="none" fill="currentColor">' + paths + '</svg>']));
+
 function face(card) {
     const element = document.querySelector('#card-template').content.firstElementChild.cloneNode(true);
-    element.classList.add('theme-' + card.id);
+    element.classList.add('theme-' + (card.theme || card.id));
+    element.dataset.card = card.id;
+    element.querySelector('.card-decoration').innerHTML = artwork[card.theme || card.id];
     element.style.viewTransitionName = 'card-' + card.id;
     element.querySelector('.card-issuer').textContent = card.issuer;
     element.querySelector('.card-kind').textContent = card.kind;
@@ -117,6 +130,7 @@ function orderedCards() {
     return [...cards].sort((a, b) => Number(favorites.has(b.id)) - Number(favorites.has(a.id)));
 }
 
+let front;
 function deck() {
     const root = markup('<div class="wallet-deck"><div class="deck-stage"></div><div class="deck-controls"><button class="icon-button" type="button" aria-label="Kartu sebelumnya">←</button><output aria-live="polite"></output><button class="icon-button" type="button" aria-label="Kartu berikutnya">→</button></div></div>');
     const stage = root.querySelector('.deck-stage');
@@ -128,43 +142,71 @@ function deck() {
         stage.append(item);
         return item;
     });
-    let active = 0;
+    let active = Math.max(0, order.findIndex(card => card.id === front));
     let origin;
     let swiped = false;
     function select(step) {
         active = (active + step + items.length) % items.length;
+        front = order[active].id;
         if (step) root.classList.add('deck-ready');
         items.forEach((item, index) => {
-            const position = (index - active + items.length) % items.length;
+            const radius = Math.floor(items.length / 2);
+            const position = (index - active + items.length + radius) % items.length - radius;
+            const depth = Math.abs(position);
+            item.style.setProperty('--depth', depth);
+            item.style.setProperty('--position', position);
+            item.style.zIndex = 4 - depth;
             item.dataset.pos = position;
-            item.setAttribute('aria-hidden', String(position !== 0));
+            item.querySelector('a').setAttribute('aria-label', (position ? 'Pilih ' : 'Buka ') + order[index].name);
             item.querySelector('a').tabIndex = position === 0 ? 0 : -1;
             item.querySelector('.card-face').style.viewTransitionName = position ? 'none' : 'card-' + order[index].id;
         });
-        const count = (active + 1) + ' / ' + items.length;
+        const count = String(active + 1).padStart(2, "0") + " / " + String(items.length).padStart(2, "0");
         rollingNumber(root.querySelector('output'), count, step || 1, 'Kartu ' + count);
         if (step) animate(items[active].querySelector('.card-face'), [
             { scale: '.95', borderRadius: '24px' }, { scale: '1.028', borderRadius: '17px', offset: .60 }, { scale: '1', borderRadius: '20px' }
         ], { duration: 520, easing: 'cubic-bezier(.2,.7,.3,1)' });
     }
     root.querySelectorAll('button').forEach((button, index) => button.addEventListener('click', () => select(index ? 1 : -1)));
+    stage.addEventListener('dragstart', event => event.preventDefault());
     stage.addEventListener('pointerdown', event => {
         if (!event.isPrimary || event.button !== 0) return;
-        origin = { x: event.clientX, y: event.clientY };
+        origin = { x: event.clientX, y: event.clientY, id: event.pointerId };
         swiped = false;
     });
-    stage.addEventListener('pointerup', event => {
-        if (!origin) return;
-        const x = event.clientX - origin.x;
-        const y = event.clientY - origin.y;
-        origin = null;
-        if (Math.abs(x) > 40 && Math.abs(x) > Math.abs(y) * 1.3) {
-            swiped = true;
-            select(x < 0 ? 1 : -1);
-        }
+    stage.addEventListener('pointermove', event => {
+        if (!origin || origin.id !== event.pointerId) return;
+        const dx = event.clientX - origin.x;
+        if (Math.abs(dx) < 7 && !swiped) return;
+        swiped = true;
+        stage.setPointerCapture(event.pointerId);
+        if (motion.matches) return;
+        const item = items[active];
+        item.style.transition = 'none';
+        item.style.translate = Math.tanh(dx / 220) * 95 + 'px 0';
+        item.style.rotate = Math.tanh(dx / 200) * 7 + 'deg';
     });
-    stage.addEventListener('click', event => { if (swiped && event.detail) event.preventDefault(); }, true);
-    stage.addEventListener('pointercancel', () => { origin = null; });
+    function release(event) {
+        if (!origin || origin.id !== event.pointerId) return;
+        const dx = event.clientX - origin.x;
+        const item = items[active];
+        item.style.transition = item.style.translate = item.style.rotate = '';
+        origin = null;
+        if (event.type === 'pointerup' && Math.abs(dx) > 40) {
+            swiped = true;
+            select(dx < 0 ? 1 : -1);
+        }
+    }
+    stage.addEventListener('pointerup', release);
+    stage.addEventListener('pointercancel', release);
+    stage.addEventListener('click', event => {
+        const item = event.target.closest('.deck-card');
+        if (swiped && event.detail) return event.preventDefault();
+        if (item && Number(item.dataset.pos)) {
+            event.preventDefault();
+            select(Number(item.dataset.pos));
+        }
+    }, true);
     select(0);
     return root;
 }
@@ -174,7 +216,7 @@ function title(name, description) {
 }
 
 function ticketLink(ticket) {
-    const row = markup('<a class="list-row ticket-link"><span class="list-icon ticket-icon" aria-hidden="true"><span class="nav-icon icon-ticket"></span></span><span class="list-main"><strong></strong><small></small></span><span aria-hidden="true">↗</span></a>');
+    const row = markup('<a class="list-row ticket-link"><span class="list-icon ticket-icon" aria-hidden="true"><span class="nav-icon icon-ticket"></span></span><span class="list-main"><strong></strong><small></small></span><span aria-hidden="true">↗︎</span></a>');
     row.href = '#tiket/' + ticket.id;
     row.style.viewTransitionName = 'ticket-' + ticket.id;
     row.querySelector('strong').textContent = ticket.name;
@@ -183,8 +225,19 @@ function ticketLink(ticket) {
 }
 
 function home() {
-    title('Dompet', 'Coba kartu, tiket, dan catatan dengan data contoh.');
-    const grid = markup('<div class="dashboard-grid"><section class="wallet-panel surface"><div class="section-heading"><h2>Kartu saya</h2><a class="text-link" href="#kartu">Kelola kartu ↗</a></div></section><div class="dashboard-side"><section class="surface widget"><div class="section-heading"><h2>Tiket saya</h2><a class="text-link" href="#tiket">Lihat semua ↗</a></div></section><section class="surface widget"><div class="section-heading"><h2>Catatan terbaru</h2><a class="text-link" href="#catatan">Lihat semua ↗</a></div></section></div></div>');
+    const grid = markup(`
+        <div class="dashboard-grid">
+            <section class="wallet-panel">
+                <div class="hero">
+                    <h1>Kelola<br><span>Kartumu</span></h1>
+                    <a href="#kartu" aria-label="Cari kartu"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg></a>
+                </div>
+            </section>
+            <div class="dashboard-side">
+                <section class="widget"><div class="section-heading"><h2>Tiket terdekat</h2><a class="text-link" href="#tiket">Semua ↗︎</a></div></section>
+                <section class="widget"><div class="section-heading"><h2>Catatan terbaru</h2><a class="text-link" href="#catatan">Semua ↗︎</a></div></section>
+            </div>
+        </div>`);
     grid.querySelector('.wallet-panel').append(deck());
     grid.querySelectorAll('.widget')[0].append(ticketLink(tickets[0]));
     grid.querySelectorAll('.widget')[1].append(noteRow());
@@ -253,7 +306,7 @@ function collection(id) {
 }
 
 function noteRow() {
-    const row = markup('<div class="list-row"><span class="list-icon note-icon" aria-hidden="true">↗</span><span class="list-main"><strong>Makan siang</strong><small>Kartu harian · Catatan contoh</small></span><span class="amount" role="img"></span></div>');
+    const row = markup('<div class="list-row"><span class="list-icon note-icon" aria-hidden="true">↗︎</span><span class="list-main"><strong>Makan siang</strong><small>Kartu harian · Catatan contoh</small></span><span class="amount" role="img"></span></div>');
     const amount = row.querySelector('.amount');
     if (!motion.matches) amount.dataset.value = '−Rp00.000';
     rollingNumber(amount, '−Rp28.000', 1, 'Pengeluaran Rp28.000');
@@ -291,6 +344,7 @@ function render() {
     const [page, id] = location.hash.slice(1).split('/');
     const selected = ['kartu', 'tiket', 'catatan'].includes(page) ? page : 'dompet';
     document.querySelectorAll('.main-nav a').forEach(link => {
+        link.setAttribute('aria-label', link.textContent);
         if (link.hash === '#' + selected) link.setAttribute('aria-current','page');
         else link.removeAttribute('aria-current');
     });
