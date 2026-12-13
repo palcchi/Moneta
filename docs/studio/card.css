@@ -1,0 +1,28 @@
+.moneta-gradient {
+    --card-accent: #8c79b7;
+    --card-shadow: color-mix(in srgb, var(--card-accent), #121015 80%);
+    --card-tint: color-mix(in srgb, var(--card-accent), #211d21 53%);
+    color: #fff;
+    background: #39323f;
+    background: linear-gradient(164deg, var(--card-shadow), var(--card-tint) 48%, var(--card-shadow));
+}
+.moneta-gradient .card-center-brand {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-weight: 650;
+    font-size: clamp(2.4rem, 14cqw, 5rem);
+    letter-spacing: -.075em;
+    line-height: 1;
+    pointer-events: none;
+}
+.moneta-gradient .orbit-coin {
+    display: block;
+    flex: none;
+    width: clamp(27px, 6.5cqw, 37px);
+    height: auto;
+}
+.moneta-gradient:has(.card-photo-image:not([hidden])) .card-center-brand,
+.moneta-gradient:has(.spatial-photo:not([hidden])) .card-center-brand {display:none}

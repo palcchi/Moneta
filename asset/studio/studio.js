@@ -1,9 +1,8 @@
 import {picker} from './picker.js';
 import {wallet} from './wallet.js';
-import {canvas, loadImage, MAX_STICKERS, openSticker, outlineSticker, removeBackground} from './images.js';
+import {loadImage, MAX_STICKERS, openSticker, outlineSticker, removeBackground} from './images.js';
 
 const limits = (value, low, high) => Math.max(low, Math.min(high, value));
-const sceneUrl = new URL('./scene.js', import.meta.url);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 function control(name, label, attrs) {
@@ -26,78 +25,20 @@ class Studio {
         this.nextId = 0;
         this.selected = this.editable ? this.entries.at(-1)?.id : null;
         this.draft = null;
-        this.flipped = false;
         this.stage = root.querySelector('[data-stage]');
         this.flat = root.querySelector('[data-flat]');
         this.layer = root.querySelector('[data-layer]');
         this.status = root.querySelector('[data-status]');
-        this.viewport = root.querySelector('[data-viewport]');
-        this.flipButton = root.querySelector('[data-flip]');
-        this.flatToggle = root.querySelector('[data-flat-toggle]');
-        this.flipButton.disabled = false;
-        this.flipButton.addEventListener('click', () => this.flip(!this.flipped));
-        this.flatToggle.disabled = true;
-        this.flatToggle.addEventListener('click', () => {
-            this.flip(false);
-            this.setFlat(!this.root.classList.contains('spatial-flat-mode'));
-        });
         this.setupPointer();
         if (this.editable) this.setupEditor();
         this.syncProfile();
         this.refresh();
         this.entries.forEach(entry => this.read(entry));
         if (this.local) wallet(this);
-        this.startScene();
-    }
-
-    async startScene() {
-        try {
-            const context = canvas(1, 1).getContext('webgl2');
-            if (!context) throw new Error('WebGL 2 unavailable');
-            context.getExtension('WEBGL_lose_context')?.loseContext();
-            const {mountScene} = await import(sceneUrl);
-            this.scene = await mountScene(this.viewport, {
-                model: new URL('card.glb', sceneUrl).href,
-                mark: new URL('orbit.svg', sceneUrl).href,
-            }, reduced, () => this.fallback());
-            this.flatToggle.disabled = false;
-            this.setFlat(false);
-            this.syncProfile();
-            this.refresh();
-        } catch {
-            this.fallback();
-        }
-    }
-
-    fallback() {
-        this.scene = null;
-        this.flatToggle.disabled = true;
-        this.flip(false);
-        this.setFlat(true);
-        this.root.querySelector('[data-mode]').textContent = 'Tampilan 2D · WebGL tidak tersedia';
-    }
-
-    setFlat(value) {
-        this.root.classList.toggle('spatial-flat-mode', value);
-        this.scene?.setActive(!value);
-        this.root.querySelector('[data-mode]').textContent = value ? 'Tampilan 2D' : 'Tampilan 3D';
-        this.flatToggle.setAttribute('aria-pressed', value);
-        this.flatToggle.textContent = value ? 'Lihat 3D' : 'Lihat 2D';
-        this.refresh();
-    }
-
-    flip(value) {
-        this.flipped = value;
-        this.stage.classList.toggle('spatial-flipped', value);
-        this.flipButton.setAttribute('aria-pressed', value);
-        this.flipButton.textContent = value ? 'Lihat depan' : 'Balik kartu';
-        this.scene?.flip(value);
-        this.refresh();
     }
 
     syncProfile() {
-        this.flat.dataset.finish = this.profile.finish || 'silver';
-        this.flat.style.setProperty('--card-accent', this.profile.accent || '#b4a7f5');
+        this.flat.style.setProperty('--card-accent', this.profile.accent || '#8c79b7');
         this.flat.querySelector('[data-card-title]').textContent = this.profile.name || 'Kartu baru';
         this.flat.querySelector('[data-card-bank]').textContent = this.profile.issuer || '';
         this.flat.querySelector('[data-last-digits]').textContent = this.profile.digits ? '•• ' + this.profile.digits : '';
@@ -105,7 +46,6 @@ class Studio {
         photo.hidden = !this.profile.photo;
         if (this.profile.photo && photo.getAttribute('src') !== this.profile.photo) photo.src = this.profile.photo;
         if (!this.profile.photo) photo.removeAttribute('src');
-        this.scene?.setProfile(this.profile);
     }
 
     setupEditor() {
@@ -155,7 +95,6 @@ class Studio {
         });
         panel.querySelector('[data-layer-select]').addEventListener('change', event => {
             this.selected = event.target.value || null;
-            if (this.selected && this.flipped) this.flip(false);
             this.refresh();
         });
         panel.addEventListener('pointerdown', event => {
@@ -188,12 +127,11 @@ class Studio {
             const savedPhoto = this.profile.photo;
             let url = '';
             form.addEventListener('input', event => {
-                if (!['nama_kartu', 'penerbit', 'digit_akhir', 'finish', 'accent'].includes(event.target.name)) return;
+                if (!['nama_kartu', 'penerbit', 'digit_akhir', 'accent'].includes(event.target.name)) return;
                 this.profile.name = form.elements.nama_kartu.value.trim();
                 this.profile.issuer = form.elements.penerbit.value.trim();
                 this.profile.digits = form.elements.digit_akhir.value.replace(/\D/g, '').slice(0, 4);
                 this.profile.accent = form.elements.accent.value;
-                this.profile.finish = form.elements.finish.value;
                 this.syncProfile();
             });
             function updatePhoto(studio) {
@@ -268,7 +206,6 @@ class Studio {
             this.draft = this.draftImage = null;
             this.panel.querySelector('[data-draft]').hidden = true;
             this.record(before);
-            if (this.flipped) this.flip(false);
             this.refresh(true, id);
 
             this.say('Seret stiker untuk menggesernya.');
@@ -322,8 +259,6 @@ class Studio {
         let drag = null;
         const stage = this.stage;
         const where = event => {
-            if (this.scene && !this.root.classList.contains('spatial-flat-mode'))
-                return this.scene.position(event.clientX, event.clientY);
             const box = this.flat.getBoundingClientRect();
             return {x: (event.clientX - box.left) / box.width, y: (event.clientY - box.top) / box.height};
         };
@@ -341,38 +276,32 @@ class Studio {
             }
         });
         stage.addEventListener('pointerdown', event => {
-            if (!this.editable || this.flipped || event.button !== 0) return;
+            if (!this.editable || event.button !== 0) return;
             const position = where(event);
             if (!position) return;
+            const {width, height} = this.flat.getBoundingClientRect();
             const picked = this.entries.findLast(entry => {
                 const image = this.assets.get(entry.src);
                 if (!image) return false;
-                const dx = (position.x - entry.x) * 8.56;
-                const dy = (position.y - entry.y) * 5.398;
+                const dx = (position.x - entry.x) * width;
+                const dy = (position.y - entry.y) * height;
                 const angle = entry.angle * Math.PI / 180;
                 const x = Math.cos(angle) * dx + Math.sin(angle) * dy;
                 const y = -Math.sin(angle) * dx + Math.cos(angle) * dy;
                 const inset = entry.border ? 16 : 0;
                 const ratio = (image.height + inset) / (image.width + inset);
-                const half = entry.size * 8.56 / (2 * Math.max(1, ratio));
+                const half = entry.size * width / (2 * Math.max(1, ratio));
                 return Math.abs(x) <= half && Math.abs(y) <= half * ratio;
             });
             if (!picked) return;
             this.selected = picked.id;
             drag = {pointer: event.pointerId, x: position.x - picked.x, y: position.y - picked.y, before: this.snapshot()};
-            this.scene?.editFacing(true);
             stage.setPointerCapture(event.pointerId);
             stage.classList.add('spatial-dragging');
             this.refresh();
         });
         stage.addEventListener('pointermove', event => {
-            if (!drag) {
-                const box = stage.getBoundingClientRect();
-                if (event.pointerType === 'mouse' || event.buttons === 1) this.scene?.tilt((event.clientX - box.left) / box.width * 2 - 1,
-                    (event.clientY - box.top) / box.height * 2 - 1);
-                return;
-            }
-            if (drag.pointer !== event.pointerId) return;
+            if (!drag || drag.pointer !== event.pointerId) return;
             const position = where(event);
             const entry = this.entries.find(candidate => candidate.id === this.selected);
             if (!position || !entry) return;
@@ -384,7 +313,6 @@ class Studio {
             if (!drag || drag.pointer !== event.pointerId) return;
             const before = drag.before;
             drag = null;
-            this.scene?.editFacing(false);
             stage.classList.remove('spatial-dragging');
             if (event.type === 'pointercancel') this.entries = before;
             else this.record(before);
@@ -392,7 +320,6 @@ class Studio {
         };
         stage.addEventListener('pointerup', finish);
         stage.addEventListener('pointercancel', finish);
-        stage.addEventListener('pointerleave', () => this.scene?.tilt(0, 0));
     }
 
     snapshot() { return this.entries.map(entry => ({...entry})); }
@@ -412,39 +339,33 @@ class Studio {
     }
 
     refresh(updateControls = true, attach = null) {
-        this.scene?.decals(this.entries.map(entry => ({
-            ...entry, image: this.assets.get(entry.src), art: entry.src + ':' + entry.border,
-        })), attach);
-        const flat = this.root.classList.contains('spatial-flat-mode') || !this.scene;
-        if (flat) {
-            for (const node of [...this.layer.children]) {
-                if (!this.entries.some(entry => entry.id === node.dataset.sticker)) node.remove();
+        for (const node of [...this.layer.children]) {
+            if (!this.entries.some(entry => entry.id === node.dataset.sticker)) node.remove();
+        }
+        for (const entry of this.entries) {
+            const image = this.assets.get(entry.src);
+            if (!image) continue;
+            let node = [...this.layer.children].find(child => child.dataset.sticker === entry.id);
+            if (!node) {
+                node = document.createElement('img');
+                node.dataset.sticker = entry.id;
+                node.alt = '';
+                node.draggable = false;
             }
-            for (const entry of this.entries) {
-                const image = this.assets.get(entry.src);
-                if (!image) continue;
-                let node = [...this.layer.children].find(child => child.dataset.sticker === entry.id);
-                if (!node) {
-                    node = document.createElement('img');
-                    node.dataset.sticker = entry.id;
-                    node.alt = '';
-                    node.draggable = false;
-                }
-                if (node.dataset.border !== String(entry.border)) {
-                    node.src = outlineSticker(image, entry.border).toDataURL('image/png');
-                    node.dataset.border = String(entry.border);
-                }
-                this.layer.append(node);
-                node.dataset.finish = entry.finish;
-                node.style.left = entry.x * 100 + '%';
-                node.style.top = entry.y * 100 + '%';
-                const inset = entry.border ? 16 : 0;
-                const ratio = (image.height + inset) / (image.width + inset);
-                node.style.width = entry.size * 100 / Math.max(1, ratio) + '%';
-                node.style.transform = `translate(-50%, -50%) rotate(${entry.angle}deg)`;
-                if (attach === entry.id && !reduced.matches)
-                    node.animate([{scale: 1.22, opacity: .45}, {scale: 1, opacity: 1}], {duration: 290, easing: 'ease-out'});
+            if (node.dataset.border !== String(entry.border)) {
+                node.src = outlineSticker(image, entry.border).toDataURL('image/png');
+                node.dataset.border = String(entry.border);
             }
+            this.layer.append(node);
+            node.dataset.finish = entry.finish;
+            node.style.left = entry.x * 100 + '%';
+            node.style.top = entry.y * 100 + '%';
+            const inset = entry.border ? 16 : 0;
+            const ratio = (image.height + inset) / (image.width + inset);
+            node.style.width = entry.size * 100 / Math.max(1, ratio) + '%';
+            node.style.transform = `translate(-50%, -50%) rotate(${entry.angle}deg)`;
+            if (attach === entry.id && !reduced.matches)
+                node.animate([{scale: 1.22, opacity: .45}, {scale: 1, opacity: 1}], {duration: 290, easing: 'ease-out'});
         }
         if (this.panel && updateControls) this.updateControls();
         this.updateDirty?.();

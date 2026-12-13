@@ -4,18 +4,15 @@ body{font-family:Geist,Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-se
 .site-header .brand{display:flex;align-items:center;gap:9px!important;font-weight:600;letter-spacing:-.065em}
 .site-header .brand img{width:35px;height:35px;object-fit:contain;margin:0!important}
 .site-header .brand span{letter-spacing:-.065em}
-.orbital-card{position:relative;transform-style:preserve-3d;border-radius:clamp(18px,4vw,24px);transition:filter .4s var(--orbital-ease);background:linear-gradient(130deg,#9c9da5,#eff0f4 36%,#b8bbc1 58%,#e8eaf0 78%,#969aa5)!important;color:#17181b!important;border:1px solid #fff9!important;box-shadow:0 20px 32px #1112,0 3px 8px #1112,inset 0 1px 1px #fff8!important}
-.orbital-card.finish-black{background:linear-gradient(127deg,#090b10,#333740 40%,#14161c 62%,#383a41 83%,#101116)!important;color:#f9f9fa!important;border-color:#ffffff33!important}
-.orbital-card:before{content:"";pointer-events:none;position:absolute;inset:0;border-radius:inherit;z-index:0;background:linear-gradient(110deg,transparent 25%,color-mix(in srgb,var(--accent,#b4a7f5) 36%,transparent) 47%,transparent 64%);opacity:.46}
-.orbital-card .card-top,.orbital-card .card-bottom{z-index:5}
-.orbital-card .card-mark{border-radius:50%!important;background:transparent;filter:none}
-.orbital-card .card-wordmark{color:inherit;opacity:.11;font-size:clamp(1.8rem,13cqw,5rem);letter-spacing:-.075em;font-weight:600;text-transform:lowercase;z-index:1}
-.orbital-card.has-photo .card-wordmark{display:none}
-.orbital-card .card-photo-image{z-index:0}
-.orbital-card.has-photo:before{background:linear-gradient(180deg,#0006,transparent 35% 65%,#0007);opacity:1}
-.orbital-card.has-photo{color:#fff!important}
-.orbital-card .orbital-light{position:absolute;inset:-70%;z-index:1;pointer-events:none;opacity:.16;background:linear-gradient(100deg,transparent 37%,#fff 48%,transparent 58%);transform:translateX(-35%);animation:orbit-light 13s ease-in-out infinite}
-@keyframes orbit-light{0%,15%{transform:translateX(-40%)}65%,100%{transform:translateX(40%)}}
+.card-face.orbital-card.moneta-gradient {
+    background: #39323f;
+    background: linear-gradient(164deg,var(--card-shadow),var(--card-tint) 48%,var(--card-shadow));
+    color: #fff;
+    border-radius: 18px;
+}
+.orbital-card .card-top, .orbital-card .card-bottom {z-index:5}
+.orbital-card .card-top .orbit-coin {filter:none;border-radius:50%}
+.orbital-card .card-photo-image {z-index:0}
 .card-sticker-layer{position:absolute;inset:14% 5% 19%;z-index:4;pointer-events:none}
 .foil-sticker{--sticker-size:clamp(22px,7cqw,48px);position:absolute;left:50%;top:50%;width:var(--sticker-size);height:var(--sticker-size);transform:translate(-50%,-50%);display:grid;place-items:center;filter:drop-shadow(0 3px 1px #0005) drop-shadow(0 7px 9px #0003);pointer-events:none;isolation:isolate}
 .foil-sticker-shape{width:100%;height:100%;display:block;background:linear-gradient(132deg,#ff5050 2%,#ffec55 17%,#ff8d33 29%,#fa58ad 42%,#a8e4ff 57%,#b39aff 71%,#fcde69 86%,#ff748e 100%);box-shadow:inset 1px 2px 2px #fff9,inset -2px -3px 2px #3a185455;border:2px solid #ffffffc9;clip-path:var(--foil-clip);position:relative}
@@ -47,7 +44,7 @@ body{font-family:Geist,Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-se
 .sticker-placed.sticker-new{animation:sticker-attach .42s cubic-bezier(.17,1.4,.29,1) both}
 @keyframes sticker-attach{0%{scale:1.65;opacity:.5}65%{scale:.88;opacity:1}100%{scale:1}}
 @media(max-width:420px){.sticker-tray{grid-template-columns:repeat(5,minmax(0,1fr))}.sticker-choice{min-height:70px}.sticker-choice .foil-sticker{--sticker-size:30px}}
-@media(prefers-reduced-motion:reduce){.orbital-card .orbital-light,.foil-sticker-shape:after{animation:none}.sticker-placed.sticker-new{animation:none}.sticker-choice{transition:none}}
+@media(prefers-reduced-motion:reduce){.foil-sticker-shape:after{animation:none}.sticker-placed.sticker-new{animation:none}.sticker-choice{transition:none}}
 
 .wallet-filters { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; margin: 0 0 24px; }
 .wallet-filters label { flex: 0 1 250px; display: grid; gap: 5px; margin: 0; font-weight: 580; }
@@ -61,5 +58,3 @@ body{font-family:Geist,Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-se
 .ticket-kind-member .ticket-cover, .ticket-kind-club .ticket-cover { background: #e9e4f4; color: #27203b; }
 .ticket-kind-loyalty .ticket-cover, .ticket-kind-custom .ticket-cover { background: #ece9db; color: #292619; }
 @media (max-width: 540px) { .wallet-filters label { flex: 1 1 145px; } }
-.orbital-card .coin-name {display:inline-flex;align-items:center;gap:.3em;font-weight:650;letter-spacing:-.055em;font-size:clamp(16px,2vw,22px)}
-.orbital-card .coin-name img {width:1.4em;height:1.4em}

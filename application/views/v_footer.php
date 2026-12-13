@@ -8,7 +8,7 @@
     <?php endif; ?>
     <script defer src="<?= base_url('asset/js/moneta.js') ?>?v=5"></script>
     <?php if (!empty($studio_spasial)): ?>
-        <script type="module" src="<?= base_url('docs/studio/studio.js') ?>"></script>
+        <script type="module" src="<?= base_url('docs/studio/studio.js') ?>?v=4"></script>
     <?php endif; ?>
 </body>
 </html>

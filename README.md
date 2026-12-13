@@ -1,6 +1,6 @@
 # Moneta
 
-Moneta menyimpan referensi kartu bank dan uang elektronik, catatan transaksi manual, serta tiket yang sudah kamu punya. Dompet memakai tumpukan kartu responsif. Orbital Studio menampilkan kartu fisik 3D, empat material, foto kartu, dan stiker dari galeri.
+Moneta menyimpan referensi kartu bank dan uang elektronik, catatan transaksi manual, serta tiket yang sudah kamu punya. Dompet memakai tumpukan kartu responsif. Orbital Studio menampilkan kartu datar dengan gradient, foto sampul, dan stiker dari galeri.
 
 - **Kartu** menyimpan nama, penerbit, jenis, dan empat digit terakhir opsional. Data seperti nomor lengkap, PIN, atau CVV tidak diminta.
 - **Tiket** memindai QR dari kamera atau foto, menyimpan isi QR dan detail tiket, lalu menampilkan kembali QR. Input manual tersedia. Moneta menggunakan QR berbasis teks dan isi QR yang disimpan mungkin perlu diperbarui jika penerbit memakai QR dinamis. Akses kamera memerlukan konteks aman dan izin browser.

@@ -3,62 +3,81 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="theme-color" content="#f7f7f8">
+    <meta name="theme-color" content="#f3f4ef">
     <title>Dompet · Moneta</title>
     <link rel="icon" href="studio/orbit.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="studio/studio.css">
-    <link rel="stylesheet" href="studio/preview.css">
+    <link rel="stylesheet" href="studio/card.css">
+    <link rel="stylesheet" href="studio/studio.css?v=4">
+    <link rel="stylesheet" href="studio/preview.css?v=4">
 </head>
 <body>
-    <header class="wallet-header">
-        <a href="./"><img src="studio/orbit.svg" width="38" height="38" alt="">moneta</a>
-        <button type="button" data-save>Simpan</button>
-    </header>
-    <main data-spatial data-local class="spatial-flat-mode">
-        <section class="wallet" aria-label="Kartu saya">
-            <div class="heading"><h1>Kartu saya</h1><button type="button" data-add aria-label="Tambah kartu">+</button></div>
-            <div class="stack">
-                <div data-stack></div>
-                <div class="spatial-stage has-editing" data-stage>
-                    <div class="spatial-viewport" data-viewport></div>
-                    <div class="spatial-flat" data-flat data-finish="silver" aria-hidden="true">
-                        <img class="spatial-photo" data-art-photo alt="" hidden>
-                        <div class="spatial-glint"></div>
-                        <div class="spatial-front"><span class="coin-name"><img src="studio/orbit.svg" alt="">moneta</span><b data-card-bank></b><strong data-card-title></strong><small data-last-digits></small></div>
-                        <div class="spatial-back"><span class="coin-name"><img src="studio/orbit.svg" alt="">moneta</span></div>
-                        <div class="spatial-flat-layer" data-layer></div>
+    <aside class="sidebar">
+        <a class="brand" href="./"><img src="studio/orbit.svg" width="34" height="34" alt="">Moneta</a>
+        <a class="current" href="./" aria-current="page">Dompet</a>
+        <p>Dompet di perangkat ini</p>
+    </aside>
+    <main data-spatial data-local>
+        <header class="wallet-heading">
+            <div><h1>Dompet</h1><p>Dompet di perangkat ini</p></div>
+            <button type="button" data-add>Tambah kartu</button>
+        </header>
+        <div class="wallet-layout">
+            <section aria-labelledby="card-heading">
+                <div class="section-heading">
+                    <h2 id="card-heading">Kartu tersimpan</h2>
+                    <button type="button" data-edit-card aria-controls="wallet-editor" aria-expanded="false">Edit kartu</button>
+                </div>
+                <div class="stack">
+                    <div data-stack></div>
+                    <div class="spatial-stage" data-stage>
+                        <div class="spatial-flat moneta-gradient" data-flat>
+                            <img class="spatial-photo" data-art-photo alt="" hidden>
+                            <div class="spatial-front">
+                                <b data-card-bank></b>
+                                <img class="orbit-coin" src="studio/orbit.svg" alt="">
+                                <span class="card-center-brand" aria-hidden="true">Moneta</span>
+                                <strong data-card-title></strong><small data-last-digits></small>
+                            </div>
+                            <div class="spatial-flat-layer" data-layer></div>
+                        </div>
                     </div>
                 </div>
+                <div class="deck-controls">
+                    <button type="button" data-prev aria-label="Kartu sebelumnya">←</button>
+                    <output data-current aria-live="polite"></output>
+                    <button type="button" data-next aria-label="Kartu berikutnya">→</button>
+                </div>
+                <p class="spatial-status" data-status role="status"></p>
+            </section>
+            <div>
+                <section class="wallet-context" aria-labelledby="wallet-status">
+                    <h2 id="wallet-status">Status dompet</h2>
+                    <dl><div><dt>Kartu aktif</dt><dd data-card-total></dd></div><div><dt>Saldo bank</dt><dd>Belum terhubung</dd></div></dl>
+                </section>
+                <section class="custom" id="wallet-editor" data-wallet-editor hidden>
+                    <div class="tabs" role="group" aria-label="Ubah kartu">
+                        <button type="button" data-tab="design" aria-pressed="true">Desain</button>
+                        <button type="button" data-tab="stickers" aria-pressed="false">Stiker</button>
+                        <button type="button" data-tab="info" aria-pressed="false">Detail</button>
+                    </div>
+                    <div data-pane="design">
+                        <h2>Warna kartu</h2>
+                        <div class="tones" data-tones></div>
+                        <button type="button" data-shuffle>Acak warna</button>
+                        <div class="cover"><label>Foto sampul<input type="file" accept="image/jpeg,image/png,image/webp" data-cover></label>
+                            <button type="button" data-clear-cover hidden>Hapus foto</button></div>
+                    </div>
+                    <div data-pane="stickers" hidden><div class="spatial-editor" data-edit-controls hidden></div></div>
+                    <div data-pane="info" hidden>
+                        <label>Nama kartu<input name="name" maxlength="40" autocomplete="off" placeholder="Kartu harian"></label>
+                        <label>Penerbit<input name="issuer" maxlength="40" autocomplete="off" placeholder="Nama bank atau e-money"></label>
+                        <label>4 digit terakhir (opsional)<input name="digits" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1234"></label>
+                    </div>
+                    <button type="button" class="spatial-primary" data-save>Simpan</button>
+                </section>
             </div>
-            <div class="spatial-bar">
-                <button type="button" data-prev aria-label="Kartu sebelumnya">←</button>
-                <button type="button" data-flip disabled>Balik kartu</button>
-                <button type="button" data-next aria-label="Kartu berikutnya">→</button>
-                <small hidden data-mode></small><button hidden data-flat-toggle type="button"></button>
-            </div>
-            <p class="spatial-status" data-status role="status"></p>
-        </section>
-        <section class="custom">
-            <div class="tabs" role="group" aria-label="Ubah kartu">
-                <button type="button" data-tab="design" aria-pressed="true">Desain</button>
-                <button type="button" data-tab="stickers" aria-pressed="false">Stiker</button>
-                <button type="button" data-tab="info" aria-pressed="false">Detail</button>
-            </div>
-            <div data-pane="design">
-                <h2>Warna kartu</h2>
-                <div class="tones" data-tones></div>
-                <div class="cover"><label>Foto sampul<input type="file" accept="image/jpeg,image/png,image/webp" data-cover></label>
-                    <button type="button" data-clear-cover hidden>Hapus foto</button></div>
-            </div>
-            <div data-pane="stickers" hidden><div class="spatial-editor" data-edit-controls hidden></div></div>
-            <div data-pane="info" hidden>
-                <label>Nama kartu<input name="name" maxlength="40" autocomplete="off" placeholder="Kartu harian"></label>
-                <label>Penerbit<input name="issuer" maxlength="40" autocomplete="off" placeholder="Nama bank atau e-money"></label>
-                <label>4 digit terakhir (opsional)<input name="digits" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1234"></label>
-            </div>
-            <small class="storage">Penyimpanan lokal di browser ini</small>
-        </section>
+        </div>
     </main>
-    <script type="module" src="studio/studio.js"></script>
+    <script type="module" src="studio/studio.js?v=4"></script>
 </body>
 </html>

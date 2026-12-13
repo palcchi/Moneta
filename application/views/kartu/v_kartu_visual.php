@@ -4,21 +4,19 @@ $accent = $item->accent ?? '';
 $index = (int) ($item->id_kartu ?? 0);
 $warna = preg_match('/^#[0-9a-fA-F]{6}$/D', (string)$accent) ? $accent : $palet[$index % count($palet)];
 $foto = empty($item->foto_revisi) ? '' : site_url('kartu/foto/'.$index.'/'.$item->foto_revisi);
-$finish = ($item->finish ?? 'silver') === 'black' ? 'black' : 'silver';
 $pilihan = array('orbit','comet','nova','bloom','bolt','heart','moon','wave','diamond','star');
 $sticker_data = json_decode($item->stickers ?? '[]', TRUE);
 $sticker_data = is_array($sticker_data) ? array_slice($sticker_data, 0, 10) : array();
 ?>
-<div class="card-face card-metal card-photo finish-<?= $finish ?> <?= $foto ? 'has-photo' : '' ?> orbital-card" style="--accent:<?= html_escape($warna) ?>;<?= $index && empty($editor_foto) && empty($tanpa_transisi) ? 'view-transition-name:wallet-card-'.$index : '' ?>" data-orbital-card>
+<div class="card-face card-metal card-photo moneta-gradient <?= $foto ? 'has-photo' : '' ?> orbital-card" style="--card-accent:<?= html_escape($warna) ?>;<?= $index && empty($editor_foto) && empty($tanpa_transisi) ? 'view-transition-name:wallet-card-'.$index : '' ?>" data-orbital-card>
     <?php if ($foto || !empty($editor_foto)): ?>
         <img class="card-photo-image" data-card-photo <?= $foto ? 'src="'.html_escape($foto).'"' : 'hidden' ?> alt="" draggable="false" decoding="async">
     <?php endif; ?>
-    <div class="orbital-light" aria-hidden="true"></div>
-    <div class="metal-sheen" aria-hidden="true"></div>
     <div class="card-top">
-        <span class="coin-name"><img src="<?= base_url('asset/img/moneta-orbit.svg') ?>" alt="">moneta</span>
         <span class="card-issuer" data-card-issuer><?= html_escape($item->penerbit ?? 'Penerbit') ?></span>
+        <img class="orbit-coin" src="<?= base_url('asset/img/moneta-orbit.svg') ?>" alt="">
     </div>
+    <span class="card-center-brand" aria-hidden="true">Moneta</span>
     <div class="card-sticker-layer" data-sticker-layer aria-label="Stiker holografik">
         <?php foreach ($sticker_data as $sticker): ?>
             <?php if (!is_array($sticker) || !in_array($sticker['id'] ?? '', $pilihan, TRUE)) continue; ?>

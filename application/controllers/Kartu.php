@@ -156,7 +156,7 @@ class Kartu extends CI_Controller
         }
         $accent = $this->input->post('accent', TRUE);
         if (!is_string($accent) || !preg_match('/^#[0-9a-fA-F]{6}$/D', $accent)) {
-            $accent = $kartu->accent ?? '#b4a7f5';
+            $accent = $kartu->accent ?? warna_kartu_acak();
         }
         $opsi = json_decode($kartu->material_options ?? '', TRUE);
         $opsi = is_array($opsi) ? $opsi : array();
@@ -331,6 +331,8 @@ class Kartu extends CI_Controller
         $data['title'] = $kartu ? 'Edit kartu' : 'Tambah kartu';
         $data['kartu'] = $kartu;
         $data['studio_spasial'] = TRUE;
+        $warna = set_value('accent', $kartu->accent ?? warna_kartu_acak());
+        $data['warna_kartu'] = preg_match('/^#[0-9a-fA-F]{6}$/D', (string) $warna) ? $warna : warna_kartu_acak();
         $data['galeri'] = $kartu ? $this->data_galeri($kartu->id_kartu) : array();
         $data['gagal'] = $gagal;
 
