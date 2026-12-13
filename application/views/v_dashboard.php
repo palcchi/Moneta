@@ -14,7 +14,7 @@
                     <div class="sample-card sample-black"></div>
                     <div class="sample-card sample-silver"></div>
                     <div class="sample-card sample-black"></div>
-                    <div class="sample-card sample-silver"><img src="<?= base_url('asset/img/moneta-m.svg') ?>" width="37" height="37" alt=""></div>
+                    <div class="sample-card sample-silver"><img src="<?= base_url('asset/img/moneta-orbit.svg') ?>" width="37" height="37" alt=""></div>
                 </div>
                 <h3>Tambahkan kartu pertamamu</h3>
                 <p>Simpan kartu bank atau uang elektronik yang sudah kamu punya, lalu atur tampilannya.</p>
