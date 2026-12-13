@@ -28,7 +28,6 @@ body { min-height: 100vh; }
 .header-inner { min-height: 72px; }
 .preview-mark { border: 1px solid var(--line); border-radius: 999px; padding: 5px 10px; }
 .main-nav { position: relative; isolation: isolate; border-radius: 16px; }
-.main-nav a[aria-current="page"] { border-radius: 12px; view-transition-name: moneta-nav; }
 .main-content { padding-top: clamp(24px, 4vw, 43px); animation: none; }
 .page-heading h1 { letter-spacing: -.082em; font-size: clamp(2.85rem, 8vw, 5.1rem); }
 .page-heading p { margin-top: 10px; max-width: 43ch; }
@@ -71,9 +70,6 @@ body { min-height: 100vh; }
 ::view-transition-old(root) { animation: 135ms ease-out both leave-page; }
 ::view-transition-new(root) { animation: 270ms cubic-bezier(.22,.78,.28,1) both enter-page; }
 ::view-transition-group(*) { animation-duration: 430ms; animation-timing-function: cubic-bezier(.2,.72,.23,1.04); }
-::view-transition-group(moneta-nav) { animation-duration: 360ms; }
-::view-transition-old(moneta-nav) { animation: 220ms ease-out both leave-page; }
-::view-transition-new(moneta-nav) { animation: 290ms ease-out both enter-page; }
 @media (max-width: 767px) {
     .header-inner { min-height: 61px; }
     .main-nav { border-radius: 0; padding-inline: 9px; }
@@ -111,7 +107,7 @@ body { font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-
     flex:1; flex-direction:row; gap:0; min-height:48px; width:auto; padding:0;
     font-size:0; text-decoration:none; font-weight:550; border-radius:50px;
 }
-.main-nav a[aria-current="page"] { flex:1.85; gap:7px; font-size:.8rem; color:white; background:#101010; border-radius:50px; }
+.main-nav a[aria-current="page"] { flex:1.85; gap:7px; font-size:.8rem; color:white; background:transparent; border-radius:50px; }
 .nav-icon { width:22px; height:22px; }
 .icon-card:after { top:9px; }
 .icon-notes:after { left:8px; top:7px; height:6px; }
@@ -193,7 +189,49 @@ body { font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-
 .deck-card .card-decoration { transition:inset .42s var(--spring); }
 .ticket-link { text-decoration:none; }
 @media(min-width:821px) {
-    .main-nav { position:static; transform:none; }
+    .main-nav { position:relative; inset:auto; transform:none; }
     .wallet-deck { width:min(100%,52vh); }
     .deck-stage { --step:clamp(30px,4.6vh,42px); }
+}
+
+/* Keep the navigation alive while the page content cross-fades. */
+.main-nav {
+    view-transition-name: wallet-dock;
+    gap: 4px;
+    --ratio: 1.85;
+    --slot: calc((100% - 22px) / (3 + var(--ratio)));
+    --index: 0;
+    --glide: 460ms cubic-bezier(.22,.82,.21,1);
+}
+.main-nav:has(a:nth-child(2)[aria-current]) { --index: 1; }
+.main-nav:has(a:nth-child(3)[aria-current]) { --index: 2; }
+.main-nav:has(a:nth-child(4)[aria-current]) { --index: 3; }
+.main-nav::before {
+    content: "";
+    position: absolute;
+    inset: 5px auto 5px 5px;
+    width: calc(var(--slot) * var(--ratio));
+    background: #101010;
+    border-radius: 50px;
+    transform: translateX(calc(var(--index) * (100% / var(--ratio) + 4px)));
+    transition: transform var(--glide);
+}
+.main-nav a, .main-nav a:hover {
+    position: relative;
+    min-width: 0;
+    color: white;
+    background: transparent;
+    mix-blend-mode: difference;
+    transition: flex-grow var(--glide), font-size var(--glide), gap var(--glide);
+}
+::view-transition-group(wallet-dock) { animation: none; }
+::view-transition-old(wallet-dock) { display: none; }
+::view-transition-new(wallet-dock) { animation: none; mix-blend-mode: normal; }
+@media(max-width:370px) { .main-nav { --ratio: 2.25; } }
+@supports not selector(:has(a)) {
+    .main-nav::before { display:none; }
+    .main-nav a[aria-current] { background:#101010; mix-blend-mode:normal; }
+}
+@media(prefers-reduced-motion:reduce) {
+    .main-nav::before, .main-nav a { transition:none; }
 }
