@@ -28,6 +28,13 @@
         </div>
     </header>
     <main id="konten" class="container main-content">
+        <?php if ($this->session->userdata('google_wallet_owner')): ?>
+            <?= form_open('auth/keluar') ?>
+                <button class="btn btn-secondary" type="submit">Keluar akun Google</button>
+            <?= form_close() ?>
+        <?php elseif (is_https() && parse_url(MONETA_SETTINGS['GOOGLE_REDIRECT_URI'] ?? '', PHP_URL_HOST) === $this->input->server('HTTP_HOST') && !empty(MONETA_SETTINGS['GOOGLE_CLIENT_ID'])): ?>
+            <a class="btn btn-secondary" href="<?= site_url('auth/google') ?>">Masuk dengan Google</a>
+        <?php endif; ?>
         <?php foreach (array('sukses' => 'success', 'gagal' => 'danger') as $jenis_pesan => $kelas_pesan): ?>
             <?php $pesan = $this->session->flashdata($jenis_pesan); ?>
             <?php if ($pesan): ?>

@@ -3,6 +3,11 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 function pemilik_wallet()
 {
+    $akun = get_instance()->session->userdata('google_wallet_owner');
+    if (is_string($akun)) {
+        return $akun;
+    }
+
     static $pemilik;
     if (isset($pemilik)) {
         return $pemilik;
