@@ -1,0 +1,50 @@
+/* Moneta / Orbital Minimalism — additive visual layer */
+:root{--orbit-cloud:#f5f5f7;--orbit-ink:#141414;--orbit-silver:#b8bbc1;--orbital-ease:cubic-bezier(.22,1,.36,1)}
+body{font-family:Geist,Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.site-header .brand{display:flex;align-items:center;gap:9px!important;font-weight:600;letter-spacing:-.065em}
+.site-header .brand img{width:35px;height:35px;object-fit:contain;margin:0!important}
+.site-header .brand span{letter-spacing:-.065em}
+.orbital-card{position:relative;transform-style:preserve-3d;border-radius:clamp(18px,4vw,24px);transition:filter .4s var(--orbital-ease);background:linear-gradient(130deg,#9c9da5,#eff0f4 36%,#b8bbc1 58%,#e8eaf0 78%,#969aa5)!important;color:#17181b!important;border:1px solid #fff9!important;box-shadow:0 20px 32px #1112,0 3px 8px #1112,inset 0 1px 1px #fff8!important}
+.orbital-card.finish-black{background:linear-gradient(127deg,#090b10,#333740 40%,#14161c 62%,#383a41 83%,#101116)!important;color:#f9f9fa!important;border-color:#ffffff33!important}
+.orbital-card:before{content:"";pointer-events:none;position:absolute;inset:0;border-radius:inherit;z-index:0;background:linear-gradient(110deg,transparent 25%,color-mix(in srgb,var(--accent,#b4a7f5) 36%,transparent) 47%,transparent 64%);opacity:.46}
+.orbital-card .card-top,.orbital-card .card-bottom{z-index:5}
+.orbital-card .card-mark{border-radius:50%!important;background:transparent;filter:none}
+.orbital-card .card-wordmark{color:inherit;opacity:.11;font-size:clamp(1.8rem,13cqw,5rem);letter-spacing:-.075em;font-weight:600;text-transform:lowercase;z-index:1}
+.orbital-card.has-photo .card-wordmark{display:none}
+.orbital-card .card-photo-image{z-index:0}
+.orbital-card.has-photo:before{background:linear-gradient(180deg,#0006,transparent 35% 65%,#0007);opacity:1}
+.orbital-card.has-photo{color:#fff!important}
+.orbital-card .orbital-light{position:absolute;inset:-70%;z-index:1;pointer-events:none;opacity:.16;background:linear-gradient(100deg,transparent 37%,#fff 48%,transparent 58%);transform:translateX(-35%);animation:orbit-light 13s ease-in-out infinite}
+@keyframes orbit-light{0%,15%{transform:translateX(-40%)}65%,100%{transform:translateX(40%)}}
+.card-sticker-layer{position:absolute;inset:14% 5% 19%;z-index:4;pointer-events:none}
+.foil-sticker{--sticker-size:clamp(22px,7cqw,48px);position:absolute;left:50%;top:50%;width:var(--sticker-size);height:var(--sticker-size);transform:translate(-50%,-50%);display:grid;place-items:center;filter:drop-shadow(0 3px 1px #0005) drop-shadow(0 7px 9px #0003);pointer-events:none;isolation:isolate}
+.foil-sticker-shape{width:100%;height:100%;display:block;background:linear-gradient(132deg,#ff5050 2%,#ffec55 17%,#ff8d33 29%,#fa58ad 42%,#a8e4ff 57%,#b39aff 71%,#fcde69 86%,#ff748e 100%);box-shadow:inset 1px 2px 2px #fff9,inset -2px -3px 2px #3a185455;border:2px solid #ffffffc9;clip-path:var(--foil-clip);position:relative}
+.foil-sticker-shape:after{content:"";position:absolute;inset:-100%;background:linear-gradient(110deg,transparent 34%,#fff9 49%,transparent 63%);animation:foil-shine 8s linear infinite}
+@keyframes foil-shine{0%{transform:translateX(-70%)}45%,100%{transform:translateX(70%)}}
+.foil-orbit{--foil-clip:polygon(50% 4%,68% 10%,90% 32%,96% 50%,90% 68%,68% 90%,50% 96%,32% 90%,10% 68%,4% 50%,10% 32%,32% 10%,50% 4%,50% 28%,35% 35%,28% 50%,35% 65%,50% 72%,65% 65%,72% 50%,65% 35%,50% 28%)}
+.foil-comet{--foil-clip:polygon(4% 68%,62% 9%,91% 14%,97% 39%,36% 96%,49% 61%,23% 78%)}
+.foil-nova,.foil-star{--foil-clip:polygon(50% 0,62% 35%,98% 50%,62% 65%,50% 100%,38% 65%,2% 50%,38% 35%)}
+.foil-bloom{--foil-clip:polygon(50% 9%,64% 25%,84% 16%,80% 40%,98% 50%,80% 62%,84% 84%,62% 78%,50% 98%,37% 78%,16% 84%,20% 62%,2% 50%,20% 40%,16% 16%,37% 25%)}
+.foil-bolt{--foil-clip:polygon(60% 0,18% 55%,47% 55%,34% 100%,88% 40%,59% 40%)}
+.foil-heart{--foil-clip:polygon(50% 96%,8% 53%,4% 29%,17% 13%,36% 15%,50% 30%,64% 15%,83% 13%,96% 29%,92% 53%)}
+.foil-moon{--foil-clip:polygon(52% 4%,32% 15%,20% 34%,18% 53%,24% 72%,40% 87%,58% 91%,77% 84%,91% 67%,71% 72%,54% 63%,45% 50%,44% 35%)}
+.foil-wave{--foil-clip:polygon(0 35%,18% 16%,35% 26%,49% 46%,65% 53%,83% 39%,100% 21%,100% 65%,82% 86%,62% 76%,48% 57%,30% 50%,15% 67%,0 84%)}
+.foil-diamond{--foil-clip:polygon(50% 0,96% 50%,50% 100%,4% 50%)}
+.orbital-settings{border:1px solid var(--line,#dededb);padding:16px;border-radius:14px;margin:20px 0;min-width:0}
+.orbital-settings legend{font-weight:650;font-size:15px;padding:0 6px}
+.orbital-settings label{font-weight:550}
+.orbital-settings input[type=color]{display:block;width:64px;height:42px;border:1px solid #ddd;border-radius:9px;padding:3px;cursor:pointer;margin-top:7px}
+.finish-options{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:14px}
+.finish-options label{display:flex;align-items:center;gap:7px;min-height:38px}
+.sticker-tray{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.sticker-choice{border:1px solid #d9dadd;border-radius:12px;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;flex-direction:column;min-height:76px;padding:9px 3px;transition:transform .2s var(--orbital-ease),background .2s}
+.sticker-choice .foil-sticker{position:relative;left:auto;top:auto;transform:none;--sticker-size:36px}
+.sticker-choice small{font-size:11px;color:#333}
+.sticker-choice:hover{transform:translateY(-3px);background:#f6f6f9}
+.sticker-choice:focus-visible,.sticker-placed:focus-visible{outline:3px solid #728bef;outline-offset:3px}
+.sticker-placed{padding:0;appearance:none;border:0;background:transparent;pointer-events:auto;touch-action:none;cursor:grab;--sticker-size:clamp(25px,8cqw,52px)}
+.sticker-placed.sticker-lifting{cursor:grabbing;filter:drop-shadow(0 10px 8px #0006);scale:1.12}
+.sticker-placed.sticker-new{animation:sticker-attach .42s cubic-bezier(.17,1.4,.29,1) both}
+@keyframes sticker-attach{0%{scale:1.65;opacity:.5}65%{scale:.88;opacity:1}100%{scale:1}}
+@media(max-width:420px){.sticker-tray{grid-template-columns:repeat(5,minmax(0,1fr))}.sticker-choice{min-height:70px}.sticker-choice .foil-sticker{--sticker-size:30px}}
+@media(prefers-reduced-motion:reduce){.orbital-card .orbital-light,.foil-sticker-shape:after{animation:none}.sticker-placed.sticker-new{animation:none}.sticker-choice{transition:none}}
