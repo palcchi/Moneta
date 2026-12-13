@@ -19,6 +19,15 @@ class Kartu extends CI_Controller
         $this->load->view('v_footer');
     }
 
+    public function detail($id)
+    {
+        $data['title'] = 'Detail kartu';
+        $data['item'] = $this->ambil_kartu($id);
+        $this->load->view('v_header', $data);
+        $this->load->view('kartu/v_kartu_detail');
+        $this->load->view('v_footer');
+    }
+
     public function tambah()
     {
         $this->form_kartu();
@@ -64,7 +73,8 @@ class Kartu extends CI_Controller
         $this->form_validation->set_rules('penerbit', 'Penerbit', 'trim|required|max_length[40]');
         $this->form_validation->set_rules('jenis', 'Jenis kartu', 'required|in_list[bank,emoney,lainnya]');
         $this->form_validation->set_rules('digit_akhir', 'Empat digit terakhir', 'trim|exact_length[4]|numeric');
-        $this->form_validation->set_rules('template', 'Desain', 'required|in_list[ink,tide,bloom,pulse]');
+        $this->form_validation->set_rules('finish', 'Bahan', 'required|in_list[black,silver]');
+        $this->form_validation->set_rules('accent', 'Warna', 'required|regex_match[/^#[0-9a-fA-F]{6}$/D]');
 
         if (!$this->form_validation->run()) {
             $this->form_kartu($kartu, 'Periksa nama, penerbit, dan pilihan desain. Nomor kartu cukup empat digit terakhir.');
@@ -82,8 +92,19 @@ class Kartu extends CI_Controller
             'penerbit' => $this->form_validation->set_value('penerbit'),
             'jenis' => $this->input->post('jenis'),
             'digit_akhir' => $digit,
-            'template' => $this->input->post('template')
+            'template' => $kartu->template ?? 'ink',
+            'finish' => $this->input->post('finish'),
+            'accent' => $this->input->post('accent')
         );
+
+        if ($kartu) {
+            $stickers = $this->input->post('stickers');
+            if (!is_string($stickers) || strlen($stickers) > 1800) {
+                $this->form_kartu($kartu, 'Susunan stiker tidak valid.');
+                return;
+            }
+            $data['stickers'] = json_encode(stiker_kartu($stickers));
+        }
 
         $berhasil = $kartu
             ? $this->m_kartu->update_data($kartu->id_kartu, $data)
@@ -95,7 +116,7 @@ class Kartu extends CI_Controller
         }
 
         $this->session->set_flashdata('sukses', $kartu ? 'Perubahan kartu disimpan.' : 'Kartu disimpan ke dompet.');
-        redirect('kartu');
+        redirect($kartu ? 'kartu/detail/'.$kartu->id_kartu : 'kartu');
     }
 
     private function ambil_kartu($id)

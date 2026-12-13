@@ -8,15 +8,11 @@
     <div class="collection-grid">
         <?php foreach ($kartu as $item): ?>
             <article class="surface collection-card">
-                <?php $this->load->view('kartu/v_kartu_visual', array(
-                    'warna' => $item->template, 'penerbit' => $item->penerbit,
-                    'label_jenis' => jenis_kartu()[$item->jenis], 'nama' => $item->nama_kartu, 'digit' => $item->digit_akhir
-                )); ?>
+                <a class="card-open" href="<?= site_url('kartu/detail/'.$item->id_kartu) ?>">
+                    <?php $this->load->view('kartu/v_kartu_visual', array('item' => $item)); ?>
+                </a>
                 <div class="collection-actions">
                     <a class="btn btn-secondary" href="<?= site_url('kartu/edit/' . $item->id_kartu) ?>">Edit<span class="sr-only"> <?= html_escape($item->nama_kartu) ?></span></a>
-                    <?php if (!$item->arsip): ?>
-                        <a class="btn btn-secondary" href="<?= site_url('transaksi/tambah/' . $item->id_kartu) ?>">Catat</a>
-                    <?php endif; ?>
                     <?= form_open('kartu/arsipkan/' . $item->id_kartu) ?>
                         <button class="text-link" type="submit"><?= $item->arsip ? 'Pulihkan' : 'Arsipkan' ?><span class="sr-only"> <?= html_escape($item->nama_kartu) ?></span></button>
                     <?= form_close() ?>

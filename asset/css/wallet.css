@@ -168,3 +168,95 @@ body { background: var(--background); }
 }
 
 ::view-transition { pointer-events: none; }
+
+/* Wallet detail, metal card and sticker editor. */
+.card-open { display:block; color:inherit; border-radius:24px; text-decoration:none; }
+.card-open:hover { text-decoration:none; }
+.deck-card[aria-hidden="true"] .card-face { view-transition-name:none !important; }
+::view-transition-group(*) { animation-duration:420ms; animation-timing-function:cubic-bezier(.22,.8,.22,1); }
+.wallet-roll { white-space:pre; font-variant-numeric:tabular-nums; }
+.wallet-digit { display:inline-block; position:relative; overflow:hidden; vertical-align:bottom; line-height:1.35; }
+.wallet-digit > span { display:block; }
+.wallet-digit > span + span { position:absolute; inset:0; }
+.card-face.card-metal {
+    background:var(--metal,#101116); color:var(--metal-text,#fff);
+    isolation:isolate; border:1px solid var(--metal-border,#ffffff31);
+    box-shadow:0 16px 36px #181a2b26, inset 0 0 0 1px #ffffff22;
+}
+.card-metal.finish-silver { --metal:#d8dbe3; --metal-text:#15151c; --metal-border:#fff; }
+.card-metal .card-top, .card-metal .card-bottom { position:relative; z-index:2; pointer-events:none; height:23%; }
+.card-metal .card-number { background:none; }
+.metal-sheen {
+    position:absolute; inset:-90%; z-index:-1; pointer-events:none;
+    background:conic-gradient(from 35deg, transparent 15%, var(--accent) 27%, #e6eaff 32%, transparent 46%, var(--accent) 61%, transparent 80%);
+    opacity:.48; animation:turn-metal 14s linear infinite;
+}
+.card-metal::after {
+    content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+    background:linear-gradient(145deg,#ffffff18,transparent 35%,#0003 75%,#ffffff2b);
+}
+@keyframes turn-metal { to { transform:rotate(1turn); } }
+.card-stickers { position:absolute; inset:0; z-index:3; pointer-events:none; }
+.holo-sticker,.sticker-option {
+    --holo:linear-gradient(145deg,#fff 7%,#c0b7ff 24%,#76dfeb 40%,#f7ffd2 54%,#f9b8e8 71%,#949aff 90%);
+    display:grid; place-items:center; color:#252446; background:var(--holo); background-size:170% 170%;
+    border:1px solid #fff; box-shadow:inset 0 0 0 2px #fff6,0 3px 8px #17182e54;
+    border-radius:35%; line-height:1; font-weight:800;
+}
+.holo-sticker {
+    position:absolute; left:var(--x); top:var(--y); translate:-50% -50%;
+    width:12cqw; aspect-ratio:1; font-size:7cqw; padding:0;
+}
+button.holo-sticker,.sticker-option { pointer-events:auto; touch-action:none; cursor:grab; }
+button.holo-sticker[aria-pressed="true"] { outline:2px solid #5143a0; outline-offset:2px; }
+.sticker-option { width:42px; height:42px; font-size:22px; }
+.sticker-ghost { position:fixed; z-index:50; translate:-50% -50%; pointer-events:none; rotate:-9deg; }
+.sticker-snap { animation:stick-down .52s cubic-bezier(.26,.85,.3,1.15) both; }
+@keyframes stick-down {
+    0% { scale:1.65; rotate:-18deg; background-position:100% 0; filter:drop-shadow(0 12px 8px #16173360); }
+    63% { scale:.89; rotate:5deg; background-position:0 100%; }
+    100% { scale:1; rotate:0; background-position:40% 60%; }
+}
+.sticker-palette { display:grid; grid-template-columns:repeat(5,42px); gap:9px; margin-block:12px; }
+.sticker-tools { padding-block:12px; }
+.studio-grid { display:grid; gap:24px; }
+.studio-preview h2 { margin:0 0 14px; }
+.finish-picker label { margin-inline-end:16px; font-weight:500; }
+.accent-picker input { display:block; width:70px; height:42px; border:1px solid var(--line); border-radius:8px; cursor:pointer; }
+.icon-account::before { width:8px; height:8px; top:2px; border:1.6px solid currentColor; border-radius:50%; }
+.icon-account::after { width:16px; height:8px; bottom:2px; border:1.6px solid currentColor; border-radius:9px 9px 4px 4px; }
+.wallet-summary-body { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; margin-top:12px; }
+.wallet-summary-body p { margin:0; display:grid; gap:4px; }
+.wallet-summary-body strong { font-size:2.7rem; line-height:1; font-variant-numeric:tabular-nums; }
+.wallet-summary-body span { color:var(--muted); }
+.card-detail-shell { display:grid; gap:24px; max-width:560px; margin:auto; }
+.card-detail-copy h1 { margin-block:12px; overflow-wrap:anywhere; font-size:clamp(2.4rem,5vw,4.3rem); }
+.account-panel h1 { margin-bottom:16px; }
+
+/* Tablet follows the mobile wallet; the desktop layout uses two columns. */
+@media (max-width:1023px) {
+    .dashboard-grid { grid-template-columns:minmax(0,1fr); gap:28px; max-width:560px; margin:auto; }
+    .main-nav { position:fixed; inset:auto auto calc(16px + env(safe-area-inset-bottom)) 50%; transform:translateX(-50%); }
+}
+@media (min-width:1024px) {
+    .container { max-width:1280px; padding-inline:44px; }
+    .header-inner { min-height:88px; }
+    .main-content { padding-block:36px 80px; }
+    .dashboard-grid { grid-template-columns:minmax(0,1.35fr) minmax(280px,.9fr); gap:clamp(35px,6vw,95px); }
+    .dashboard-side { align-self:start; padding-top:16px; }
+    .dashboard-side .widget { padding:24px; }
+    .wallet-deck { width:min(100%,580px); margin:28px 0 16px; }
+    .hero h1 br { display:none; }
+    .hero h1 span { margin-left:.15em; }
+    .hero h1 { font-size:clamp(2.7rem,4vw,3.75rem); }
+    .card-detail-shell { max-width:none; grid-template-columns:minmax(240px,.8fr) minmax(0,1.2fr); align-items:center; gap:48px; }
+    .studio-panel { max-width:1060px; }
+    .studio-grid { grid-template-columns:minmax(300px,.95fr) minmax(0,1.05fr); gap:36px; }
+}
+@media(prefers-reduced-motion:reduce) {
+    .metal-sheen,.sticker-snap { animation:none; }
+    ::view-transition-group(*) { animation-duration:.01ms; }
+}
+
+.sample-black { --face:#21232c; }
+.sample-silver { --face:#cdd1db; }

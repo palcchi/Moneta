@@ -59,3 +59,38 @@ function tanggal_moneta($tanggal)
     $waktu = new DateTimeImmutable($tanggal);
     return $waktu->format('j') . ' ' . $bulan[(int) $waktu->format('n') - 1] . ' ' . $waktu->format('Y');
 }
+
+function stiker_moneta()
+{
+    return array(
+        'star' => array('✦', 'Bintang'), 'heart' => array('♥', 'Hati'),
+        'moon' => array('☾', 'Bulan'), 'bolt' => array('ϟ', 'Kilat'),
+        'flower' => array('✿', 'Bunga'), 'crown' => array('♛', 'Mahkota'),
+        'planet' => array('◉', 'Planet'), 'diamond' => array('◆', 'Berlian'),
+        'wave' => array('≈', 'Ombak'), 'smile' => array('☺', 'Senyum')
+    );
+}
+
+function stiker_kartu($json)
+{
+    $items = json_decode((string) $json, TRUE);
+    $hasil = array();
+    if (!is_array($items)) {
+        return $hasil;
+    }
+
+    foreach ($items as $item) {
+        if (!is_array($item) || !is_string($item['id'] ?? NULL)
+            || !isset(stiker_moneta()[$item['id']])
+            || !is_int($item['x'] ?? NULL) || !is_int($item['y'] ?? NULL)) {
+            continue;
+        }
+
+        $hasil[$item['id']] = array(
+            'id' => $item['id'],
+            'x' => max(9, min(91, $item['x'])),
+            'y' => max(15, min(85, $item['y']))
+        );
+    }
+    return array_values($hasil);
+}

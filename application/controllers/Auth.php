@@ -3,6 +3,19 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 class Auth extends CI_Controller
 {
+    public function index()
+    {
+        $data['title'] = 'Akun';
+        $data['google_ready'] = is_https()
+            && !empty(MONETA_SETTINGS['GOOGLE_CLIENT_ID'])
+            && !empty(MONETA_SETTINGS['GOOGLE_CLIENT_SECRET'])
+            && function_exists('curl_init')
+            && parse_url(MONETA_SETTINGS['GOOGLE_REDIRECT_URI'] ?? '', PHP_URL_HOST) === strtolower($this->input->server('HTTP_HOST') ?? '');
+        $this->load->view('v_header', $data);
+        $this->load->view('v_akun');
+        $this->load->view('v_footer');
+    }
+
     public function google()
     {
         $config = $this->google_config();
