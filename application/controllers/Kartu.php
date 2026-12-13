@@ -11,8 +11,8 @@ class Kartu extends CI_Controller
 
     public function index()
     {
-        $data['title'] = 'Data Kartu';
-        $data['kartu'] = $this->m_kartu->tampil_data();
+        $data['title'] = 'Kartu';
+        $data['kartu'] = $this->m_kartu->tampil_data(FALSE);
 
         $this->load->view('v_header', $data);
         $this->load->view('kartu/v_kartu');
@@ -44,13 +44,13 @@ class Kartu extends CI_Controller
         if ($this->input->method() !== 'post') {
             show_404();
         }
-
-        if ($this->m_kartu->arsipkan($id)) {
-            $this->session->set_flashdata('sukses', 'Kartu sudah diarsipkan.');
+        $kartu = $this->ambil_kartu($id);
+        $arsip = !$kartu->arsip;
+        if ($this->m_kartu->update_data($id, array('arsip' => (int) $arsip))) {
+            $this->session->set_flashdata('sukses', $arsip ? 'Kartu diarsipkan.' : 'Kartu dikembalikan ke dompet.');
         } else {
-            $this->session->set_flashdata('gagal', 'Kartu aktif dengan saldo Rp0 bisa diarsipkan.');
+            $this->session->set_flashdata('gagal', 'Status kartu gagal disimpan.');
         }
-
         redirect('kartu');
     }
 
@@ -61,16 +61,28 @@ class Kartu extends CI_Controller
         }
 
         $this->form_validation->set_rules('nama_kartu', 'Nama kartu', 'trim|required|max_length[40]');
-        $this->form_validation->set_rules('warna', 'Warna', 'required|in_list[koral,biru,hijau,ungu]');
+        $this->form_validation->set_rules('penerbit', 'Penerbit', 'trim|required|max_length[40]');
+        $this->form_validation->set_rules('jenis', 'Jenis kartu', 'required|in_list[bank,emoney,lainnya]');
+        $this->form_validation->set_rules('digit_akhir', 'Empat digit terakhir', 'trim|exact_length[4]|numeric');
+        $this->form_validation->set_rules('template', 'Desain', 'required|in_list[ink,tide,bloom,pulse]');
 
         if (!$this->form_validation->run()) {
-            $this->form_kartu($kartu, 'Isi nama kartu maksimal 40 karakter dan pilih warna yang tersedia.');
+            $this->form_kartu($kartu, 'Periksa nama, penerbit, dan pilihan desain. Nomor kartu cukup empat digit terakhir.');
+            return;
+        }
+
+        $digit = (string) $this->form_validation->set_value('digit_akhir');
+        if ($digit !== '' && !ctype_digit($digit)) {
+            $this->form_kartu($kartu, 'Masukkan empat angka terakhir kartu.');
             return;
         }
 
         $data = array(
             'nama_kartu' => $this->form_validation->set_value('nama_kartu'),
-            'warna' => $this->input->post('warna')
+            'penerbit' => $this->form_validation->set_value('penerbit'),
+            'jenis' => $this->input->post('jenis'),
+            'digit_akhir' => $digit,
+            'template' => $this->input->post('template')
         );
 
         $berhasil = $kartu
@@ -82,7 +94,7 @@ class Kartu extends CI_Controller
             return;
         }
 
-        $this->session->set_flashdata('sukses', $kartu ? 'Perubahan kartu disimpan.' : 'Kartu baru siap dipakai.');
+        $this->session->set_flashdata('sukses', $kartu ? 'Perubahan kartu disimpan.' : 'Kartu disimpan ke dompet.');
         redirect('kartu');
     }
 
@@ -98,7 +110,8 @@ class Kartu extends CI_Controller
 
     private function form_kartu($kartu = NULL, $gagal = '')
     {
-        $data['title'] = $kartu ? 'Edit Kartu' : 'Tambah Kartu';
+        pemilik_wallet();
+        $data['title'] = $kartu ? 'Edit kartu' : 'Tambah kartu';
         $data['kartu'] = $kartu;
         $data['gagal'] = $gagal;
 
