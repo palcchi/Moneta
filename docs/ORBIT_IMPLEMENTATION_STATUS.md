@@ -1,5 +1,7 @@
 # Moneta Orbit implementation — 2026-12-13
 
+Lihat [rilis Orbital Studio dan hasil QA terbaru](SPATIAL_STUDIO.md). Bagian di bawah mendokumentasikan iterasi sebelumnya.
+
 ## Committed directly to main
 - `asset/img/moneta-orbit.svg`: original abstract Orbital Coin mark, replacing the literal M in header and cards.
 - `asset/css/orbit.css`: neutral premium brand palette, silver / titanium materials, foil effects, sticker shapes and attachment motion.

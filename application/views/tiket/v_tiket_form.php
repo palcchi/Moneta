@@ -28,6 +28,14 @@
             <input class="form-control" id="nama_tiket" name="nama_tiket" maxlength="80" required
                    placeholder="Contoh: Konser Sabtu" value="<?= set_value('nama_tiket', $tiket->nama_tiket ?? '') ?>">
         </div>
+        <div class="form-group">
+            <label for="kategori">Jenis pass</label>
+            <select class="form-control" id="kategori" name="kategori">
+                <?php foreach (kategori_pass() as $jenis => $label): ?>
+                    <option value="<?= html_escape($jenis) ?>" <?= set_select('kategori', $jenis, ($tiket->kategori ?? 'event') === $jenis) ?>><?= html_escape($label) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
         <div class="form-grid">
             <div class="form-group">
                 <label for="lokasi">Lokasi <small>Opsional</small></label>

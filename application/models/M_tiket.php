@@ -3,9 +3,15 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 class M_tiket extends CI_Model
 {
-    public function tampil_data($aktif = TRUE, $batas = NULL)
+    public function tampil_data($aktif = TRUE, $batas = NULL, $cari = '')
     {
         $this->db->select('id_tiket, nama_tiket, lokasi, tanggal, arsip')->where('pemilik', pemilik_wallet());
+        if ($this->db->field_exists('kategori', 'tiket_wallet')) {
+            $this->db->select('kategori');
+        }
+        if ($cari !== '') {
+            $this->db->group_start()->like('nama_tiket', $cari)->or_like('lokasi', $cari)->group_end();
+        }
         if ($aktif) {
             $this->db->where('arsip', 0);
         }

@@ -12,7 +12,11 @@ class Kartu extends CI_Controller
     public function index()
     {
         $data['title'] = 'Kartu';
-        $data['kartu'] = $this->m_kartu->tampil_data(FALSE);
+        $cari = $this->input->get('q');
+        $jenis = $this->input->get('jenis');
+        $data['cari'] = is_string($cari) ? mb_substr(trim($cari), 0, 80) : '';
+        $data['jenis_filter'] = is_string($jenis) && isset(jenis_kartu()[$jenis]) ? $jenis : '';
+        $data['kartu'] = $this->m_kartu->tampil_data(FALSE, $data['cari'], $data['jenis_filter']);
 
         $this->load->view('v_header', $data);
         $this->load->view('kartu/v_kartu');
@@ -23,6 +27,8 @@ class Kartu extends CI_Controller
     {
         $data['title'] = 'Detail kartu';
         $data['item'] = $this->ambil_kartu($id);
+        $data['studio_spasial'] = TRUE;
+        $data['galeri'] = $this->data_galeri($id);
         $this->load->model('m_transaksi');
         $data['riwayat'] = $this->m_transaksi->tampil_data($id, '', 12);
         $this->load->view('v_header', $data);
@@ -43,6 +49,36 @@ class Kartu extends CI_Controller
             ->set_header('Cache-Control: private, no-store')
             ->set_header('X-Content-Type-Options: nosniff')
             ->set_output($foto->gambar);
+    }
+
+    public function stiker($id, $kode)
+    {
+        if (!ctype_digit((string) $id) || !preg_match('/^[a-f0-9]{32}$/D', $kode)) {
+            show_404();
+        }
+        $stiker = $this->m_kartu->gambar_stiker($id, $kode);
+        if (!$stiker) {
+            show_404();
+        }
+        $this->output->set_content_type('image/png')
+            ->set_header('Cache-Control: private, no-store')
+            ->set_header('X-Content-Type-Options: nosniff')
+            ->set_output($stiker->gambar);
+    }
+
+    private function data_galeri($id)
+    {
+        $hasil = array();
+        foreach ($this->m_kartu->galeri_stiker($id) as $baris) {
+            $pengaturan = json_decode($baris->pengaturan, TRUE);
+            if (is_array($pengaturan)) {
+                $hasil[] = array_merge($pengaturan, array(
+                    'id' => $baris->id_stiker,
+                    'src' => site_url('kartu/stiker/'.$id.'/'.$baris->id_stiker)
+                ));
+            }
+        }
+        return $hasil;
     }
 
     public function tambah()
@@ -80,6 +116,18 @@ class Kartu extends CI_Controller
         redirect('kartu');
     }
 
+    public function sematkan($id)
+    {
+        if ($this->input->method() !== 'post') {
+            show_404();
+        }
+        $kartu = $this->ambil_kartu($id);
+        if (!$kartu->arsip && isset($kartu->pin) && $this->m_kartu->update_data($id, array('pin' => (int) !$kartu->pin))) {
+            $this->session->set_flashdata('sukses', $kartu->pin ? 'Sematan dilepas.' : 'Kartu disematkan.');
+        }
+        redirect('kartu');
+    }
+
     private function simpan($kartu = NULL)
     {
         if ($this->input->method() !== 'post') {
@@ -103,29 +151,16 @@ class Kartu extends CI_Controller
         }
 
         $finish = $this->input->post('finish', TRUE);
-        if ($finish !== 'black' && $finish !== 'silver') $finish = $kartu->finish ?? 'silver';
+        if (!in_array($finish, array('black', 'silver', 'chrome', 'iridescent'), TRUE)) {
+            $finish = material_spasial_kartu($kartu);
+        }
         $accent = $this->input->post('accent', TRUE);
-        if (!is_string($accent) || !preg_match('/^#[0-9a-fA-F]{6}$/D', $accent)) $accent = $kartu->accent ?? '#b4a7f5';
-        $allowed_stickers = array('orbit','comet','nova','bloom','bolt','heart','moon','wave','diamond','star');
-        $posted_stickers = $this->input->post('stickers', FALSE);
-        $decoded_stickers = json_decode(is_string($posted_stickers) ? $posted_stickers : '[]', TRUE);
-        if (!is_array($decoded_stickers) || count($decoded_stickers) > 10) {
-            $this->form_kartu($kartu, 'Maksimal 10 stiker yang diperbolehkan.');
-            return;
+        if (!is_string($accent) || !preg_match('/^#[0-9a-fA-F]{6}$/D', $accent)) {
+            $accent = $kartu->accent ?? '#b4a7f5';
         }
-        $clean_stickers = array();
-        foreach ($decoded_stickers as $sticker) {
-            if (!is_array($sticker) || !in_array($sticker['id'] ?? '', $allowed_stickers, TRUE)
-                || !isset($sticker['x'], $sticker['y']) || !is_numeric($sticker['x']) || !is_numeric($sticker['y'])) {
-                $this->form_kartu($kartu, 'Data posisi stiker tidak valid.');
-                return;
-            }
-            $clean_stickers[] = array(
-                'id' => $sticker['id'],
-                'x' => round(max(4, min(96, (float) $sticker['x'])), 2),
-                'y' => round(max(5, min(95, (float) $sticker['y'])), 2)
-            );
-        }
+        $opsi = json_decode($kartu->material_options ?? '', TRUE);
+        $opsi = is_array($opsi) ? $opsi : array();
+        $opsi['spatial_finish'] = $finish;
 
         $data = array(
             'nama_kartu' => $this->form_validation->set_value('nama_kartu'),
@@ -134,19 +169,26 @@ class Kartu extends CI_Controller
             'digit_akhir' => $digit,
             'template' => $kartu->template ?? 'ink',
             'accent' => $accent,
-            'finish' => $finish,
-            'stickers' => json_encode($clean_stickers)
+            'finish' => $finish === 'black' ? 'black' : 'silver'
         );
+
+        if ($this->db->field_exists('material_options', 'kartu_wallet')) {
+            $data['material_options'] = json_encode($opsi);
+        } elseif (in_array($finish, array('chrome', 'iridescent'), TRUE)) {
+            $this->form_kartu($kartu, 'Material ini memerlukan migrasi material kartu.');
+            return;
+        }
 
         try {
             $foto = $this->siapkan_foto($_FILES['foto_kartu'] ?? NULL);
+            $galeri = $this->siapkan_galeri($kartu->id_kartu ?? NULL, $this->input->post('galeri_stiker', FALSE));
         } catch (RuntimeException $error) {
             $this->form_kartu($kartu, $error->getMessage());
             return;
         }
 
         $berhasil = $this->m_kartu->simpan_personalisasi($kartu->id_kartu ?? NULL, $data, $foto,
-            $this->input->post('hapus_foto') === '1');
+            $this->input->post('hapus_foto') === '1', $galeri);
 
         if (!$berhasil) {
             $this->form_kartu($kartu, 'Kartu gagal disimpan. Coba lagi.');
@@ -155,6 +197,86 @@ class Kartu extends CI_Controller
 
         $this->session->set_flashdata('sukses', $kartu ? 'Perubahan kartu disimpan.' : 'Kartu disimpan ke dompet.');
         redirect($kartu ? 'kartu/detail/'.$kartu->id_kartu : 'kartu');
+    }
+
+    private function siapkan_galeri($id, $json)
+    {
+        if ($json === NULL || $json === '') {
+            return NULL;
+        }
+        if (!is_string($json) || strlen($json) > 2300000) {
+            throw new RuntimeException('Ukuran data stiker melebihi batas.');
+        }
+        $data = json_decode($json, TRUE, 8);
+        if (!is_array($data) || array_values($data) !== $data || count($data) > 6) {
+            throw new RuntimeException('Maksimal enam stiker per kartu.');
+        }
+        if (!$this->m_kartu->galeri_tersedia()) {
+            if (!$data) {
+                return NULL;
+            }
+            throw new RuntimeException('Penyimpanan stiker memerlukan migrasi database.');
+        }
+        $tersimpan = $id ? array_column($this->m_kartu->galeri_stiker($id), 'id_stiker') : array();
+        $hasil = array();
+        foreach ($data as $baris) {
+            if (!is_array($baris)) {
+                throw new RuntimeException('Data stiker tidak valid.');
+            }
+            $pengaturan = array();
+            foreach (array('x' => array(.05, .95), 'y' => array(.05, .95),
+                'size' => array(.08, .45), 'angle' => array(-180, 180)) as $kunci => $batas) {
+                $nilai = $baris[$kunci] ?? NULL;
+                if ((!is_float($nilai) && !is_int($nilai)) || !is_finite($nilai) || $nilai < $batas[0] || $nilai > $batas[1]) {
+                    throw new RuntimeException('Posisi atau ukuran stiker tidak valid.');
+                }
+                $pengaturan[$kunci] = round($nilai, 5);
+            }
+            $finish = $baris['finish'] ?? '';
+            if (!in_array($finish, array('matte', 'gloss', 'holo', 'chrome', 'clear'), TRUE)
+                || !is_bool($baris['border'] ?? NULL)) {
+                throw new RuntimeException('Finishing stiker tidak valid.');
+            }
+            $pengaturan['finish'] = $finish;
+            $pengaturan['border'] = $baris['border'];
+            $kode = $baris['id'] ?? '';
+            $gambar = NULL;
+            if (!in_array($kode, $tersimpan, TRUE)) {
+                $gambar = $this->siapkan_png_stiker($baris['src'] ?? NULL);
+                $kode = bin2hex(random_bytes(16));
+            }
+            if (isset($hasil[$kode])) {
+                throw new RuntimeException('Stiker yang sama muncul lebih dari sekali.');
+            }
+            $hasil[$kode] = array('pengaturan' => json_encode($pengaturan), 'gambar' => $gambar);
+        }
+        return $hasil;
+    }
+
+    private function siapkan_png_stiker($src)
+    {
+        $prefix = 'data:image/png;base64,';
+        if (!is_string($src) || strlen($src) > 365000 || strpos($src, $prefix) !== 0) {
+            throw new RuntimeException('Stiker harus berupa PNG dari editor galeri.');
+        }
+        $bytes = base64_decode(substr($src, strlen($prefix)), TRUE);
+        $ukuran = $bytes ? @getimagesizefromstring($bytes) : FALSE;
+        if (!$ukuran || $ukuran[2] !== IMAGETYPE_PNG || $ukuran[0] < 1 || $ukuran[1] < 1
+            || max($ukuran[0], $ukuran[1]) > 256 || !function_exists('imagecreatefromstring')) {
+            throw new RuntimeException('Gambar stiker tidak didukung oleh server.');
+        }
+        $gambar = @imagecreatefromstring($bytes);
+        if (!$gambar) {
+            throw new RuntimeException('Gambar stiker rusak.');
+        }
+        imagesavealpha($gambar, TRUE);
+        ob_start();
+        $berhasil = imagepng($gambar, NULL, 6);
+        $png = ob_get_clean();
+        if (!$berhasil || strlen($png) > 300000) {
+            throw new RuntimeException('Gambar stiker terlalu besar.');
+        }
+        return $png;
     }
 
     private function siapkan_foto($file)
@@ -208,6 +330,8 @@ class Kartu extends CI_Controller
         pemilik_wallet();
         $data['title'] = $kartu ? 'Edit kartu' : 'Tambah kartu';
         $data['kartu'] = $kartu;
+        $data['studio_spasial'] = TRUE;
+        $data['galeri'] = $kartu ? $this->data_galeri($kartu->id_kartu) : array();
         $data['gagal'] = $gagal;
 
         $this->load->view('v_header', $data);

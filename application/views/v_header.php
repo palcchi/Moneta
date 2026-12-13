@@ -12,7 +12,10 @@
     <link rel="stylesheet" href="<?= base_url('asset/css/moneta.css') ?>">
     <link rel="stylesheet" href="<?= base_url('asset/css/wallet.css') ?>?v=5">
     <link rel="stylesheet" href="<?= base_url('asset/css/workspace.css') ?>?v=3">
-    <link rel="stylesheet" href="<?= base_url('asset/css/orbit.css') ?>?v=1">
+    <link rel="stylesheet" href="<?= base_url('asset/css/orbit.css') ?>?v=2">
+    <?php if (!empty($studio_spasial)): ?>
+        <link rel="stylesheet" href="<?= base_url('docs/studio/studio.css') ?>">
+    <?php endif; ?>
 </head>
 <body>
     <a class="sr-only sr-only-focusable" href="#konten">Langsung ke konten</a>

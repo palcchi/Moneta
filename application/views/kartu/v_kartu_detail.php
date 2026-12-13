@@ -8,9 +8,16 @@
             <div><dt>Status</dt><dd><?= $item->arsip ? 'Diarsipkan' : 'Tersimpan' ?></dd></div>
             <div><dt>Saldo bank</dt><dd>Belum terhubung</dd></div>
         </dl>
-        <a class="btn btn-primary" href="<?= site_url('kartu/edit/'.$item->id_kartu) ?>">Edit kartu &amp; foto</a>
+        <a class="btn btn-primary" href="<?= site_url('kartu/edit/'.$item->id_kartu) ?>">Edit kartu</a>
     </div>
-    <?php $this->load->view('kartu/v_kartu_visual', array('item' => $item)); ?>
+    <div>
+        <?php $this->load->view('kartu/v_kartu_spatial'); ?>
+        <?php if (!empty(json_decode($item->stickers ?? '[]', TRUE))): ?>
+            <details><summary>Desain stiker sebelumnya</summary>
+                <?php $this->load->view('kartu/v_kartu_visual', array('item' => $item, 'tanpa_transisi' => TRUE)); ?>
+            </details>
+        <?php endif; ?>
+    </div>
 </section>
 <?php if ($riwayat): ?>
     <section class="card-records">

@@ -48,3 +48,16 @@ body{font-family:Geist,Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-se
 @keyframes sticker-attach{0%{scale:1.65;opacity:.5}65%{scale:.88;opacity:1}100%{scale:1}}
 @media(max-width:420px){.sticker-tray{grid-template-columns:repeat(5,minmax(0,1fr))}.sticker-choice{min-height:70px}.sticker-choice .foil-sticker{--sticker-size:30px}}
 @media(prefers-reduced-motion:reduce){.orbital-card .orbital-light,.foil-sticker-shape:after{animation:none}.sticker-placed.sticker-new{animation:none}.sticker-choice{transition:none}}
+
+.wallet-filters { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; margin: 0 0 24px; }
+.wallet-filters label { flex: 0 1 250px; display: grid; gap: 5px; margin: 0; font-weight: 580; }
+.wallet-filters button { min-height: 44px; }
+.ticket-code-hint { max-width: 32ch; margin: 12px auto; font-size: .86rem; }
+.ticket-qr-dialog { border: 0; border-radius: 18px; padding: 20px; color: #17181d; max-width: calc(100vw - 24px); text-align: center; }
+.ticket-qr-dialog::backdrop { background: #111318c4; }
+.ticket-qr-dialog img { width: min(72vw, 70vh, 520px); height: auto; image-rendering: pixelated; }
+.ticket-qr-dialog h2 { font-size: 1.15rem; margin: 6px 0; }
+.ticket-kind-campus .ticket-cover, .ticket-kind-library .ticket-cover { background: #dce8e7; color: #182927; }
+.ticket-kind-member .ticket-cover, .ticket-kind-club .ticket-cover { background: #e9e4f4; color: #27203b; }
+.ticket-kind-loyalty .ticket-cover, .ticket-kind-custom .ticket-cover { background: #ece9db; color: #292619; }
+@media (max-width: 540px) { .wallet-filters label { flex: 1 1 145px; } }

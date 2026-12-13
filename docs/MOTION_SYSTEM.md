@@ -1,5 +1,7 @@
 # Sistem motion
 
+Lihat [rilis Orbital Studio dan hasil QA terbaru](SPATIAL_STUDIO.md). Bagian di bawah mendokumentasikan iterasi sebelumnya.
+
 | Interaksi | Implementasi |
 |---|---|
 | Tekan kartu | Skala 98,5% dan durasi 100 ms |

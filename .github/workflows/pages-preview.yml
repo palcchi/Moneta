@@ -1,11 +1,7 @@
 name: Moneta Orbital Preview (GitHub Pages)
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'preview/**'
-      - '.github/workflows/pages-preview.yml'
+  # The repository currently publishes main/docs using branch-based Pages.
   workflow_dispatch:
 
 permissions:
@@ -28,12 +24,10 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
       - name: Upload static preview
         uses: actions/upload-pages-artifact@v4
         with:
-          path: ./preview
+          path: ./docs
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4

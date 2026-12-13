@@ -129,6 +129,13 @@ if (ticket && typeof qrcode === 'function') {
         image.src = qr.createDataURL(4, 16);
         image.alt = 'Kode QR tiket';
         ticket.append(image);
+        const dialog = document.querySelector('[data-qr-dialog]');
+        const expand = document.querySelector('[data-expand-qr]');
+        if (typeof dialog?.showModal === 'function' && expand) {
+            dialog.querySelector('[data-qr-large]').append(image.cloneNode());
+            expand.hidden = false;
+            expand.addEventListener('click', () => dialog.showModal());
+        }
     } catch (error) {
         ticket.textContent = 'QR tidak bisa ditampilkan. Isi kode tersedia di bawah.';
     }
