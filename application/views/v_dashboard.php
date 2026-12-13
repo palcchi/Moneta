@@ -1,15 +1,8 @@
-<section class="page-heading">
-    <div>
-        <h1>Dompet<span>.</span></h1>
-        <p>Kartu dan tiketmu dalam satu tempat.</p>
-    </div>
-    <a class="btn btn-primary" href="<?= site_url('kartu/tambah') ?>"><span aria-hidden="true">+</span> Tambah kartu</a>
-</section>
 <div class="dashboard-grid">
-    <section class="wallet-panel surface" aria-labelledby="judul-kartu">
-        <div class="section-heading">
-            <h2 id="judul-kartu">Kartu saya</h2>
-            <a class="text-link" href="<?= site_url('kartu') ?>">Kelola kartu <span aria-hidden="true">↗</span></a>
+    <section class="wallet-panel" aria-labelledby="judul-kartu">
+        <div class="hero">
+            <h1 id="judul-kartu">Kelola<br><span>Kartumu</span></h1>
+            <a href="<?= site_url('kartu/tambah') ?>" aria-label="Tambah kartu">+</a>
         </div>
         <?php if (!$kartu): ?>
             <div class="wallet-empty">
@@ -21,12 +14,13 @@
                 </div>
                 <h3>Tambahkan kartu pertamamu</h3>
                 <p>Pakai salah satu dari empat desain Moneta untuk kartu bank atau uang elektronik yang sudah kamu punya.</p>
+                <a class="btn btn-primary" href="<?= site_url('kartu/tambah') ?>">Tambah kartu</a>
             </div>
         <?php else: ?>
             <div class="wallet-deck" data-deck aria-label="Kartu di dompet">
                 <div class="deck-stage" data-deck-stage>
                     <?php foreach ($kartu as $index => $item): ?>
-                        <article class="deck-card" data-card data-pos="<?= $index ?>" <?= $index ? 'aria-hidden="true"' : '' ?>>
+                        <article class="deck-card" data-card data-pos="<?= $index ?>" style="--position:0;--depth:0" <?= $index ? 'aria-hidden="true"' : '' ?>>
                             <?php $this->load->view('kartu/v_kartu_visual', array(
                                 'warna' => $item->template, 'penerbit' => $item->penerbit,
                                 'label_jenis' => jenis_kartu()[$item->jenis], 'nama' => $item->nama_kartu, 'digit' => $item->digit_akhir
@@ -42,6 +36,7 @@
                     </div>
                 <?php endif; ?>
             </div>
+            <p class="text-center"><a class="text-link" href="<?= site_url('kartu') ?>">Lihat semua kartu ↗</a></p>
         <?php endif; ?>
     </section>
 
