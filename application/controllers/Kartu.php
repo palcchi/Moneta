@@ -102,13 +102,40 @@ class Kartu extends CI_Controller
             return;
         }
 
+        $finish = $this->input->post('finish', TRUE);
+        if ($finish !== 'black' && $finish !== 'silver') $finish = $kartu->finish ?? 'silver';
+        $accent = $this->input->post('accent', TRUE);
+        if (!is_string($accent) || !preg_match('/^#[0-9a-fA-F]{6}$/D', $accent)) $accent = $kartu->accent ?? '#b4a7f5';
+        $allowed_stickers = array('orbit','comet','nova','bloom','bolt','heart','moon','wave','diamond','star');
+        $posted_stickers = $this->input->post('stickers', FALSE);
+        $decoded_stickers = json_decode(is_string($posted_stickers) ? $posted_stickers : '[]', TRUE);
+        if (!is_array($decoded_stickers) || count($decoded_stickers) > 10) {
+            $this->form_kartu($kartu, 'Maksimal 10 stiker yang diperbolehkan.');
+            return;
+        }
+        $clean_stickers = array();
+        foreach ($decoded_stickers as $sticker) {
+            if (!is_array($sticker) || !in_array($sticker['id'] ?? '', $allowed_stickers, TRUE)
+                || !isset($sticker['x'], $sticker['y']) || !is_numeric($sticker['x']) || !is_numeric($sticker['y'])) {
+                $this->form_kartu($kartu, 'Data posisi stiker tidak valid.');
+                return;
+            }
+            $clean_stickers[] = array(
+                'id' => $sticker['id'],
+                'x' => round(max(4, min(96, (float) $sticker['x'])), 2),
+                'y' => round(max(5, min(95, (float) $sticker['y'])), 2)
+            );
+        }
+
         $data = array(
             'nama_kartu' => $this->form_validation->set_value('nama_kartu'),
             'penerbit' => $this->form_validation->set_value('penerbit'),
             'jenis' => $this->input->post('jenis'),
             'digit_akhir' => $digit,
             'template' => $kartu->template ?? 'ink',
-            'accent' => $kartu->accent ?? warna_kartu_acak()
+            'accent' => $accent,
+            'finish' => $finish,
+            'stickers' => json_encode($clean_stickers)
         );
 
         try {
