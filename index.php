@@ -1,4 +1,7 @@
 <?php
+$moneta_settings_path = __DIR__.'/application/config/moneta-local.php';
+define('MONETA_SETTINGS', is_file($moneta_settings_path) ? require $moneta_settings_path : array());
+
 /**
  * CodeIgniter
  *

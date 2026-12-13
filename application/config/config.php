@@ -24,6 +24,10 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 |
 */
 $config['base_url'] = getenv('MONETA_BASE_URL') ?: '';
+$moneta_host = strtolower($_SERVER['HTTP_HOST'] ?? '');
+if ($config['base_url'] === '' && in_array($moneta_host, array('moneta.ct.ws', 'moneta.valliant.works'), TRUE)) {
+    $config['base_url'] = 'https://'.$moneta_host.'/';
+}
 
 /*
 |--------------------------------------------------------------------------
@@ -411,7 +415,7 @@ $config['sess_regenerate_destroy'] = FALSE;
 $config['cookie_prefix']	= '';
 $config['cookie_domain']	= '';
 $config['cookie_path']		= '/';
-$config['cookie_secure']	= FALSE;
+$config['cookie_secure']	= is_https();
 $config['cookie_httponly'] = TRUE;
 $config['cookie_samesite'] 	= 'Lax';
 

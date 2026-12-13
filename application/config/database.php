@@ -75,11 +75,11 @@ $query_builder = TRUE;
 
 $db['default'] = array(
 	'dsn'	=> '',
-	'hostname' => getenv('MONETA_DB_HOST') ?: '127.0.0.1',
+	'hostname' => (MONETA_SETTINGS['MONETA_DB_HOST'] ?? getenv('MONETA_DB_HOST')) ?: '127.0.0.1',
 	'port' => (int) (getenv('MONETA_DB_PORT') ?: 3306),
-	'username' => getenv('MONETA_DB_USER') ?: 'root',
-	'password' => getenv('MONETA_DB_PASSWORD') ?: '',
-	'database' => getenv('MONETA_DB_NAME') ?: 'moneta',
+	'username' => (MONETA_SETTINGS['MONETA_DB_USER'] ?? getenv('MONETA_DB_USER')) ?: 'root',
+	'password' => (MONETA_SETTINGS['MONETA_DB_PASSWORD'] ?? getenv('MONETA_DB_PASSWORD')) ?: '',
+	'database' => (MONETA_SETTINGS['MONETA_DB_NAME'] ?? getenv('MONETA_DB_NAME')) ?: 'moneta',
 	'dbdriver' => 'mysqli',
 	'dbprefix' => '',
 	'pconnect' => FALSE,

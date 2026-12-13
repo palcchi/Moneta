@@ -1,20 +1,20 @@
-<section class="page-heading"><h1>Tiket <span>digital.</span></h1></section>
-<section class="ticket-list">
-    <div class="section-heading"><h2>Tiket saya</h2></div>
-    <?php if (!$tiket): ?>
-        <div class="empty-state data-panel"><h3>Belum ada tiket</h3><p>Pilih acara di bawah dan bayar pakai saldo kartu Moneta.</p></div>
-    <?php else: ?>
+<section class="page-heading">
+    <div><h1>Tiket<span>.</span></h1><p>Buka kembali QR tiket yang sudah kamu simpan.</p></div>
+    <a class="btn btn-primary" href="<?= site_url('tiket/tambah') ?>">+ Scan tiket</a>
+</section>
+<?php if (!$tiket): ?>
+    <section class="surface empty-state">
+        <div class="list-icon ticket-icon" aria-hidden="true"><span class="nav-icon icon-ticket"></span></div>
+        <h2>Belum ada tiket</h2>
+        <p>Scan QR tiket atau ambil dari foto di perangkatmu.</p>
+    </section>
+<?php else: ?>
+    <div class="ticket-grid">
         <?php foreach ($tiket as $item): ?>
-            <a class="ticket-row" href="<?= site_url('tiket/detail/' . $item->id_tiket) ?>">
-                <span class="color-dot theme-<?= html_escape($item->tema) ?>"></span>
-                <span><strong><?= html_escape($item->nama_acara) ?></strong><small><?= tanggal_moneta($item->waktu) ?></small></span>
-                <span class="status-pill <?= $item->dipakai_pada ? '' : 'is-active' ?>"><?= $item->dipakai_pada ? 'Sudah dipakai' : 'Siap dipakai' ?></span>
-                <span aria-hidden="true">↗</span>
-            </a>
+            <article class="surface ticket-tile">
+                <?php if ($item->arsip): ?><span class="status-pill">Arsip</span><?php endif; ?>
+                <?php $this->load->view('tiket/v_tiket_ringkas', array('item' => $item)); ?>
+            </article>
         <?php endforeach; ?>
-    <?php endif; ?>
-</section>
-<section class="events-preview">
-    <div class="section-heading"><h2>Pilih acara</h2></div>
-    <?php $this->load->view('tiket/v_daftar_acara'); ?>
-</section>
+    </div>
+<?php endif; ?>

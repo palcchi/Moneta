@@ -6,105 +6,130 @@ class Tiket extends CI_Controller
     public function __construct()
     {
         parent::__construct();
-        $this->load->model(array('m_tiket', 'm_kartu', 'm_transaksi'));
+        $this->load->model('m_tiket');
     }
 
     public function index()
     {
         $data['title'] = 'Tiket';
-        $data['acara'] = $this->m_tiket->tampil_acara();
-        $data['tiket'] = $this->m_tiket->tampil_data();
+        $data['tiket'] = $this->m_tiket->tampil_data(FALSE);
 
         $this->load->view('v_header', $data);
         $this->load->view('tiket/v_tiket');
         $this->load->view('v_footer');
     }
 
-    public function beli($id_acara)
+    public function tambah()
     {
-        $acara = $this->m_tiket->ambil_acara($id_acara);
-        if (!$acara) {
-            show_404();
-        }
-
-        $this->form_beli($acara);
+        $this->form_tiket();
     }
 
-    public function insert($id_acara)
+    public function insert()
     {
-        if ($this->input->method() !== 'post') {
-            show_404();
-        }
-
-        $acara = $this->m_tiket->ambil_acara($id_acara);
-        if (!$acara) {
-            show_404();
-        }
-
-        $this->form_validation->set_rules('id_kartu', 'Kartu', 'required|is_natural_no_zero');
-        $referensi = $this->input->post('referensi');
-        if (!$this->form_validation->run() || !is_string($referensi) || !ctype_xdigit($referensi)
-            || strlen($referensi) !== 32) {
-            $this->form_beli($acara, 'Pilih kartu untuk membayar tiket.');
-            return;
-        }
-
-        $hasil = $this->m_transaksi->insert_data(array(
-            'id_kartu' => (int) $this->input->post('id_kartu'),
-            'jenis' => 'bayar',
-            'nominal' => (int) $acara->harga,
-            'keterangan' => 'Tiket · ' . $acara->nama_acara,
-            'referensi' => strtolower($referensi)
-        ), $acara);
-
-        if (isset($hasil['error'])) {
-            $this->form_beli($acara, $hasil['error']);
-            return;
-        }
-
-        $this->session->set_flashdata('sukses', 'Tiket sudah masuk ke Moneta.');
-        redirect('tiket/detail/' . $hasil['id_tiket']);
+        $this->simpan();
     }
 
     public function detail($id)
     {
-        $data['title'] = 'Tiket Digital';
-        $data['tiket'] = $this->m_tiket->ambil_data($id);
-        if (!$data['tiket']) {
-            show_404();
-        }
+        $data['title'] = 'Tiket digital';
+        $data['tiket'] = $this->ambil_tiket($id);
+        $data['qr'] = TRUE;
 
         $this->load->view('v_header', $data);
         $this->load->view('tiket/v_tiket_detail');
         $this->load->view('v_footer');
     }
 
-    public function gunakan($id)
+    public function edit($id)
+    {
+        $this->form_tiket($this->ambil_tiket($id));
+    }
+
+    public function update($id)
+    {
+        $this->simpan($this->ambil_tiket($id));
+    }
+
+    public function arsipkan($id)
+    {
+        if ($this->input->method() !== 'post') {
+            show_404();
+        }
+        $tiket = $this->ambil_tiket($id);
+        $arsip = !$tiket->arsip;
+        if ($this->m_tiket->update_data($id, array('arsip' => (int) $arsip))) {
+            $this->session->set_flashdata('sukses', $arsip ? 'Tiket diarsipkan.' : 'Tiket dikembalikan ke dompet.');
+        } else {
+            $this->session->set_flashdata('gagal', 'Status tiket gagal disimpan.');
+        }
+        redirect('tiket');
+    }
+
+    private function simpan($tiket = NULL)
     {
         if ($this->input->method() !== 'post') {
             show_404();
         }
 
+        $this->form_validation->set_rules('nama_tiket', 'Nama tiket', 'trim|required|max_length[80]');
+        $this->form_validation->set_rules('lokasi', 'Lokasi', 'trim|max_length[80]');
+        $this->form_validation->set_rules('tanggal', 'Tanggal', '');
+        $this->form_validation->set_rules('kode', 'Isi QR', 'required|max_length[1500]');
+
+        $tanggal = $this->input->post('tanggal');
         $kode = $this->input->post('kode');
-        if (!is_string($kode) || !$this->m_tiket->tandai_dipakai($id, $kode)) {
-            $this->session->set_flashdata('gagal', 'Tiket sudah dipakai atau kodenya tidak sesuai.');
-        } else {
-            $this->session->set_flashdata('sukses', 'Tiket ditandai sudah dipakai.');
+        if (!$this->form_validation->run() || ($tanggal !== '' && !tanggal_valid($tanggal))
+            || !is_string($kode) || trim($kode) === '' || strlen($kode) > 1500) {
+            $this->form_tiket($tiket, 'Isi nama tiket dan kode yang valid. Periksa tanggal jika kamu mengisinya.');
+            return;
         }
 
-        redirect('tiket/detail/' . (int) $id);
+        $scan = $this->input->post('kode_pindai');
+        $asli = is_string($scan) && strlen($scan) <= 2000 ? base64_decode($scan, TRUE) : FALSE;
+        if ($asli === FALSE && $tiket) {
+            $asli = $tiket->kode;
+        }
+        // Textarea menyamakan pemisah baris. Pertahankan isi QR jika pengguna belum mengeditnya.
+        if (is_string($asli) && mb_check_encoding($asli, 'UTF-8')
+            && str_replace(array("\r\n", "\r"), "\n", $asli) === str_replace(array("\r\n", "\r"), "\n", $kode)) {
+            $kode = $asli;
+        }
+
+        $data = array(
+            'nama_tiket' => $this->form_validation->set_value('nama_tiket'),
+            'lokasi' => (string) $this->form_validation->set_value('lokasi'),
+            'tanggal' => $tanggal ?: NULL,
+            'kode' => $kode
+        );
+        if (!$this->m_tiket->simpan_data($data, $tiket->id_tiket ?? NULL)) {
+            $this->form_tiket($tiket, 'Tiket gagal disimpan. Cek apakah kode ini sudah ada di dompet atau arsip.');
+            return;
+        }
+
+        $this->session->set_flashdata('sukses', 'Tiket disimpan ke dompet.');
+        redirect('tiket');
     }
 
-    private function form_beli($acara, $gagal = '')
+    private function ambil_tiket($id)
     {
-        $data['title'] = 'Beli Tiket';
-        $data['acara'] = $acara;
-        $data['kartu'] = $this->m_kartu->tampil_data(TRUE);
-        $data['referensi'] = bin2hex(random_bytes(16));
+        $tiket = $this->m_tiket->ambil_data($id);
+        if (!$tiket) {
+            show_404();
+        }
+
+        return $tiket;
+    }
+
+    private function form_tiket($tiket = NULL, $gagal = '')
+    {
+        pemilik_wallet();
+        $data['title'] = $tiket ? 'Edit tiket' : 'Simpan tiket';
+        $data['tiket'] = $tiket;
         $data['gagal'] = $gagal;
+        $data['scanner'] = TRUE;
 
         $this->load->view('v_header', $data);
-        $this->load->view('tiket/v_tiket_beli');
+        $this->load->view('tiket/v_tiket_form');
         $this->load->view('v_footer');
     }
 }
