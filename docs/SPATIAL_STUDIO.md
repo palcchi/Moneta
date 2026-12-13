@@ -1,5 +1,11 @@
 # Audit dan integrasi Orbital Studio
 
+## Dompet dan stiker
+
+GitHub Pages membuka tumpukan kartu. Ketuk kartu, pilih Desain, Stiker, atau Detail, lalu simpan. Data tersimpan di browser dan pilihan dari studio versi lama dimuat ke kartu pertama. PHP menggunakan galeri dan renderer yang sama dengan penyimpanan per pemilik.
+
+Stiker baru memakai tampilan biasa. Ketuk untuk menempel, seret untuk memindahkan, atau buka pengaturan posisi. Koleksi lokal memuat 24 gambar Noto Emoji karya Google Inc. yang dirasterisasi dari koleksi Iconify (Apache 2.0, lihat [lisensi](studio/noto.LICENSE.txt)). Pencarian mengirim kata pencarian ke API Iconify dan hanya memakai hasil Noto. Gambar galeri diproses di browser. Stiker dari versi lama mempertahankan tampilan tersimpan.
+
 ## Audit baseline
 
 Audit dilakukan pada `a305928`. Aplikasi PHP CodeIgniter 3 mengikuti alur Controller → Model → View. Rute kartu, tiket, pemindai QR, autentikasi dan sesi tamu sudah terpisah. Dalam baseline, studio PHP dan demo Pages merender kartu dengan CSS dan menyimpan pilihan stiker yang telah ditentukan. Preview juga tidak memulihkan kustomisasi dari penyimpanan lokal. Dua aset GLB kartu memiliki bodi 85,60 × 53,98 × 0,76 mm dengan mesh terpisah untuk muka dan belakang.

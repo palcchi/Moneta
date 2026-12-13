@@ -1,15 +1,10 @@
+import {picker} from './picker.js';
+import {wallet} from './wallet.js';
 import {canvas, loadImage, MAX_STICKERS, openSticker, outlineSticker, removeBackground} from './images.js';
 
 const limits = (value, low, high) => Math.max(low, Math.min(high, value));
 const sceneUrl = new URL('./scene.js', import.meta.url);
-const profileFields = ['finish', 'accent', 'name', 'issuer', 'digits'];
-const storageKey = 'moneta-orbital-studio-v2';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-
-function savedDemo() {
-    try { return JSON.parse(localStorage.getItem(storageKey)); }
-    catch { return null; }
-}
 
 function control(name, label, attrs) {
     return `<label>${label}<input type="range" data-field="${name}" ${attrs}></label>`;
@@ -20,12 +15,10 @@ class Studio {
         this.root = root;
         this.form = root.closest('form');
         this.payload = this.form?.querySelector('[data-spatial-payload]');
-        this.demo = root.hasAttribute('data-demo');
-        this.editable = this.demo || Boolean(this.payload);
+        this.local = root.hasAttribute('data-local');
+        this.editable = this.local || Boolean(this.payload);
         this.profile = JSON.parse(root.dataset.profile || '{}');
-        const previous = this.demo ? savedDemo() : null;
-        Object.assign(this.profile, previous?.profile);
-        this.entries = previous?.entries || JSON.parse(root.dataset.stickers || '[]');
+        this.entries = JSON.parse(root.dataset.stickers || '[]');
         this.entries = this.entries.slice(0, MAX_STICKERS);
         this.undo = [];
         this.redo = [];
@@ -53,6 +46,7 @@ class Studio {
         this.syncProfile();
         this.refresh();
         this.entries.forEach(entry => this.read(entry));
+        if (this.local) wallet(this);
         this.startScene();
     }
 
@@ -96,7 +90,7 @@ class Studio {
         this.flipped = value;
         this.stage.classList.toggle('spatial-flipped', value);
         this.flipButton.setAttribute('aria-pressed', value);
-        this.flipButton.textContent = value ? 'Lihat depan' : 'Lihat belakang';
+        this.flipButton.textContent = value ? 'Lihat depan' : 'Balik kartu';
         this.scene?.flip(value);
         this.refresh();
     }
@@ -105,7 +99,7 @@ class Studio {
         this.flat.dataset.finish = this.profile.finish || 'silver';
         this.flat.style.setProperty('--card-accent', this.profile.accent || '#b4a7f5');
         this.flat.querySelector('[data-card-title]').textContent = this.profile.name || 'Kartu baru';
-        this.flat.querySelector('[data-card-bank]').textContent = this.profile.issuer || 'Moneta';
+        this.flat.querySelector('[data-card-bank]').textContent = this.profile.issuer || '';
         this.flat.querySelector('[data-last-digits]').textContent = this.profile.digits ? '•• ' + this.profile.digits : '';
         const photo = this.flat.querySelector('[data-art-photo]');
         photo.hidden = !this.profile.photo;
@@ -118,8 +112,13 @@ class Studio {
         const panel = this.root.querySelector('[data-edit-controls]');
         panel.hidden = false;
         panel.innerHTML = `
-            <div class="spatial-tools-head"><h2>Stiker galeri</h2><span data-count></span></div>
-            <input type="file" class="spatial-file" data-gallery accept="image/png,image/jpeg,image/webp" aria-label="Pilih gambar stiker">
+            <div class="sticker-search">
+                <input type="search" placeholder="Cari stiker" aria-label="Cari stiker" data-search maxlength="36" autocomplete="off">
+                <label class="gallery-button">Galeri<input type="file" data-gallery accept="image/png,image/jpeg,image/webp"></label>
+            </div>
+            <div data-picks></div>
+            <small data-results role="status"></small>
+            <div class="spatial-tools-head"><button type="button" data-more hidden>Lihat semua</button><span data-count></span></div>
             <div class="spatial-draft" data-draft hidden>
                 <img data-draft-image alt="Pratinjau stiker">
                 <div><label>Toleransi latar<input type="range" data-tolerance min="12" max="120" value="42"></label>
@@ -127,22 +126,28 @@ class Studio {
                 <button type="button" data-action="restore">Pulihkan</button></div></div>
                 <button type="button" class="spatial-primary" data-action="place">Tempel ke kartu</button>
             </div>
-            <label class="spatial-select">Lapisan<select data-layer-select></select></label>
-            <fieldset class="spatial-transforms" data-transforms disabled><legend>Atur stiker</legend>
+            <details data-adjust><summary>Atur posisi dan ukuran</summary>
+            <label class="spatial-select">Stiker<select data-layer-select></select></label>
+            <fieldset class="spatial-transforms" data-transforms disabled>
                 <div class="spatial-grid">
                     ${control('x', 'Posisi horizontal', 'min="5" max="95" step="1"')}
                     ${control('y', 'Posisi vertikal', 'min="5" max="95" step="1"')}
                     ${control('size', 'Ukuran', 'min="8" max="45" step="1"')}
                     ${control('angle', 'Rotasi', 'min="-180" max="180" step="1"')}
                 </div>
-                <div class="spatial-grid">
-                    <label>Finishing<select data-field="finish"><option value="matte">Matte</option><option value="gloss">Gloss</option><option value="holo">Holografik</option><option value="chrome">Chrome</option><option value="clear">Transparan</option></select></label>
-                    <label class="spatial-check"><input type="checkbox" data-field="border"> Tepi die-cut</label>
-                </div>
-                <div class="spatial-actions"><button type="button" data-action="up">Naikkan lapisan</button><button type="button" data-action="down">Turunkan lapisan</button><button type="button" data-action="delete">Hapus stiker</button></div>
-            </fieldset>
-            <div class="spatial-actions spatial-history"><button type="button" data-action="undo">Urungkan</button><button type="button" data-action="redo">Ulangi</button>
-            ${this.demo ? '<button type="button" class="spatial-primary" data-action="save">Simpan di perangkat</button>' : ''}</div>`;
+                <div class="spatial-actions"><button type="button" data-action="up">Ke depan</button><button type="button" data-action="down">Ke belakang</button></div>
+            </fieldset></details>
+            <div class="spatial-actions spatial-history">
+                <button type="button" data-action="undo">Urungkan</button>
+                <button type="button" data-action="redo">Ulangi</button>
+                <button type="button" data-action="delete">Hapus</button>
+            </div>`;
+        picker(panel, async art => {
+            if (this.placing) return;
+            this.draftImage = art;
+            this.dropPosition = null;
+            await this.place({x: [.65,.35,.5,.75,.28,.48][this.entries.length], y: this.entries.length > 2 ? .63 : .41});
+        }, message => this.say(message));
         this.panel = panel;
         panel.querySelector('[data-gallery]').addEventListener('change', event => {
             if (event.target.files[0]) this.import(event.target.files[0]);
@@ -177,38 +182,6 @@ class Studio {
             if (action) this.action(action);
         });
 
-        if (this.demo) {
-            const fields = this.root.querySelector('[data-demo-fields]');
-            fields.addEventListener('input', event => {
-                if (profileFields.includes(event.target.name)) {
-                    this.profile[event.target.name] = event.target.value;
-                    this.syncProfile();
-                }
-            });
-            profileFields.forEach(key => {
-                if (fields.elements?.[key]) fields.elements[key].value = this.profile[key] || '';
-            });
-            this.root.querySelector('[data-example]')?.addEventListener('click', async () => {
-                this.draft = canvas(200, 200);
-                const draw = this.draft.getContext('2d');
-                draw.fillStyle = '#f0e9ff';
-                draw.fillRect(0, 0, 200, 200);
-                draw.fillStyle = '#33304f';
-                draw.beginPath();
-                draw.ellipse(100, 100, 57, 76, -.7, 0, Math.PI * 2);
-                draw.fill();
-                draw.strokeStyle = '#dacaef';
-                draw.lineWidth = 8;
-                draw.beginPath();
-                draw.ellipse(100, 100, 48, 32, .5, 0, Math.PI * 2);
-                draw.stroke();
-                draw.fillStyle = '#fff';
-                draw.beginPath();
-                draw.arc(136, 123, 10, 0, Math.PI * 2);
-                draw.fill();
-                this.previewDraft(this.draft, 'Gambar contoh siap diedit.');
-            });
-        }
         if (this.form) {
             const form = this.form;
             const file = form.elements.foto_kartu;
@@ -297,8 +270,8 @@ class Studio {
             this.record(before);
             if (this.flipped) this.flip(false);
             this.refresh(true, id);
-            this.panel.querySelector('[data-layer-select]').focus({preventScroll: true});
-            this.say('Stiker ditempel. Seret pada kartu atau gunakan pengatur posisi.');
+
+            this.say('Seret stiker untuk menggesernya.');
         } finally {
             this.placing = false;
         }
@@ -318,13 +291,6 @@ class Studio {
             this.dropPosition = null;
             return this.place(position || undefined);
         }
-        if (action === 'save') {
-            try {
-                localStorage.setItem(storageKey, JSON.stringify({entries: this.entries, profile: this.profile}));
-                this.say('Kartu disimpan di browser ini.');
-            } catch { this.say('Penyimpanan browser penuh atau dibatasi. Kurangi jumlah stiker dan coba lagi.'); }
-            return;
-        }
         if (action === 'undo' || action === 'redo') {
             const source = action === 'undo' ? this.undo : this.redo;
             const destination = action === 'undo' ? this.redo : this.undo;
@@ -342,7 +308,7 @@ class Studio {
         if (action === 'delete') {
             this.entries.splice(index, 1);
             this.selected = this.entries[Math.max(0, index - 1)]?.id;
-            this.panel.querySelector('[data-layer-select]').focus();
+            this.panel.querySelector('[data-search]').focus({preventScroll: true});
         }
         if (action === 'up' && index < this.entries.length - 1)
             this.entries.splice(index + 1, 0, this.entries.splice(index, 1)[0]);
@@ -492,6 +458,9 @@ class Studio {
         select.replaceChildren(new Option(this.entries.length ? 'Pilih stiker' : 'Belum ada stiker', ''));
         this.entries.forEach((item, i) => select.add(new Option(`Stiker ${i + 1}`, item.id)));
         select.value = this.selected || '';
+        this.panel.querySelector('[data-adjust]').hidden = !this.entries.length;
+        this.panel.querySelector('[data-action=delete]').hidden = !entry;
+        this.panel.querySelector('.spatial-history').hidden = !(this.entries.length || this.undo.length || this.redo.length);
         const transforms = this.panel.querySelector('[data-transforms]');
         transforms.hidden = transforms.disabled = !entry;
         this.panel.querySelector('[data-action=undo]').disabled = !this.undo.length;

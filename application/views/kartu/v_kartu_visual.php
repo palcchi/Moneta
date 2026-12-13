@@ -16,10 +16,9 @@ $sticker_data = is_array($sticker_data) ? array_slice($sticker_data, 0, 10) : ar
     <div class="orbital-light" aria-hidden="true"></div>
     <div class="metal-sheen" aria-hidden="true"></div>
     <div class="card-top">
+        <span class="coin-name"><img src="<?= base_url('asset/img/moneta-orbit.svg') ?>" alt="">moneta</span>
         <span class="card-issuer" data-card-issuer><?= html_escape($item->penerbit ?? 'Penerbit') ?></span>
-        <img class="card-mark" src="<?= base_url('asset/img/moneta-orbit.svg') ?>" width="35" height="35" alt="">
     </div>
-    <div class="card-wordmark" aria-hidden="true">moneta</div>
     <div class="card-sticker-layer" data-sticker-layer aria-label="Stiker holografik">
         <?php foreach ($sticker_data as $sticker): ?>
             <?php if (!is_array($sticker) || !in_array($sticker['id'] ?? '', $pilihan, TRUE)) continue; ?>

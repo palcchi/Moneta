@@ -40,7 +40,7 @@ export async function mountScene(target, urls, reduced, onFallback) {
     const scene = new T.Scene();
     const room = new RoomEnvironment();
     const pmrem = new T.PMREMGenerator(renderer);
-    scene.environment = pmrem.fromScene(room, .05).texture;
+    scene.environment = pmrem.fromScene(room, .03).texture;
     room.dispose();
     pmrem.dispose();
     scene.environmentIntensity = 1.22;
@@ -120,13 +120,22 @@ export async function mountScene(target, urls, reduced, onFallback) {
             context.fillStyle = fade;
             context.fillRect(0, 0, front.width, front.height);
         }
-        context.fillStyle = dark ? '#ffffff21' : '#20232b20';
-        context.font = '650 158px system-ui';
-        context.fillText('moneta', 235, 365);
-        if (mark) context.drawImage(mark, 866, 56, 94, 94);
+        if (!photo && profile.accent && !dark) {
+            const wash = context.createLinearGradient(0, 0, 950, 646);
+            wash.addColorStop(0, profile.accent + 'e5');
+            wash.addColorStop(.52, profile.accent + '73');
+            wash.addColorStop(1, profile.accent + 'd0');
+            context.fillStyle = wash;
+            context.fillRect(0, 0, front.width, front.height);
+        }
+        if (mark) context.drawImage(mark, 53, 46, 85, 85);
         context.fillStyle = ink;
-        context.font = '550 32px system-ui';
-        context.fillText(profile.issuer || 'Moneta', 62, 101, 740);
+        context.font = '650 54px system-ui';
+        context.fillText('moneta', 148, 105);
+        context.font = '500 31px system-ui';
+        context.textAlign = 'right';
+        context.fillText(profile.issuer || '', 959, 100, 440);
+        context.textAlign = 'left';
         context.font = '650 47px system-ui';
         context.fillText(profile.name || 'Kartu baru', 62, 558, 660);
         context.textAlign = 'right';
@@ -139,8 +148,8 @@ export async function mountScene(target, urls, reduced, onFallback) {
         reverse.fillRect(0, 112, back.width, 110);
         reverse.fillStyle = profile.finish === 'black' ? '#e0e0e5' : '#17191d';
         reverse.font = '550 34px system-ui';
-        reverse.fillText('Moneta', 62, 560);
-        if (mark) reverse.drawImage(mark, 875, 490, 80, 80);
+        reverse.fillText('moneta', 150, 560);
+        if (mark) reverse.drawImage(mark, 54, 503, 80, 80);
         frontTexture.needsUpdate = backTexture.needsUpdate = true;
         request();
     }

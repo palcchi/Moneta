@@ -1,26 +1,57 @@
-* { box-sizing: border-box; }
-html { background: var(--orb-paper); color: var(--orb-ink); font: 16px/1.45 Geist, Inter, system-ui, sans-serif; }
-body { margin: 0; padding: 0 clamp(16px, 4.4vw, 68px) max(35px, env(safe-area-inset-bottom)); }
-.demo-header, .demo-main { width: min(1200px, 100%); margin-inline: auto; }
-.demo-header { min-height: 70px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--orb-line); }
-.demo-header a { color: var(--orb-ink); text-decoration: none; }
-.demo-header a:last-child { font-size: .88rem; padding: 10px 4px; }
-.demo-brand { display: inline-flex; align-items: center; gap: 10px; font-size: 1.6rem; font-weight: 680; letter-spacing: -.07em; }
-.demo-intro { margin: clamp(20px, 4.6vw, 54px) 0 clamp(16px, 3vw, 34px); }
-.demo-intro h1 { margin: 0; font-size: clamp(2.15rem, 5.8vw, 4.7rem); font-weight: 675; letter-spacing: -.074em; line-height: .98; }
-.demo-intro p { color: var(--orb-muted); margin: 12px 0 0; max-width: 500px; }
-.demo-settings { border: 1px solid var(--orb-line); background: var(--orb-white); border-radius: 20px; padding: clamp(14px, 2.4vw, 26px); display: grid; gap: 13px; min-width: 0; }
-.demo-settings h2 { font-size: 1rem; margin: 0; letter-spacing: -.025em; }
-.demo-divider { height: 1px; background: var(--orb-line); margin: 2px 0; }
-.demo-example { justify-self: start; }
-.demo-note { max-width: 410px; padding-bottom: 4px; font-size: .88rem; }
-.demo-note p { color: var(--orb-muted); margin: 4px 0 0; }
-.skip { position: fixed; left: 16px; top: 12px; transform: translateY(-140%); background: #fff; padding: 12px; z-index: 5; }
-.skip:focus { transform: none; }
-@media (max-width: 850px) {
-    .demo-layout { max-width: 610px; margin-inline: auto; }
-    .demo-stage, .demo-settings { min-width: 0; }
-    .demo-intro { max-width: 610px; margin-inline: auto; }
-    .demo-note { display: none; }
-    .spatial-status:empty { display: none; }
+* {box-sizing:border-box}
+body {margin:0;background:#f7f7f8;color:#141414;font:16px/1.4 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif}
+.wallet-header,main {max-width:1140px;width:91%;margin:auto}
+.wallet-header,.heading,.wallet-header a {display:flex;align-items:center;justify-content:space-between}
+.wallet-header {height:90px;border-bottom:1px solid #e3e3e5}
+.wallet-header a {color:inherit;font-weight:680;font-size:26px;text-decoration:none;letter-spacing:-.065em;gap:7px}
+.wallet-header button {background:#181819;color:white;border:0;border-radius:24px;font:inherit;font-weight:550;font-size:14px;padding:12px 23px;cursor:pointer}
+main {display:grid;grid-template-columns:1.36fr 1fr;gap:7%;padding:clamp(44px,8vh,100px) 0;align-items:center}
+.wallet,.custom {min-width:0}
+h1 {font-size:clamp(34px,4.4vw,56px);line-height:1.1;letter-spacing:-.073em;margin:0;font-weight:650}
+h2 {font-size:17px;font-weight:600;letter-spacing:-.03em;margin:0 0 18px}
+.heading {margin:0 3% 32px}
+.heading button,.spatial-bar button {border-radius:40px;border:0;background:#fff;min-width:44px}
+.heading button {font-size:25px;font-weight:400}
+.stack {position:relative;isolation:isolate;filter:drop-shadow(0 14px 14px #19172518)}
+[data-stack] {margin:0 7%;position:relative;z-index:1}
+[data-stack] button {position:relative;margin:0 auto;display:block;text-align:left;height:46px;min-height:44px;padding:0 6%;border:0;background:linear-gradient(120deg,var(--tint),color-mix(in srgb,var(--tint),white 37%),var(--tint));border-radius:18px 18px 0 0;font-weight:600;color:#151515}
+[data-stack] button::after {content:'';position:absolute;top:98%;left:0;right:0;height:80px;background:inherit;z-index:-1}
+[data-stack] button:hover {filter:brightness(1.04)}
+.wallet .spatial-stage {margin-top:-6%;background:transparent;padding:0;border:0;border-radius:0;overflow:visible;z-index:2;pointer-events:none}
+.wallet .spatial-stage::before {display:none}
+.wallet .spatial-viewport {pointer-events:auto;clip-path:inset(7% 0 0)}
+.wallet .spatial-flat {width:86%}
+.wallet .spatial-bar {justify-content:center;gap:14px;margin-top:0}
+.spatial-bar [data-flip] {padding-inline:22px}
+.spatial-status {text-align:center;font-size:13px}
+.custom {padding:26px;border-radius:26px;background:#fff;border:1px solid #eaeaec}
+.tabs {display:flex;background:#f1f1f3;border-radius:15px;padding:4px;margin-bottom:28px}
+.tabs button {flex:1;border:0;background:transparent;color:#57575f;border-radius:12px;font-size:14px}
+.tabs [aria-pressed=true] {background:white;color:#141414;box-shadow:0 1px 5px #13141b12}
+.tones {display:flex;flex-wrap:wrap;gap:9px}
+.tones button {background:var(--tone);border:3px solid white;width:44px;border-radius:50%;padding:0}
+.tones button[aria-pressed=true] {outline:1.5px solid #181819}
+.cover {display:flex;gap:10px;align-items:center;margin:22px 0}
+.cover label {border:1px solid #ddd;border-radius:12px;cursor:pointer;position:relative;overflow:hidden;padding:13px 18px}
+.cover input {position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+.cover label:focus-within {outline:2px solid #555}
+[data-pane=info] label {display:block;margin-bottom:12px}
+[data-pane=info] input {display:block;font:inherit;font-size:16px;border:1px solid #dedee2;border-radius:10px;width:100%;padding:10px}
+.storage {display:block;font-size:12px;color:#64646c;margin-top:18px}
+@media(max-width:900px) {
+    .wallet-header {height:68px}
+    main {display:block;max-width:550px;padding:24px 0 38px}
+    .heading {margin:0 1% 18px}
+    .custom {padding:16px;border-radius:20px;margin-top:14px}
+    .tabs {margin-bottom:16px}
+    .stack {margin-inline:-4%}
+    .spatial-status:empty {display:none}
+    .wallet-header a {font-size:23px}
+    .wallet-header img {width:32px;height:32px}
+    .wallet-header button {padding:12px 19px}
+    .tones {gap:3px}
+}
+@media(max-width:480px) {
+    .tones {display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+    .tones button {width:100%;min-height:0;aspect-ratio:1}
 }

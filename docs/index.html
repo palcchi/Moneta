@@ -3,58 +3,61 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="theme-color" content="#f7f7f9">
-    <title>Orbital Studio · Moneta</title>
+    <meta name="theme-color" content="#f7f7f8">
+    <title>Dompet · Moneta</title>
     <link rel="icon" href="studio/orbit.svg" type="image/svg+xml">
     <link rel="stylesheet" href="studio/studio.css">
     <link rel="stylesheet" href="studio/preview.css">
 </head>
 <body>
-    <a class="skip" href="#studio">Langsung ke editor</a>
-    <header class="demo-header">
-        <a class="demo-brand" href="./"><img width="36" height="36" src="studio/orbit.svg" alt="">moneta</a>
-        <a href="https://github.com/palcchi/Moneta">Repositori</a>
+    <header class="wallet-header">
+        <a href="./"><img src="studio/orbit.svg" width="38" height="38" alt="">moneta</a>
+        <button type="button" data-save>Simpan</button>
     </header>
-    <main class="demo-main" id="studio">
-        <div class="demo-intro">
-            <h1>Orbital Studio</h1>
-            <p>Ubah material kartu, putar untuk melihat sisi belakang, dan tempel stiker dari galeri.</p>
-        </div>
-        <div class="spatial-flat-mode" data-spatial data-demo data-profile='{"name":"Kartu harian","issuer":"Moneta","digits":"2048","finish":"silver","accent":"#b4a7f5"}'>
-            <div class="spatial-layout demo-layout">
-                <section class="demo-stage" aria-label="Pratinjau kartu">
-                    <div class="spatial-stage has-editing" data-stage>
-                        <div class="spatial-viewport" data-viewport></div>
-                        <div class="spatial-flat" data-flat data-finish="silver" aria-hidden="true">
-                            <img class="spatial-photo" data-art-photo alt="" hidden>
-                            <div class="spatial-glint"></div><span class="spatial-word">moneta</span>
-                            <div class="spatial-front"><b data-card-bank>Moneta</b><img src="studio/orbit.svg" alt=""><strong data-card-title>Kartu harian</strong><small data-last-digits>•• 2048</small></div>
-                            <div class="spatial-back">Moneta</div><div class="spatial-flat-layer" data-layer></div>
-                        </div>
+    <main data-spatial data-local class="spatial-flat-mode">
+        <section class="wallet" aria-label="Kartu saya">
+            <div class="heading"><h1>Kartu saya</h1><button type="button" data-add aria-label="Tambah kartu">+</button></div>
+            <div class="stack">
+                <div data-stack></div>
+                <div class="spatial-stage has-editing" data-stage>
+                    <div class="spatial-viewport" data-viewport></div>
+                    <div class="spatial-flat" data-flat data-finish="silver" aria-hidden="true">
+                        <img class="spatial-photo" data-art-photo alt="" hidden>
+                        <div class="spatial-glint"></div>
+                        <div class="spatial-front"><span class="coin-name"><img src="studio/orbit.svg" alt="">moneta</span><b data-card-bank></b><strong data-card-title></strong><small data-last-digits></small></div>
+                        <div class="spatial-back"><span class="coin-name"><img src="studio/orbit.svg" alt="">moneta</span></div>
+                        <div class="spatial-flat-layer" data-layer></div>
                     </div>
-                    <div class="spatial-bar">
-                        <small data-mode>Tampilan 2D</small>
-                        <div class="spatial-actions"><button type="button" data-flat-toggle aria-pressed="true" disabled>Lihat 3D</button><button type="button" data-flip aria-pressed="false" disabled>Lihat belakang</button></div>
-                    </div>
-                    <p class="spatial-status" data-status role="status"></p>
-                    <div class="demo-note">
-                        <strong>Demo di perangkat ini</strong>
-                        <p>Kartu menggunakan data contoh. Stiker dan perubahan yang kamu simpan tetap di browser ini.</p>
-                    </div>
-                </section>
-                <section class="demo-settings" aria-label="Pengaturan kartu dan stiker">
-                    <h2>Material kartu</h2>
-                    <form class="spatial-grid" data-demo-fields>
-                        <label>Finishing<select name="finish"><option value="silver">Silver satin</option><option value="black">Black titanium</option><option value="chrome">Chrome</option><option value="iridescent">Iridescent</option></select></label>
-                        <label>Warna pantulan<input type="color" name="accent" value="#b4a7f5"></label>
-                    </form>
-                    <div class="demo-divider"></div>
-                    <div class="spatial-editor" data-edit-controls hidden></div>
-                    <button type="button" class="demo-example" data-example>Coba gambar contoh</button>
-                    <noscript>Aktifkan JavaScript untuk membuka editor kartu.</noscript>
-                </section>
+                </div>
             </div>
-        </div>
+            <div class="spatial-bar">
+                <button type="button" data-prev aria-label="Kartu sebelumnya">←</button>
+                <button type="button" data-flip disabled>Balik kartu</button>
+                <button type="button" data-next aria-label="Kartu berikutnya">→</button>
+                <small hidden data-mode></small><button hidden data-flat-toggle type="button"></button>
+            </div>
+            <p class="spatial-status" data-status role="status"></p>
+        </section>
+        <section class="custom">
+            <div class="tabs" role="group" aria-label="Ubah kartu">
+                <button type="button" data-tab="design" aria-pressed="true">Desain</button>
+                <button type="button" data-tab="stickers" aria-pressed="false">Stiker</button>
+                <button type="button" data-tab="info" aria-pressed="false">Detail</button>
+            </div>
+            <div data-pane="design">
+                <h2>Warna kartu</h2>
+                <div class="tones" data-tones></div>
+                <div class="cover"><label>Foto sampul<input type="file" accept="image/jpeg,image/png,image/webp" data-cover></label>
+                    <button type="button" data-clear-cover hidden>Hapus foto</button></div>
+            </div>
+            <div data-pane="stickers" hidden><div class="spatial-editor" data-edit-controls hidden></div></div>
+            <div data-pane="info" hidden>
+                <label>Nama kartu<input name="name" maxlength="40" autocomplete="off" placeholder="Kartu harian"></label>
+                <label>Penerbit<input name="issuer" maxlength="40" autocomplete="off" placeholder="Nama bank atau e-money"></label>
+                <label>4 digit terakhir (opsional)<input name="digits" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1234"></label>
+            </div>
+            <small class="storage">Penyimpanan lokal di browser ini</small>
+        </section>
     </main>
     <script type="module" src="studio/studio.js"></script>
 </body>

@@ -16,9 +16,9 @@ $profile = array(
                 <div class="spatial-viewport" data-viewport></div>
                 <div class="spatial-flat" data-flat data-finish="<?= html_escape($profile['finish']) ?>" aria-hidden="true">
                     <img class="spatial-photo" data-art-photo <?= $profile['photo'] ? 'src="'.html_escape($profile['photo']).'"' : 'hidden' ?> alt="">
-                    <div class="spatial-glint"></div><span class="spatial-word">moneta</span>
-                    <div class="spatial-front"><b data-card-bank><?= html_escape($profile['issuer'] ?: 'Moneta') ?></b><img src="<?= base_url('asset/img/moneta-orbit.svg') ?>" alt=""><strong data-card-title><?= html_escape($profile['name'] ?: 'Kartu baru') ?></strong><small data-last-digits><?= $profile['digits'] ? '•• '.html_escape($profile['digits']) : '' ?></small></div>
-                    <div class="spatial-back">Moneta</div><div class="spatial-flat-layer" data-layer></div>
+                    <div class="spatial-glint"></div>
+                    <div class="spatial-front"><span class="coin-name"><img src="<?= base_url('asset/img/moneta-orbit.svg') ?>" alt="">moneta</span><b data-card-bank><?= html_escape($profile['issuer'] ?: 'Moneta') ?></b><strong data-card-title><?= html_escape($profile['name'] ?: 'Kartu baru') ?></strong><small data-last-digits><?= $profile['digits'] ? '•• '.html_escape($profile['digits']) : '' ?></small></div>
+                    <div class="spatial-back"><span class="coin-name"><img src="<?= base_url('asset/img/moneta-orbit.svg') ?>" alt="">moneta</span></div><div class="spatial-flat-layer" data-layer></div>
                 </div>
             </div>
             <div class="spatial-bar">

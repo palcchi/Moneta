@@ -29,4 +29,4 @@ Pemindai memakai jsQR 1.4.0 (Apache 2.0). Pembuat QR memakai qrcode-generator 1.
 
 ## Preview
 
-[Orbital Studio](https://palcchi.github.io/Moneta/) menggunakan data contoh dan menyimpan perubahan ke browser. PHP memakai renderer yang sama dengan preview. Lihat [panduan desain dan QA](docs/SPATIAL_STUDIO.md).
+[Dompet Moneta](https://palcchi.github.io/Moneta/) langsung membuka tumpukan kartu. Pilih Desain, Stiker, atau Detail untuk mengubah kartu dan simpan di browser. PHP memakai renderer yang sama dengan preview. Lihat [panduan desain dan QA](docs/SPATIAL_STUDIO.md).

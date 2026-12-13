@@ -61,3 +61,5 @@ body{font-family:Geist,Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-se
 .ticket-kind-member .ticket-cover, .ticket-kind-club .ticket-cover { background: #e9e4f4; color: #27203b; }
 .ticket-kind-loyalty .ticket-cover, .ticket-kind-custom .ticket-cover { background: #ece9db; color: #292619; }
 @media (max-width: 540px) { .wallet-filters label { flex: 1 1 145px; } }
+.orbital-card .coin-name {display:inline-flex;align-items:center;gap:.3em;font-weight:650;letter-spacing:-.055em;font-size:clamp(16px,2vw,22px)}
+.orbital-card .coin-name img {width:1.4em;height:1.4em}

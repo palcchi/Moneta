@@ -120,3 +120,22 @@
 .spatial-settings { display: grid; gap: 16px; }
 @media (max-width: 850px) { .spatial-layout { grid-template-columns: minmax(0,1fr); } }
 @media (prefers-reduced-motion: reduce) { [data-spatial] * { scroll-behavior: auto !important; } }
+.coin-name {display:inline-flex; align-items:center; gap:.3em; font-weight:650; letter-spacing:-.055em; font-size:clamp(16px,2vw,25px)}
+.spatial-flat .coin-name img {width:1.4em; height:1.4em}
+.spatial-flat .spatial-glint {background:linear-gradient(125deg,var(--card-accent),transparent 58%,var(--card-accent));opacity:.82}
+.sticker-search {display:flex;gap:10px}
+.sticker-search input[type=search] {min-width:0;flex:1;border:1px solid var(--orb-line);background:#fafafa;color:#141414;font:inherit;font-size:16px;border-radius:12px;padding:10px 14px}
+.gallery-button {display:grid;place-items:center;position:relative;overflow:hidden;cursor:pointer;background:#eeeef1;border-radius:12px;padding:0 16px}
+.gallery-button input {position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.gallery-button:focus-within {outline:2px solid var(--orb-focus)}
+[data-picks] {display:grid;grid-template-columns:repeat(auto-fit,minmax(48px,1fr));gap:5px;max-height:245px;overflow-y:auto}
+[data-picks] button {border:0;background:transparent;padding:3px;transition:transform .2s}
+[data-picks] button:hover {transform:scale(1.08);background:#f6f6f6}
+[data-picks] button:focus-visible {outline-offset:-2px}
+[data-picks] img {width:42px;height:42px}
+[data-results]:empty {display:none}
+[data-adjust] summary {cursor:pointer;font-size:14px;padding:10px 0}
+[data-adjust] fieldset {margin-top:10px}
+[data-spatial] [data-more] {background:transparent;padding:0;border:0}
+.spatial-editor {grid-template-columns:minmax(0,1fr)}
+.sticker-search input[type=search] {width:0}
