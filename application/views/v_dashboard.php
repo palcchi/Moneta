@@ -1,12 +1,14 @@
 <header class="workspace-heading">
-    <div><h1>Dompet</h1><p><?= $this->session->userdata('google_wallet_owner') ? 'Akun Moneta' : 'Dompet di perangkat ini' ?></p></div>
-    <a class="btn btn-primary" href="<?= site_url('kartu/tambah') ?>">Tambah kartu</a>
+    <div><h1>Dompet</h1><p><?= $this->session->userdata('google_wallet_owner') ? 'Akun Moneta' : 'Dompet tamu' ?></p></div>
+    <?php if ($kartu): ?>
+        <a class="btn btn-primary" href="<?= site_url('kartu/tambah') ?>">Tambah kartu</a>
+    <?php endif; ?>
 </header>
 <div class="dashboard-grid">
     <section class="wallet-panel" aria-labelledby="judul-kartu">
         <div class="section-heading">
-            <h2 id="judul-kartu">Kartu tersimpan</h2>
-            <?php if ($kartu): ?><a class="text-link" href="<?= site_url('kartu') ?>">Lihat semua</a><?php endif; ?>
+            <h2 id="judul-kartu">Kartu tersimpan<?= $kartu ? ' (' . count($kartu) . ')' : '' ?></h2>
+            <?php if ($kartu): ?><a class="text-link" href="<?= site_url('kartu') ?>" aria-label="Lihat semua kartu">Lihat semua</a><?php endif; ?>
         </div>
         <?php if (!$kartu): ?>
             <div class="wallet-empty">
@@ -17,7 +19,7 @@
                     <div class="sample-card sample-silver"><img src="<?= base_url('asset/img/moneta-orbit.svg') ?>" width="37" height="37" alt=""></div>
                 </div>
                 <h3>Tambahkan kartu pertamamu</h3>
-                <p>Simpan kartu bank atau uang elektronik yang sudah kamu punya, lalu atur tampilannya.</p>
+                <p>Simpan kartu bank atau uang elektronik, lalu pilih tampilannya.</p>
                 <a class="btn btn-primary" href="<?= site_url('kartu/tambah') ?>">Tambah kartu</a>
             </div>
         <?php else: ?>
@@ -43,25 +45,20 @@
     </section>
 
     <div class="dashboard-side">
-        <section class="wallet-context">
-            <h2>Status dompet</h2>
-            <dl>
-                <div><dt>Kartu aktif</dt><dd><?= count($kartu) ?></dd></div>
-                <div><dt>Saldo bank</dt><dd>Belum terhubung</dd></div>
-            </dl>
-        </section>
         <section class="surface widget">
             <div class="section-heading">
                 <h2>Tiket saya</h2>
-                <a class="text-link" href="<?= site_url('tiket') ?>">Lihat semua</a>
+                <?php if ($tiket): ?>
+                    <a class="text-link" href="<?= site_url('tiket') ?>" aria-label="Lihat semua tiket">Lihat semua</a>
+                <?php endif; ?>
             </div>
             <?php foreach ($tiket as $item): ?>
                 <?php $this->load->view('tiket/v_tiket_ringkas', array('item' => $item)); ?>
             <?php endforeach; ?>
             <?php if (!$tiket): ?>
-                <p class="muted">Simpan QR tiket dari kamera atau foto.</p>
+                <p class="muted">Pindai kode QR tiket dengan kamera atau pilih foto.</p>
             <?php endif; ?>
-            <a class="btn btn-secondary" href="<?= site_url('tiket/tambah') ?>">Scan tiket</a>
+            <a class="btn btn-secondary" href="<?= site_url('tiket/tambah') ?>">Pindai tiket</a>
         </section>
     </div>
 </div>

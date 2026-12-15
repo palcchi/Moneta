@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="<?= base_url('asset/css/bootstrap.min.css') ?>">
     <link rel="stylesheet" href="<?= base_url('asset/css/moneta.css') ?>">
     <link rel="stylesheet" href="<?= base_url('asset/css/wallet.css') ?>?v=5">
-    <link rel="stylesheet" href="<?= base_url('asset/css/workspace.css') ?>?v=3">
+    <link rel="stylesheet" href="<?= base_url('asset/css/workspace.css') ?>?v=4">
     <link rel="stylesheet" href="<?= base_url('asset/css/orbit.css') ?>?v=3">
     <link rel="stylesheet" href="<?= base_url('docs/studio/card.css') ?>">
     <?php if (!empty($studio_spasial)): ?>
