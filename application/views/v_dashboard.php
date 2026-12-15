@@ -7,7 +7,7 @@
         <div class="section-heading">
             <h2 id="judul-kartu">Kartu saya</h2>
             <?php if ($kartu): ?>
-                <a class="wallet-manage" href="<?= site_url('kartu') ?>">Lihat semua <span aria-hidden="true">↗</span></a>
+                <a class="wallet-manage" href="<?= site_url('kartu') ?>">Lihat semua</a>
             <?php endif; ?>
         </div>
         <?php if (!$kartu): ?>
