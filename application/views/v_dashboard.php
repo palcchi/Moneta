@@ -1,7 +1,11 @@
+<header class="wallet-heading">
+    <h1>Dompet</h1>
+    <p>Kartu, tiket, dan aktivitas dalam satu tempat.</p>
+</header>
 <div class="dashboard-grid wallet-home">
     <section class="wallet-panel" aria-labelledby="judul-kartu">
         <div class="section-heading">
-            <h1 id="judul-kartu">Kartu saya</h1>
+            <h2 id="judul-kartu">Kartu saya</h2>
             <?php if ($kartu): ?>
                 <a class="wallet-manage" href="<?= site_url('kartu') ?>">Lihat semua <span aria-hidden="true">↗</span></a>
             <?php endif; ?>
@@ -14,9 +18,9 @@
                             <span class="card-issuer">Moneta</span>
                             <img class="orbit-coin" src="<?= base_url('asset/img/moneta-orbit.svg') ?>" alt="">
                         </div>
-                        </div>
+                    </div>
                 </div>
-                <h2>Belum ada kartu</h2>
+                <h3>Belum ada kartu</h3>
                 <p>Tambahkan kartu bank atau uang elektronik pertamamu.</p>
             </div>
         <?php else: ?>
