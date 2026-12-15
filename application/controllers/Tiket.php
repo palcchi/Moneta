@@ -42,6 +42,16 @@ class Tiket extends CI_Controller
         $this->load->view('v_footer');
     }
 
+    public function qr($id)
+    {
+        $data['title'] = 'Kode QR tiket';
+        $data['tiket'] = $this->ambil_tiket($id);
+        $data['qr'] = TRUE;
+        $this->load->view('v_header', $data);
+        $this->load->view('tiket/v_tiket_qr');
+        $this->load->view('v_footer');
+    }
+
     public function edit($id)
     {
         $this->form_tiket($this->ambil_tiket($id));
@@ -114,7 +124,7 @@ class Tiket extends CI_Controller
         }
 
         $this->session->set_flashdata('sukses', 'Tiket disimpan ke dompet.');
-        redirect('tiket');
+        redirect('tiket/detail/'.($tiket ? $tiket->id_tiket : $this->db->insert_id()));
     }
 
     private function ambil_tiket($id)

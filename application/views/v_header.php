@@ -10,13 +10,8 @@
     <link rel="apple-touch-icon" href="<?= base_url('asset/img/moneta-touch.png') ?>">
     <link rel="stylesheet" href="<?= base_url('asset/css/bootstrap.min.css') ?>">
     <link rel="stylesheet" href="<?= base_url('asset/css/moneta.css') ?>">
-    <link rel="stylesheet" href="<?= base_url('asset/css/wallet.css') ?>?v=5">
+    <link rel="stylesheet" href="<?= base_url('asset/css/wallet.css') ?>?v=6">
     <link rel="stylesheet" href="<?= base_url('asset/css/workspace.css') ?>?v=5">
-    <link rel="stylesheet" href="<?= base_url('asset/css/orbit.css') ?>?v=3">
-    <link rel="stylesheet" href="<?= base_url('docs/studio/card.css') ?>">
-    <?php if (!empty($studio_spasial)): ?>
-        <link rel="stylesheet" href="<?= base_url('docs/studio/studio.css') ?>?v=4">
-    <?php endif; ?>
 </head>
 <body>
     <a class="sr-only sr-only-focusable" href="#konten">Langsung ke konten</a>

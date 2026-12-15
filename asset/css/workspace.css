@@ -302,22 +302,18 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 }
 .wallet-sample::after { inset:22px 4% 25%; background:#acaef2; }
 .wallet-sample .moneta-gradient { --card-accent:#ff582f; }
-.wallet-home .card-face.orbital-card:not(.has-photo) {
+.card-face.orbital-card:not(.has-photo) {
     background:linear-gradient(145deg,color-mix(in srgb,var(--card-accent),white 78%),color-mix(in srgb,var(--card-accent),white 52%));
     border:0;
     box-shadow:0 4px 14px #0001;
 }
-.wallet-home .card-face:not(.has-photo)::before {
+.card-face.orbital-card:not(.has-photo)::before {
     inset:23% -4%;
     z-index:0;
-    background:radial-gradient(ellipse closest-side,var(--card-accent) 98%,transparent 100%) center / 33.333% 100% repeat-x;
+    background:radial-gradient(ellipse closest-side,color-mix(in srgb,var(--card-accent),white 20%) 98%,transparent 100%) center / 33.333% 100% repeat-x;
     transform:skew(-16deg);
 }
-.wallet-home .card-face:not(.has-photo) .card-center-brand {
-    font-size:10cqw;
-    text-shadow:0 1px 5px #0009;
-}
-.wallet-home .card-face:not(.has-photo) :is(.card-issuer,.card-bottom > div,.card-number) {
+.card-face.orbital-card:not(.has-photo) :is(.card-issuer,.card-bottom > div,.card-number) {
     color:#141414;
     text-shadow:none;
 }
@@ -332,7 +328,13 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .wallet-home .card-kind { line-height:1.1; }
 .wallet-home .card-open[tabindex="-1"] .card-kind { display:none; }
 .wallet-home .deck-card .orbit-coin { width:6cqw; }
-.wallet-home .card-face.has-photo::before { z-index:1; }
+.card-face.orbital-card.has-photo::before { z-index:1; }
+.orbital-card .card-photo-image { z-index:0; }
+.orbital-card .card-top .orbit-coin { width:clamp(20px,6cqw,36px); border-radius:50%; filter:none; }
+.card-form-preview { max-width:380px; margin:20px auto; }
+.card-form-preview .card-face { box-shadow:none; }
+.orbital-settings { margin:16px 0; }
+.orbital-settings input { width:52px; height:44px; margin-inline-start:8px; vertical-align:middle; }
 @media (max-width:600px) {
     .wallet-home .wallet-panel > .section-heading { margin-bottom:20px; }
     .wallet-home .wallet-deck { margin-block:0; }
@@ -350,4 +352,24 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .wallet-home .card-open[tabindex="-1"] .orbit-coin { width:min(6cqw,24px); }
 @media (min-width:1024px) and (pointer:fine) {
     .wallet-home .dashboard-side { margin-top:calc(6.86rem + clamp(24px,4svh,44px)); }
+}
+
+.wallet-home h1 { font-size:clamp(2rem,6vw,3rem); }
+.wallet-home .wallet-panel > .section-heading { flex-wrap:nowrap; align-items:center; }
+.wallet-manage { flex-shrink:0; }
+.wallet-home .deck-stage { --step:clamp(27px,3.5svh,36px); }
+.wallet-home .wallet-sample { width:min(85%,320px); }
+.wallet-home .widget + .widget { margin-top:16px; }
+.wallet-home .widget h3 { font-size:1rem; overflow-wrap:anywhere; }
+.wallet-home .record-list li { align-items:flex-start; }
+.wallet-home .record-list li > strong { flex-shrink:0; }
+.wallet-home .record-list a { overflow-wrap:anywhere; }
+.qr-shortcut { margin-top:12px; }
+.qr-screen { max-width:640px; margin-inline:auto; text-align:center; }
+.qr-screen h1 { margin:24px 0; font-size:clamp(1.5rem,5vw,2.5rem); overflow-wrap:anywhere; }
+.qr-screen .ticket-qr img { display:block; width:min(100%,480px); max-width:none; image-rendering:pixelated; margin:0 auto 24px; }
+.qr-screen details { overflow-wrap:anywhere; }
+.card-face.card-metal .metal-sheen { display:none; }
+@media (min-width:1024px) and (pointer:fine) {
+    .wallet-home .dashboard-side { margin-top:calc(3rem + clamp(24px,4svh,44px)); }
 }

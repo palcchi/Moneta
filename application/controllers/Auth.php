@@ -6,6 +6,12 @@ class Auth extends CI_Controller
     public function index()
     {
         $data['title'] = 'Akun';
+        $data['kartu_tamu'] = $data['tiket_tamu'] = 0;
+        if ($this->session->userdata('google_wallet_owner')) {
+            $tamu = pemilik_tamu();
+            $data['kartu_tamu'] = $this->db->where('pemilik', $tamu)->count_all_results('kartu_wallet');
+            $data['tiket_tamu'] = $this->db->where('pemilik', $tamu)->count_all_results('tiket_wallet');
+        }
         $data['google_ready'] = is_https()
             && !empty(MONETA_SETTINGS['GOOGLE_CLIENT_ID'])
             && !empty(MONETA_SETTINGS['GOOGLE_CLIENT_SECRET'])
@@ -66,7 +72,31 @@ class Auth extends CI_Controller
         }
         $this->session->sess_regenerate(TRUE);
         $this->session->set_userdata('google_wallet_owner', hash('sha256', 'google:'.$profile['sub']));
-        redirect('dashboard');
+        redirect('auth');
+    }
+
+    public function pindahkan_dompet()
+    {
+        $akun = $this->session->userdata('google_wallet_owner');
+        if ($this->input->method() !== 'post' || !is_string($akun)) {
+            show_404();
+        }
+        $tamu = pemilik_tamu();
+        $this->db->trans_begin();
+        $this->db->where('pemilik', $tamu)->update('kartu_wallet', array('pemilik' => $akun));
+        // QR yang sudah ada di akun tetap disimpan di dompet tamu.
+        $this->db->query('UPDATE tiket_wallet AS tamu LEFT JOIN tiket_wallet AS akun
+            ON akun.pemilik = ? AND akun.sidik_kode = tamu.sidik_kode
+            SET tamu.pemilik = ? WHERE tamu.pemilik = ? AND akun.id_tiket IS NULL', array($akun, $akun, $tamu));
+        if (!$this->db->trans_status()) {
+            $this->db->trans_rollback();
+            $this->session->set_flashdata('gagal', 'Data tamu gagal dipindahkan. Coba lagi.');
+        } elseif ($this->db->trans_commit()) {
+            $this->session->set_flashdata('sukses', 'Data tamu sudah dipindahkan. Tiket dengan QR yang sama tetap ada di dompet tamu.');
+        } else {
+            $this->session->set_flashdata('gagal', 'Data tamu gagal dipindahkan. Coba lagi.');
+        }
+        redirect('auth');
     }
 
     public function keluar()

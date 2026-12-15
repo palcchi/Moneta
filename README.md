@@ -1,10 +1,10 @@
 # Moneta
 
-Moneta menyimpan referensi kartu bank dan uang elektronik, catatan transaksi manual, serta tiket yang sudah kamu punya. Dompet memakai tumpukan kartu responsif. Orbital Studio menampilkan kartu datar dengan gradient, foto sampul, dan stiker dari galeri.
+Moneta menyimpan referensi kartu bank dan uang elektronik, catatan transaksi manual, serta tiket yang sudah kamu punya. Dompet memakai tumpukan kartu responsif. Kartu tampil datar dengan warna tersimpan dan foto sampul opsional.
 
-- **Kartu** menyimpan nama, penerbit, jenis, dan empat digit terakhir opsional. Data seperti nomor lengkap, PIN, atau CVV tidak diminta.
+- **Kartu** menyimpan nama, penerbit, jenis, dan empat digit terakhir opsional. 
 - **Tiket** memindai QR dari kamera atau foto, menyimpan isi QR dan detail tiket, lalu menampilkan kembali QR. Input manual tersedia. Moneta menggunakan QR berbasis teks dan isi QR yang disimpan mungkin perlu diperbarui jika penerbit memakai QR dinamis. Akses kamera memerlukan konteks aman dan izin browser.
-- **Riwayat** menampilkan data pengeluaran atau uang masuk yang sebelumnya dicatat manual. Saldo bank belum terhubung.
+- **Riwayat** menampilkan pembayaran dan uang masuk yang dicatat manual.
 
 Setiap dompet dihubungkan dengan cookie acak di profil browser. Pakai profil browser yang sama untuk membuka isi dompet kembali. Menghapus cookie membuat dompet tadi tidak dapat dibuka dari profil tersebut. Aplikasi ini dirancang sebagai proyek kelas dan cocok untuk mencatat kartu atau tiket contoh.
 
@@ -29,4 +29,4 @@ Pemindai memakai jsQR 1.4.0 (Apache 2.0). Pembuat QR memakai qrcode-generator 1.
 
 ## Preview
 
-[Dompet Moneta](https://palcchi.github.io/Moneta/) langsung membuka tumpukan kartu. Pilih Desain, Stiker, atau Detail untuk mengubah kartu dan simpan di browser. PHP memakai renderer yang sama dengan preview. Lihat [panduan desain dan QA](docs/SPATIAL_STUDIO.md).
+[Dompet Moneta](https://palcchi.github.io/Moneta/) langsung membuka tumpukan kartu. Preview ini mendokumentasikan versi antarmuka sebelumnya.

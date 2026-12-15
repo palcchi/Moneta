@@ -22,6 +22,14 @@ class M_tiket extends CI_Model
         return $this->db->order_by('arsip', 'ASC')->order_by('id_tiket', 'DESC')->get('tiket_wallet')->result();
     }
 
+    public function berikutnya()
+    {
+        return $this->db->select('id_tiket, nama_tiket, tanggal, lokasi')
+            ->where('pemilik', pemilik_wallet())->where('arsip', 0)
+            ->where('tanggal >=', date('Y-m-d'))->order_by('tanggal', 'ASC')
+            ->order_by('id_tiket', 'ASC')->limit(1)->get('tiket_wallet')->row();
+    }
+
     public function ambil_data($id)
     {
         return $this->db->get_where('tiket_wallet', array('id_tiket' => $id, 'pemilik' => pemilik_wallet()))->row();

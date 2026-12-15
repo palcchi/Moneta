@@ -15,13 +15,8 @@
         </div>
         <div class="ticket-stub">
             <div class="ticket-qr" data-ticket-code="<?= html_escape(base64_encode($tiket->kode)) ?>"></div>
-            <button class="btn btn-secondary" type="button" data-expand-qr hidden>Perbesar QR</button>
+            <a class="btn btn-secondary" href="<?= site_url('tiket/qr/'.$tiket->id_tiket) ?>">Tampilkan QR</a>
             <p class="muted ticket-code-hint">QR dari kode tersimpan. Untuk QR yang berubah, buka aplikasi penerbit.</p>
-            <dialog class="ticket-qr-dialog" data-qr-dialog aria-labelledby="qr-dialog-title">
-                <h2 id="qr-dialog-title">Kode QR</h2>
-                <div data-qr-large></div>
-                <form method="dialog"><button class="btn btn-secondary" autofocus>Tutup</button></form>
-            </dialog>
             <details><summary>Lihat isi kode</summary><code><?= html_escape($tiket->kode) ?></code></details>
         </div>
         <div class="ticket-actions">

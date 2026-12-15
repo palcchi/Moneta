@@ -45,58 +45,7 @@ class M_kartu extends CI_Model
             ->get()->row();
     }
 
-    public function galeri_tersedia()
-    {
-        return $this->db->table_exists('stiker_galeri_wallet');
-    }
-
-    private function query_galeri($id)
-    {
-        return $this->db->from('stiker_galeri_wallet')
-            ->join('kartu_wallet', 'kartu_wallet.id_kartu = stiker_galeri_wallet.id_kartu')
-            ->where(array('kartu_wallet.id_kartu' => $id, 'pemilik' => pemilik_wallet()));
-    }
-
-    public function galeri_stiker($id)
-    {
-        if (!$this->galeri_tersedia()) {
-            return array();
-        }
-        return $this->query_galeri($id)->select('id_stiker, pengaturan')
-            ->order_by('lapisan', 'ASC')->get()->result();
-    }
-
-    public function gambar_stiker($id, $kode)
-    {
-        if (!$this->galeri_tersedia()) {
-            return NULL;
-        }
-        return $this->query_galeri($id)->select('gambar')->where('id_stiker', $kode)->get()->row();
-    }
-
-    private function simpan_galeri($id, $galeri)
-    {
-        $lama = array_column($this->galeri_stiker($id), 'id_stiker');
-        if ($hapus = array_diff($lama, array_keys($galeri))) {
-            $this->db->where('id_kartu', $id)->where_in('id_stiker', $hapus)->delete('stiker_galeri_wallet');
-        }
-        $lapisan = 0;
-        foreach ($galeri as $kode => $stiker) {
-            $data = array('lapisan' => $lapisan++, 'pengaturan' => $stiker['pengaturan']);
-            if (is_string($stiker['gambar'])) {
-                $this->db->insert('stiker_galeri_wallet', array_merge($data, array(
-                    'id_kartu' => $id, 'id_stiker' => $kode, 'gambar' => $stiker['gambar']
-                )));
-            } elseif (in_array($kode, $lama, TRUE)) {
-                $this->db->where(array('id_kartu' => $id, 'id_stiker' => $kode))->update('stiker_galeri_wallet', $data);
-            } else {
-                return FALSE;
-            }
-        }
-        return TRUE;
-    }
-
-    public function simpan_personalisasi($id, $data, $foto, $hapus, $galeri = NULL)
+    public function simpan_personalisasi($id, $data, $foto, $hapus)
     {
         $this->db->trans_begin();
         if ($id) {
@@ -119,7 +68,7 @@ class M_kartu extends CI_Model
         } elseif ($id && $hapus) {
             $this->db->delete('foto_kartu_wallet', array('id_kartu' => $id));
         }
-        if (!$id || (is_array($galeri) && !$this->simpan_galeri($id, $galeri)) || !$this->db->trans_status()) {
+        if (!$id || !$this->db->trans_status()) {
             $this->db->trans_rollback();
             return FALSE;
         }

@@ -1,9 +1,9 @@
 <div class="dashboard-grid wallet-home">
     <section class="wallet-panel" aria-labelledby="judul-kartu">
         <div class="section-heading">
-            <h1 id="judul-kartu">Kartu <span>saya</span></h1>
+            <h1 id="judul-kartu">Kartu saya</h1>
             <?php if ($kartu): ?>
-                <a class="wallet-manage" href="<?= site_url('kartu') ?>">Kelola <span aria-hidden="true">↗</span></a>
+                <a class="wallet-manage" href="<?= site_url('kartu') ?>">Lihat semua <span aria-hidden="true">↗</span></a>
             <?php endif; ?>
         </div>
         <?php if (!$kartu): ?>
@@ -14,8 +14,7 @@
                             <span class="card-issuer">Moneta</span>
                             <img class="orbit-coin" src="<?= base_url('asset/img/moneta-orbit.svg') ?>" alt="">
                         </div>
-                        <span class="card-center-brand">Moneta</span>
-                    </div>
+                        </div>
                 </div>
                 <h2>Belum ada kartu</h2>
                 <p>Tambahkan kartu bank atau uang elektronik pertamamu.</p>
@@ -52,20 +51,37 @@
         </div>
     </section>
 
-    <div class="dashboard-side">
+    <aside class="dashboard-side">
         <section class="surface widget">
             <div class="section-heading">
-                <h2>Tiket saya</h2>
-                <?php if ($tiket): ?>
-                    <a class="text-link" href="<?= site_url('tiket') ?>" aria-label="Lihat semua tiket">Lihat semua</a>
-                <?php endif; ?>
+                <h2>Tiket berikutnya</h2>
+                <a class="text-link" href="<?= site_url('tiket') ?>">Semua tiket</a>
             </div>
-            <?php foreach ($tiket as $item): ?>
-                <?php $this->load->view('tiket/v_tiket_ringkas', array('item' => $item)); ?>
-            <?php endforeach; ?>
-            <?php if (!$tiket): ?>
-                <p class="muted">Tiket yang kamu pindai akan muncul di sini.</p>
+            <?php if ($tiket_berikutnya): ?>
+                <h3><?= html_escape($tiket_berikutnya->nama_tiket) ?></h3>
+                <p class="muted"><?= html_escape(tanggal_moneta($tiket_berikutnya->tanggal)) ?><?= $tiket_berikutnya->lokasi ? ' · '.html_escape($tiket_berikutnya->lokasi) : '' ?></p>
+                <a class="btn btn-primary qr-shortcut" href="<?= site_url('tiket/qr/'.$tiket_berikutnya->id_tiket) ?>">Tampilkan QR</a>
+            <?php else: ?>
+                <p class="muted">Belum ada tiket mendatang.</p>
             <?php endif; ?>
         </section>
-    </div>
+        <section class="surface widget">
+            <div class="section-heading">
+                <h2>Aktivitas terbaru</h2>
+                <?php if ($aktivitas): ?><a class="text-link" href="<?= site_url('transaksi') ?>">Riwayat</a><?php endif; ?>
+            </div>
+            <?php if (!$aktivitas): ?><p class="muted">Belum ada transaksi tercatat.</p><?php endif; ?>
+            <ul class="record-list">
+                <?php foreach ($aktivitas as $catatan): ?>
+                    <li>
+                        <a href="<?= site_url('kartu/detail/'.$catatan->id_kartu) ?>">
+                            <strong><?= html_escape($catatan->keterangan ?: ($catatan->arah === 'masuk' ? 'Uang masuk' : 'Pembayaran')) ?></strong>
+                            <small><?= html_escape($catatan->nama_kartu) ?> · <?= html_escape(tanggal_moneta($catatan->tanggal)) ?></small>
+                        </a>
+                        <strong><?= ($catatan->arah === 'masuk' ? '+' : '−').rupiah($catatan->nominal) ?></strong>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        </section>
+    </aside>
 </div>

@@ -3,26 +3,19 @@
         <a class="text-link back-link" data-wallet-back href="<?= site_url('kartu') ?>">← Semua kartu</a>
         <h1><?= html_escape($item->nama_kartu) ?></h1>
         <p class="muted"><?= html_escape($item->penerbit) ?> · <?= html_escape(jenis_kartu()[$item->jenis] ?? '') ?></p>
-        <dl class="card-facts">
-            <div><dt>ID Moneta</dt><dd><?= (int) $item->id_kartu ?></dd></div>
-            <div><dt>Status</dt><dd><?= $item->arsip ? 'Diarsipkan' : 'Tersimpan' ?></dd></div>
-            <div><dt>Saldo bank</dt><dd>Belum terhubung</dd></div>
-        </dl>
+        <?php if ($item->arsip): ?><p>Diarsipkan</p><?php endif; ?>
         <a class="btn btn-primary" href="<?= site_url('kartu/edit/'.$item->id_kartu) ?>">Edit kartu</a>
     </div>
-    <div>
-        <?php $this->load->view('kartu/v_kartu_spatial'); ?>
-        <?php if (!empty(json_decode($item->stickers ?? '[]', TRUE))): ?>
-            <details><summary>Desain stiker sebelumnya</summary>
-                <?php $this->load->view('kartu/v_kartu_visual', array('item' => $item, 'tanpa_transisi' => TRUE)); ?>
-            </details>
-        <?php endif; ?>
-    </div>
+    <div><?php $this->load->view('kartu/v_kartu_visual'); ?></div>
 </section>
-<?php if ($riwayat): ?>
     <section class="card-records">
-        <h2>Riwayat tercatat</h2>
-        <p class="muted">Entri manual yang pernah disimpan di Moneta.</p>
+        <div class="section-heading">
+            <h2>Riwayat kartu</h2>
+            <?php if (!$item->arsip): ?>
+                <a class="btn btn-primary" href="<?= site_url('transaksi/tambah/'.$item->id_kartu) ?>">Catat transaksi</a>
+            <?php endif; ?>
+        </div>
+        <?php if (!$riwayat): ?><p class="muted">Belum ada catatan untuk kartu ini.</p><?php endif; ?>
         <ul class="record-list">
             <?php foreach ($riwayat as $entri): ?>
                 <li><span><strong><?= html_escape($entri->keterangan ?: 'Catatan') ?></strong>
@@ -31,4 +24,3 @@
             <?php endforeach; ?>
         </ul>
     </section>
-<?php endif; ?>

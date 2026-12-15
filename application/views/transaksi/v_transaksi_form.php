@@ -12,8 +12,8 @@
                 <div class="form-group">
                     <label for="arah">Jenis catatan</label>
                     <select class="form-control" id="arah" name="arah" required>
-                        <option value="keluar" <?= set_select('arah', 'keluar', TRUE) ?>>Pengeluaran</option>
-                        <option value="masuk" <?= set_select('arah', 'masuk') ?>>Uang masuk</option>
+                        <option value="keluar" <?= set_select('arah', 'keluar', TRUE) ?>>Pembayaran</option>
+                        <option value="masuk" <?= set_select('arah', 'masuk') ?>>Top up / uang masuk</option>
                     </select>
                 </div>
                 <div class="form-group">
@@ -28,7 +28,7 @@
             </div>
             <div class="form-group">
                 <label for="keterangan">Keterangan</label>
-                <input class="form-control" id="keterangan" name="keterangan" maxlength="120" value="<?= set_value('keterangan') ?>" required>
+                <input class="form-control" id="keterangan" name="keterangan" maxlength="120" value="<?= set_value('keterangan') ?>">
             </div>
             <button class="btn btn-primary" type="submit">Simpan catatan</button>
         <?= form_close() ?>

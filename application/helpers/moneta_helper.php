@@ -8,6 +8,11 @@ function pemilik_wallet()
         return $akun;
     }
 
+    return pemilik_tamu();
+}
+
+function pemilik_tamu()
+{
     static $pemilik;
     if (isset($pemilik)) {
         return $pemilik;
@@ -69,13 +74,6 @@ function warna_kartu_acak()
 {
     $palet = palet_kartu();
     return $palet[random_int(0, count($palet) - 1)];
-}
-
-function material_spasial_kartu($kartu)
-{
-    $opsi = json_decode($kartu->material_options ?? '', TRUE);
-    $material = $opsi['spatial_finish'] ?? $kartu->finish ?? 'silver';
-    return in_array($material, array('silver', 'black', 'chrome', 'iridescent'), TRUE) ? $material : 'silver';
 }
 
 function kategori_pass()

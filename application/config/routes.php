@@ -52,8 +52,3 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 $route['default_controller'] = 'Dashboard';
 $route['404_override'] = '';
 $route['translate_uri_dashes'] = FALSE;
-
-// Keep old notes data in MySQL while removing it from the wallet UI.
-$route['transaksi'] = 'dashboard';
-$route['transaksi/(:any)'] = 'dashboard';
-$route['transaksi/(:any)/(:any)'] = 'dashboard';

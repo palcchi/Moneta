@@ -38,7 +38,7 @@ class Transaksi extends CI_Controller
         $this->form_validation->set_rules('id_kartu', 'Kartu', 'required|is_natural_no_zero');
         $this->form_validation->set_rules('arah', 'Jenis catatan', 'required|in_list[masuk,keluar]');
         $this->form_validation->set_rules('nominal', 'Nominal', 'required|is_natural_no_zero|less_than_equal_to[100000000]');
-        $this->form_validation->set_rules('keterangan', 'Keterangan', 'trim|required|max_length[120]');
+        $this->form_validation->set_rules('keterangan', 'Keterangan', 'trim|max_length[120]');
         $this->form_validation->set_rules('tanggal', 'Tanggal', 'required');
 
         $pilihan_kartu = $this->input->post('id_kartu');
@@ -47,7 +47,7 @@ class Transaksi extends CI_Controller
         $referensi = $this->input->post('referensi');
         if (!$this->form_validation->run() || !tanggal_valid($tanggal) || !is_string($referensi)
             || !preg_match('/^[a-f0-9]{32}$/D', $referensi)) {
-            $this->form_catatan($id_kartu, 'Periksa pilihan kartu, tanggal, keterangan, dan nominal catatan.');
+            $this->form_catatan($id_kartu, 'Periksa pilihan kartu, tanggal, dan nominal catatan.');
             return;
         }
 
@@ -70,7 +70,7 @@ class Transaksi extends CI_Controller
         }
 
         $this->session->set_flashdata('sukses', 'Catatan disimpan.');
-        redirect('transaksi');
+        redirect('kartu/detail/'.$id_kartu);
     }
 
     private function form_catatan($id_kartu, $gagal = '')

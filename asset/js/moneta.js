@@ -9,8 +9,8 @@ if (deck) {
     let swiped = false;
 
     const total = cards.length;
-    const above = Math.min(3, Math.floor((total - 1) / 2));
-    const below = Math.min(3, total - 1 - above);
+    const above = Math.min(2, total - 1);
+    const below = 0;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     stage.style.setProperty('--above', above);
     stage.style.setProperty('--below', below);
@@ -28,7 +28,7 @@ if (deck) {
             if (link) link.tabIndex = position === 0 ? 0 : -1;
         });
         if (counter) {
-            rollWalletCount(counter, active + 1, total, step, motion.matches);
+            counter.textContent = (active + 1) + ' / ' + total;
         }
     }
     showCard(0);
@@ -82,39 +82,6 @@ if (deck) {
     });
 }
 
-function rollWalletCount(output, active, total, direction, reducedMotion) {
-    const label = String(active).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
-    const previous = output.dataset.value || label;
-    output.dataset.value = label;
-    output.setAttribute('aria-label', 'Kartu ' + active + ' dari ' + total);
-    const digits = document.createElement('span');
-    digits.className = 'wallet-roll';
-    digits.setAttribute('aria-hidden', 'true');
-    [...label].forEach((value, index) => {
-        const old = previous[index];
-        if (!/[0-9]/.test(value) || !old || old === value || !direction || reducedMotion) {
-            digits.append(value);
-            return;
-        }
-        const slot = document.createElement('span');
-        slot.className = 'wallet-digit';
-        const entering = document.createElement('span');
-        entering.textContent = value;
-        const leaving = document.createElement('span');
-        leaving.textContent = old;
-        slot.append(entering, leaving);
-        digits.append(slot);
-        const sign = Math.sign(direction);
-        entering.animate([
-            { translate: '0 ' + sign * 100 + '%' }, { translate: '0 -9%', offset: .8 }, { translate: '0 0%' }
-        ], { duration: 390, easing: 'ease-out' });
-        leaving.animate([
-            { translate: '0 0%' }, { translate: '0 ' + -sign * 100 + '%' }
-        ], { duration: 245, fill: 'forwards', easing: 'ease-in' });
-    });
-    output.replaceChildren(digits);
-}
-
 const ticket = document.querySelector('[data-ticket-code]');
 
 if (ticket && typeof qrcode === 'function') {
@@ -129,13 +96,6 @@ if (ticket && typeof qrcode === 'function') {
         image.src = qr.createDataURL(4, 16);
         image.alt = 'Kode QR tiket';
         ticket.append(image);
-        const dialog = document.querySelector('[data-qr-dialog]');
-        const expand = document.querySelector('[data-expand-qr]');
-        if (typeof dialog?.showModal === 'function' && expand) {
-            dialog.querySelector('[data-qr-large]').append(image.cloneNode());
-            expand.hidden = false;
-            expand.addEventListener('click', () => dialog.showModal());
-        }
     } catch (error) {
         ticket.textContent = 'QR tidak bisa ditampilkan. Isi kode tersedia di bawah.';
     }
@@ -164,3 +124,21 @@ if ('IntersectionObserver' in window) {
 document.addEventListener('visibilitychange', () => {
     document.documentElement.classList.toggle('page-hidden', document.hidden);
 });
+
+const preview = document.querySelector('[data-card-preview]');
+if (preview) {
+    const fields = [
+        ['penerbit', '[data-card-issuer]', 'Penerbit'],
+        ['nama_kartu', '[data-card-name]', 'Kartu baru']
+    ];
+    fields.forEach(([id, selector, fallback]) => {
+        const field = document.getElementById(id);
+        field.addEventListener('input', () => {
+            preview.querySelector(selector).textContent = field.value || fallback;
+        });
+    });
+    const accent = document.getElementById('accent');
+    accent.addEventListener('input', () => {
+        preview.firstElementChild.style.setProperty('--card-accent', accent.value);
+    });
+}
