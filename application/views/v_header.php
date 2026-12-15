@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="<?= base_url('asset/css/bootstrap.min.css') ?>">
     <link rel="stylesheet" href="<?= base_url('asset/css/moneta.css') ?>">
     <link rel="stylesheet" href="<?= base_url('asset/css/wallet.css') ?>?v=6">
-    <link rel="stylesheet" href="<?= base_url('asset/css/workspace.css') ?>?v=5">
+    <link rel="stylesheet" href="<?= base_url('asset/css/workspace.css') ?>?v=6">
 </head>
 <body>
     <a class="sr-only sr-only-focusable" href="#konten">Langsung ke konten</a>

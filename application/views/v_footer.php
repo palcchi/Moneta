@@ -1,10 +1,10 @@
     </main>
     <?php if (!empty($scanner)): ?>
-        <script defer src="<?= base_url('asset/js/jsqr.min.js') ?>"></script>
-        <script defer src="<?= base_url('asset/js/scanner.js') ?>"></script>
+        <script defer src="<?= base_url('asset/js/jsqr.min.js') ?>?v=1"></script>
+        <script defer src="<?= base_url('asset/js/scanner.js') ?>?v=1"></script>
     <?php endif; ?>
     <?php if (!empty($qr)): ?>
-        <script defer src="<?= base_url('asset/js/qrcode.js') ?>"></script>
+        <script defer src="<?= base_url('asset/js/qrcode.js') ?>?v=1"></script>
     <?php endif; ?>
     <script defer src="<?= base_url('asset/js/moneta.js') ?>?v=6"></script>
 </body>
