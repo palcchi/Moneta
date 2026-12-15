@@ -1,33 +1,31 @@
-<header class="workspace-heading">
-    <div><h1>Dompet</h1><p><?= $this->session->userdata('google_wallet_owner') ? 'Akun Moneta' : 'Dompet tamu' ?></p></div>
-    <?php if ($kartu): ?>
-        <a class="btn btn-primary" href="<?= site_url('kartu/tambah') ?>">Tambah kartu</a>
-    <?php endif; ?>
-</header>
-<div class="dashboard-grid">
+<div class="dashboard-grid wallet-home">
     <section class="wallet-panel" aria-labelledby="judul-kartu">
         <div class="section-heading">
-            <h2 id="judul-kartu">Kartu tersimpan<?= $kartu ? ' (' . count($kartu) . ')' : '' ?></h2>
-            <?php if ($kartu): ?><a class="text-link" href="<?= site_url('kartu') ?>" aria-label="Lihat semua kartu">Lihat semua</a><?php endif; ?>
+            <h1 id="judul-kartu">Kartu <span>saya</span></h1>
+            <?php if ($kartu): ?>
+                <a class="wallet-manage" href="<?= site_url('kartu') ?>">Kelola <span aria-hidden="true">↗</span></a>
+            <?php endif; ?>
         </div>
         <?php if (!$kartu): ?>
             <div class="wallet-empty">
-                <div class="sample-deck" aria-hidden="true">
-                    <div class="sample-card sample-black"></div>
-                    <div class="sample-card sample-silver"></div>
-                    <div class="sample-card sample-black"></div>
-                    <div class="sample-card sample-silver"><img src="<?= base_url('asset/img/moneta-orbit.svg') ?>" width="37" height="37" alt=""></div>
+                <div class="wallet-sample" aria-hidden="true">
+                    <div class="card-face card-metal card-photo orbital-card moneta-gradient">
+                        <div class="card-top">
+                            <span class="card-issuer">Moneta</span>
+                            <img class="orbit-coin" src="<?= base_url('asset/img/moneta-orbit.svg') ?>" alt="">
+                        </div>
+                        <span class="card-center-brand">Moneta</span>
+                    </div>
                 </div>
-                <h3>Tambahkan kartu pertamamu</h3>
-                <p>Simpan kartu bank atau uang elektronik, lalu pilih tampilannya.</p>
-                <a class="btn btn-primary" href="<?= site_url('kartu/tambah') ?>">Tambah kartu</a>
+                <h2>Belum ada kartu</h2>
+                <p>Tambahkan kartu bank atau uang elektronik pertamamu.</p>
             </div>
         <?php else: ?>
             <div class="wallet-deck" data-deck aria-label="Kartu di dompet">
                 <div class="deck-stage" data-deck-stage>
                     <?php foreach ($kartu as $index => $item): ?>
                         <article class="deck-card" data-card data-pos="<?= $index ?>" style="--position:0;--depth:0" <?= $index ? 'aria-hidden="true"' : '' ?>>
-                            <a class="card-open" href="<?= site_url('kartu/detail/'.$item->id_kartu) ?>">
+                            <a class="card-open" draggable="false" href="<?= site_url('kartu/detail/'.$item->id_kartu) ?>">
                                 <?php $this->load->view('kartu/v_kartu_visual', array('item' => $item)); ?>
                             </a>
                         </article>
@@ -42,6 +40,16 @@
                 <?php endif; ?>
             </div>
         <?php endif; ?>
+        <div class="wallet-actions">
+            <a href="<?= site_url('kartu/tambah') ?>">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                Tambah kartu
+            </a>
+            <a href="<?= site_url('tiket/tambah') ?>">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3m0-4h18"/></svg>
+                Pindai tiket
+            </a>
+        </div>
     </section>
 
     <div class="dashboard-side">
@@ -56,9 +64,8 @@
                 <?php $this->load->view('tiket/v_tiket_ringkas', array('item' => $item)); ?>
             <?php endforeach; ?>
             <?php if (!$tiket): ?>
-                <p class="muted">Pindai kode QR tiket dengan kamera atau pilih foto.</p>
+                <p class="muted">Tiket yang kamu pindai akan muncul di sini.</p>
             <?php endif; ?>
-            <a class="btn btn-secondary" href="<?= site_url('tiket/tambah') ?>">Pindai tiket</a>
         </section>
     </div>
 </div>
