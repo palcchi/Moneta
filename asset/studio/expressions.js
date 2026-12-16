@@ -44,10 +44,8 @@ function faceIcon(path, smile) {
 }
 
 export function setupExpressions(onChoose) {
-    const dialog = document.getElementById('face-dialog');
     const currentLabel = document.getElementById('face-current');
     const gallery = document.getElementById('face-gallery');
-    const open = document.getElementById('face-open');
     const [neutral] = expressions;
     const choices = [['', 'Otomatis', neutral[2], 0], ...expressions];
     const buttons = choices.map(([name, label, path, smile]) => {
@@ -60,10 +58,8 @@ export function setupExpressions(onChoose) {
             buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
             currentLabel.textContent = label;
             onChoose(name || null);
-            dialog.close();
         });
         gallery.append(button);
         return button;
     });
-    open.addEventListener('click', () => dialog.showModal());
 }

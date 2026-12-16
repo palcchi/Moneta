@@ -1,5 +1,5 @@
 import {createAvatar, readCharacter, surfacePresets, states, stateNames} from './vendor/avatar-runtime.js?v=4';
-import {setupExpressions, studioFaces} from './expressions.js?v=4';
+import {setupExpressions, studioFaces} from './expressions.js?v=6';
 import {createTimeline} from './timeline.js?v=4';
 
 const blue = {
@@ -45,6 +45,10 @@ const stageMode = document.getElementById('stage-mode');
 const pauseButton = document.getElementById('motion-pause');
 const pointer = document.getElementById('follow-pointer');
 const collection = document.getElementById('koleksi');
+const libraryPanel = document.getElementById('avatar-library');
+const scrollPanel = document.getElementById('inspector-scroll');
+const playerMode = document.getElementById('player-mode');
+const titleLabels = [...document.querySelectorAll('[data-avatar-title]')];
 const list = document.getElementById('koleksi-list');
 const projectRows = JSON.parse(document.getElementById('studio-projects').textContent);
 const fields = [...form.querySelectorAll('[data-design]')];
@@ -174,7 +178,9 @@ function draftSignature() {
 }
 
 function updateStatus() {
-    status.textContent = saved !== null && draftSignature() === saved ? 'Tersimpan.' : 'Perubahan belum disimpan.';
+    for (const title of titleLabels) title.textContent = nameField.value.trim() || 'Avatar Moneta';
+    status.textContent = saved !== null && draftSignature() === saved ? 'Tersimpan.'
+        : draftSignature() === baseline ? 'Avatar belum disimpan.' : 'Perubahan belum disimpan.';
 }
 
 function render() {
@@ -231,7 +237,7 @@ const labelName = name => stateLabels[name] || name.replaceAll('_', ' ').replace
 function syncState(name) {
     state = name;
     stateSelect.value = name;
-    stageMode.textContent = labelName(name);
+    stageMode.textContent = playerMode.textContent = labelName(name);
     motionButtons.forEach(item => item.setAttribute('aria-pressed', String(item.dataset.state === name)));
     const definition = states[name];
     document.getElementById('state-detail').textContent = definition.next
@@ -269,7 +275,7 @@ function showClip(definition, seconds, playing) {
     player?.pause();
     player?.seekClip(definition, seconds);
     if (playing) player?.resume(true);
-    stageMode.textContent = labelName(clip);
+    stageMode.textContent = playerMode.textContent = labelName(clip);
     motionButtons.forEach(item => item.setAttribute('aria-pressed', 'false'));
     updatePauseButton();
 }
@@ -286,7 +292,22 @@ const timeline = createTimeline({
 });
 
 const tabs = [...document.querySelectorAll('[role=tab]')];
-function activateTab(selected) {
+function revealPanel(panel) {
+    if (getComputedStyle(scrollPanel).overflowY === 'auto') {
+        scrollPanel.scrollTop = panel === collection ? panel.offsetTop : 0;
+    } else {
+        panel.scrollIntoView({block:'start'});
+    }
+}
+
+function showAvatarEditor(editing) {
+    form.hidden = !editing;
+    libraryPanel.hidden = editing;
+    revealPanel(editing ? form : libraryPanel);
+    (editing ? document.getElementById('project-back') : document.getElementById('project-edit')).focus({preventScroll:true});
+}
+
+function activateTab(selected, moveToPanel = true) {
     for (const tab of tabs) {
         const active = tab === selected;
         tab.setAttribute('aria-selected', String(active));
@@ -298,6 +319,7 @@ function activateTab(selected) {
     document.getElementById('editor').classList.toggle('clip-workspace', editingClip);
     document.getElementById('timeline-transport').hidden = !editingClip;
     if (editingClip && !clip) timeline.open();
+    if (moveToPanel) revealPanel(document.getElementById(selected.getAttribute('aria-controls')));
 }
 
 for (const [index, tab] of tabs.entries()) {
@@ -311,6 +333,11 @@ for (const [index, tab] of tabs.entries()) {
         tabs[next].focus();
     });
 }
+
+document.getElementById('face-open').addEventListener('click', () => activateTab(document.getElementById('tab-faces')));
+document.getElementById('photo-open').addEventListener('click', () => activateTab(document.getElementById('tab-export')));
+document.getElementById('project-edit').addEventListener('click', () => showAvatarEditor(true));
+document.getElementById('project-back').addEventListener('click', () => showAvatarEditor(false));
 
 function applyPose(point) {
     look = point;
@@ -395,6 +422,7 @@ for (const template of templates) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'preset';
+    button.setAttribute('aria-pressed', String(name === blue.name));
     const thumbnail = document.createElement('span');
     thumbnail.className = 'preset-preview';
     thumbnail.setAttribute('aria-hidden', 'true');
@@ -409,6 +437,8 @@ for (const template of templates) {
     button.addEventListener('click', () => {
         if (!allowReplace()) return;
         loadDesign(name, design);
+        for (const tile of templateGrid.children) tile.setAttribute('aria-pressed', String(tile === button));
+        renderCollection();
     });
     templateGrid.append(button);
 }
@@ -452,11 +482,14 @@ function renderCollection() {
         const open = document.createElement('button');
         open.type = 'button';
         open.textContent = project.name;
+        open.setAttribute('aria-pressed', String(project.id === projectId));
         open.addEventListener('click', () => {
             if (projectId !== project.id && !allowReplace()) return;
             if (projectId !== project.id) loadDesign(project.name, project.design, project.id);
             rememberSelection(project.id);
-            collection.close();
+            for (const tile of templateGrid.children) tile.setAttribute('aria-pressed', 'false');
+            renderCollection();
+            showAvatarEditor(true);
         });
         const duplicate = document.createElement('button');
         duplicate.type = 'button';
@@ -465,7 +498,9 @@ function renderCollection() {
         duplicate.addEventListener('click', () => {
             if (!allowReplace()) return;
             loadDesign(project.name.slice(0,42) + ' salinan', project.design);
-            collection.close();
+            for (const tile of templateGrid.children) tile.setAttribute('aria-pressed', 'false');
+            renderCollection();
+            showAvatarEditor(true);
         });
         row.append(open, duplicate);
         list.append(row);
@@ -473,14 +508,16 @@ function renderCollection() {
 }
 
 document.getElementById('koleksi-open').addEventListener('click', () => {
-    renderCollection();
-    collection.showModal();
+    activateTab(tabs[0], false);
+    showAvatarEditor(false);
+    revealPanel(collection);
 });
 document.getElementById('project-new').addEventListener('click', () => {
     if (!allowReplace()) return;
     loadDesign('Avatar baru', blue);
-    activateTab(tabs[0]);
-    nameField.focus();
+    activateTab(tabs[0], false);
+    showAvatarEditor(true);
+    nameField.focus({preventScroll:true});
 });
 
 form.addEventListener('submit', async event => {
@@ -502,6 +539,8 @@ form.addEventListener('submit', async event => {
         const index = projectRows.findIndex(item => item.id === projectId);
         if (index >= 0) projectRows.splice(index, 1);
         projectRows.unshift(result.project);
+        for (const tile of templateGrid.children) tile.setAttribute('aria-pressed', 'false');
+        renderCollection();
         rememberSelection(projectId);
         updateStatus();
     } catch (error) {
@@ -602,8 +641,10 @@ for (const button of document.querySelectorAll('[data-export]')) {
 }
 
 const start = projectRows.find(project => project.id === readSelection()) || projectRows[0];
-if (start) loadDesign(start.name, start.design, start.id);
-else {
+if (start) {
+    loadDesign(start.name, start.design, start.id);
+    for (const tile of templateGrid.children) tile.setAttribute('aria-pressed', 'false');
+} else {
     loadDesign(blue.name, blue);
-    status.textContent = 'Avatar belum disimpan.';
 }
+renderCollection();
