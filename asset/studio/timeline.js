@@ -1,5 +1,5 @@
 import {clips, clipNames, readAvatarLibrary, sampleClipTrack} from './vendor/avatar-runtime.js?v=7';
-import {expressionLabels, studioFaces} from './expressions.js?v=7';
+import {expressionLabels, studioFaces} from './expressions.js?v=8';
 
 const tracks = {
     position:{label:'Posisi', axes:['X','Y'], limits:[-3,3], rest:[0,0]},

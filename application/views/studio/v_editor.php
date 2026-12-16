@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#ffffff">
     <title>Moneta · Avatar Studio</title>
     <link rel="icon" href="<?= base_url('asset/img/moneta-orbit.svg') ?>" type="image/svg+xml">
-    <link rel="stylesheet" href="<?= base_url('asset/studio/editor.css') ?>?v=7">
-    <script type="module" src="<?= base_url('asset/studio/editor.js') ?>?v=7"></script>
+    <link rel="stylesheet" href="<?= base_url('asset/studio/editor.css') ?>?v=8">
+    <script type="module" src="<?= base_url('asset/studio/editor.js') ?>?v=8"></script>
 </head>
 <body>
     <a class="skip" href="#editor">Langsung ke editor</a>
@@ -20,20 +20,19 @@
             <section class="stage-pin" aria-label="Panggung avatar">
                 <div class="stage" id="avatar-stage">
                     <span class="stage-tag"><span class="live-dot" aria-hidden="true"></span><span id="stage-mode">Santai</span></span>
-                    <div class="stage-grid" aria-hidden="true"></div>
                     <div id="avatar-preview"><p>Memuat avatar…</p></div>
                     <button type="button" id="photo-open" class="photo-open">Foto avatar</button>
-                    <div class="construction-tools" id="construction-tools" hidden>
-                        <div class="construction-views" role="group" aria-label="Sudut pandang layer">
-                            <button type="button" data-layer-view="front" aria-pressed="true">Depan</button>
-                            <button type="button" data-layer-view="side" aria-pressed="false">Samping</button>
-                            <button type="button" data-layer-view="top" aria-pressed="false">Atas</button>
-                        </div>
-                        <div class="axis-handles" role="group" aria-label="Geser layer per sumbu">
-                            <button type="button" data-layer-axis="x" aria-label="Geser sumbu X">X <span></span></button>
-                            <button type="button" data-layer-axis="y" aria-label="Geser sumbu Y">Y <span></span></button>
-                            <button type="button" data-layer-axis="z" aria-label="Geser sumbu Z">Z <span></span></button>
-                        </div>
+                </div>
+                <div class="construction-tools" id="construction-tools" hidden>
+                    <div class="construction-views" role="group" aria-label="Sudut pandang layer">
+                        <button type="button" data-layer-view="front" aria-pressed="true">Depan</button>
+                        <button type="button" data-layer-view="side" aria-pressed="false">Samping</button>
+                        <button type="button" data-layer-view="top" aria-pressed="false">Atas</button>
+                    </div>
+                    <div class="axis-handles" role="group" aria-label="Geser layer per sumbu">
+                        <button type="button" data-layer-axis="x" aria-label="Geser sumbu X">X <span></span></button>
+                        <button type="button" data-layer-axis="y" aria-label="Geser sumbu Y">Y <span></span></button>
+                        <button type="button" data-layer-axis="z" aria-label="Geser sumbu Z">Z <span></span></button>
                     </div>
                 </div>
                 <div class="timeline-transport" id="timeline-transport" hidden>

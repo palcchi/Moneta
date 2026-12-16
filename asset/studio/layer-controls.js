@@ -90,9 +90,11 @@ export function setupLayerControls({stage, preview, currentPart, onUpdate, onVie
         });
     }
     toggle.addEventListener('click', () => setEnabled(!enabled));
-    stage.addEventListener('pointerdown', begin);
-    stage.addEventListener('pointermove', move);
-    stage.addEventListener('pointerup', finish);
-    stage.addEventListener('pointercancel', finish);
+    for (const target of [stage, tools]) {
+        target.addEventListener('pointerdown', begin);
+        target.addEventListener('pointermove', move);
+        target.addEventListener('pointerup', finish);
+        target.addEventListener('pointercancel', finish);
+    }
     return {setEnabled, sync};
 }

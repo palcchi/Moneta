@@ -1,6 +1,6 @@
 :root {
     color-scheme: light;
-    --page:#f3f5fa; --panel:#fff; --stage:#f7f9fe; --raised:#fff; --line:#dde4ef;
+    --page:#f3f5fa; --panel:#fff; --stage:#fff; --raised:#fff; --line:#dde4ef;
     --text:#172644; --muted:#4e617e; --accent:#1754d4; --accent-text:#fff; --accent-soft:#eaf1ff;
     font-family:system-ui,sans-serif;
 }
@@ -38,14 +38,9 @@ p {margin:6px 0 0;color:var(--muted)}
     position:relative;isolation:isolate;overflow:hidden;border:1px solid var(--line);border-radius:14px;
     background:var(--stage);min-height:0;display:grid;place-items:center;
 }
-.stage-grid {
-    position:absolute;inset:0;background:radial-gradient(circle, #8aa0c340 1px,transparent 1.6px) 0 0/22px 22px;
-    z-index:-1;
-}
 .stage-tag {position:absolute;top:16px;left:16px;border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:6px 10px;display:flex;align-items:center;gap:7px;font-size:.77rem;color:var(--muted)}
 #avatar-preview {
     width:min(83%,67svh,670px);aspect-ratio:1;display:grid;place-items:center;
-    filter:drop-shadow(0 16px 20px #28417329);
 }
 #avatar-preview svg {display:block;width:100%;height:100%}
 .photo-open {position:absolute;right:18px;bottom:18px;background:var(--panel);border-radius:9px}
@@ -103,12 +98,17 @@ input[type=range],input[type=checkbox] {accent-color:var(--accent);min-width:0}
 @media (max-width:840px), (max-height:550px) and (pointer:coarse) {
     html {--mobile-stage-height:clamp(110px,22svh,205px);scroll-padding-top:calc(var(--mobile-stage-height) + 12px);
         scroll-padding-bottom:calc(114px + env(safe-area-inset-bottom))}
+    html:has(#panel-avatar:not([hidden]) #avatar-form:not([hidden])) {
+        --mobile-stage-height:clamp(123px,32svh,267px);
+    }
+    html:has(.construction-active) {scroll-padding-top:calc(var(--mobile-stage-height) + 62px)}
     html:has(.clip-workspace) {scroll-padding-top:calc(var(--mobile-stage-height) + 76px)}
+    html:has(#panel-avatar:not([hidden]) #avatar-form:not([hidden])) .photo-open {display:none}
     .studio-layout {grid-template-columns:minmax(0,1fr);gap:0}
     .stage-workspace {display:contents}
     .stage-pin {height:auto;position:sticky;top:0;z-index:2;background:var(--page);padding:6px 8px}
     .stage {height:var(--mobile-stage-height)}
-    #avatar-preview {width:min(65%,calc(var(--mobile-stage-height) + 12px))}
+    #avatar-preview {width:min(92%,calc(var(--mobile-stage-height) + 8px))}
     .stage-tag {top:7px;left:7px;padding:4px 7px}
     .photo-open {right:7px;bottom:7px;min-height:36px;font-size:.74rem;padding:5px 8px}
     .inspector {display:block;border-left:0}
@@ -230,14 +230,11 @@ button.keyframe:focus-visible::after {background:var(--accent);width:13px;height
 .construction-active {cursor:grab;touch-action:none;user-select:none}
 .construction-active:active {cursor:grabbing}
 .construction-active .photo-open,.construction-active .stage-tag {display:none}
-.construction-tools {position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;
-    justify-content:space-between;align-items:center;padding:9px;z-index:1}
-.construction-views,.axis-handles {display:flex;gap:4px;flex-wrap:nowrap;pointer-events:auto}
-.construction-views {align-self:flex-end}
-.axis-handles {padding:3px;border-radius:11px;background:var(--panel);border:1px solid var(--line);
-    box-shadow:0 2px 13px #17264414}
-.construction-tools button {min-height:42px;padding:3px 8px;font-size:.73rem;white-space:nowrap}
-.axis-handles button {min-width:61px;font-variant-numeric:tabular-nums;cursor:ew-resize}
+.construction-tools {display:flex;justify-content:space-between;align-items:center;gap:4px;margin-top:5px;padding:3px;
+    border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.construction-views,.axis-handles {display:flex;gap:3px;min-width:0}
+.construction-tools button {min-height:42px;padding:3px clamp(4px,1vw,11px);font-size:.73rem;white-space:nowrap}
+.axis-handles button {min-width:59px;font-variant-numeric:tabular-nums;cursor:ew-resize;touch-action:none;user-select:none}
 .axis-handles [data-layer-axis=y] {cursor:ns-resize}
 .axis-handles [data-layer-axis=x] {color:#ad2544}
 .axis-handles [data-layer-axis=y] {color:#107653}
@@ -254,9 +251,7 @@ button.keyframe:focus-visible::after {background:var(--accent);width:13px;height
     }
 }
 @media (max-width:430px) {
-    .construction-tools {padding:4px}
-    .construction-tools button {min-height:39px}
+    .construction-tools {padding:3px}
+    .construction-tools button {min-height:42px;padding-inline:4px;font-size:.71rem}
+    .axis-handles button {min-width:42px}
 }
-.construction-active .stage-grid::after {content:'';position:absolute;inset:0;
-    background:linear-gradient(#6485b842,#6485b842) center / 1px 100% no-repeat,
-        linear-gradient(#6485b842,#6485b842) center / 100% 1px no-repeat}

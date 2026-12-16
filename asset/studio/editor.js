@@ -1,7 +1,7 @@
 import {createAvatar, readCharacter, surfacePresets, states, stateNames} from './vendor/avatar-runtime.js?v=7';
-import {setupExpressions, studioFaces, expressionMotion} from './expressions.js?v=7';
-import {createTimeline} from './timeline.js?v=7';
-import {setupLayerControls} from './layer-controls.js?v=7';
+import {setupExpressions, studioFaces, expressionMotion} from './expressions.js?v=8';
+import {createTimeline} from './timeline.js?v=8';
+import {setupLayerControls} from './layer-controls.js?v=8';
 
 const blue = {
     name:'Biru', shape:'sphere', body:'#2563eb', eyes:'#ffffff',
