@@ -1,4 +1,6 @@
-import {createAvatar, readCharacter, surfacePresets, states, stateNames, clips, clipNames, faceNames} from './vendor/avatar-runtime.js?v=3';
+import {createAvatar, readCharacter, surfacePresets, states, stateNames} from './vendor/avatar-runtime.js?v=4';
+import {setupExpressions, studioFaces} from './expressions.js?v=4';
+import {createTimeline} from './timeline.js?v=4';
 
 const presets = {
     momo: {name:'Momo', shape:'cube', body:'#d8f394', eyes:'#1a2237', mouth:'smile', roundness:58, eyeHeight:64, eyeGap:52},
@@ -41,9 +43,8 @@ let player = null;
 let state = 'idle';
 let clip = null;
 let look = null;
-const face = document.getElementById('motion-face');
+let face = null;
 const stateSelect = document.getElementById('state-select');
-const clipSelect = document.getElementById('clip-select');
 const poseFields = [...document.querySelectorAll('[data-pose]')];
 let paused = motionPreference.matches;
 let frame;
@@ -158,13 +159,18 @@ function render() {
     }
     player?.destroy();
     stage.replaceChildren();
-    player = createAvatar(stage, {character:checked.value, ...(clip ? {clip} : {state}), paused,
-        size:'100%', lookAt:look, face:face.value || undefined,
+    const clipTime = clip ? timeline.time : 0;
+    player = createAvatar(stage, {character:checked.value, ...(clip ? {clip} : {state}), paused:paused || Boolean(clip),
+        size:'100%', lookAt:look, face:face || undefined, library:{faces:studioFaces},
         followPointer:pointer.checked && !motionPreference.matches, ariaLabel:next.name,
+        onClipFrame: seconds => { if (clip) timeline.updateTime(seconds); },
         onStateChange: next => { if (next && !clip) syncState(next); }});
+    if (clip) {
+        player.seekClip(timeline.definition, clipTime);
+        if (!paused) player.resume(true);
+    }
     rendered = next;
-    pauseButton.textContent = paused ? 'Putar' : 'Jeda';
-    pauseButton.setAttribute('aria-pressed', String(paused));
+    updatePauseButton();
 }
 
 function scheduleRender() {
@@ -192,8 +198,6 @@ function allowReplace() {
 }
 
 const stateLabels = {idle:'Santai', thinking:'Berpikir', happy:'Senang', working:'Bekerja'};
-const faceLabels = {neutral:'Netral', happy:'Senang', surprised:'Terkejut', sad:'Sedih',
-    sleepy:'Mengantuk', squinted:'Menyipit', calm:'Tenang', inspecting:'Mengamati', confused:'Bingung'};
 const labelName = name => stateLabels[name] || name.replaceAll('_', ' ').replace(/^./, letter => letter.toUpperCase());
 
 function syncState(name) {
@@ -213,53 +217,44 @@ function syncState(name) {
 
 function playState(name) {
     clip = null;
+    timeline.setPlaying(false);
     syncState(name);
     player?.setState(name);
 }
 
 for (const name of stateNames) stateSelect.add(new Option(labelName(name), name));
-for (const name of clipNames) clipSelect.add(new Option(labelName(name), name));
-for (const name of faceNames) face.add(new Option(faceLabels[name], name));
 syncState(state);
 stateSelect.addEventListener('change', () => playState(stateSelect.value));
-face.addEventListener('change', () => player?.setFace(face.value || null));
+setupExpressions(name => {
+    face = name;
+    player?.setFace(face);
+});
 
-function showTimeline() {
-    const definition = clips[clipSelect.value];
-    const timeline = document.getElementById('clip-timeline');
-    const duration = document.createElement('p');
-    duration.textContent = 'Durasi ' + definition.duration.toFixed(2) + ' dtk';
-    const trackLabels = {position:'Posisi', rotation:'Rotasi', squash:'Regang', scale:'Skala',
-        lids:'Kelopak', opacity:'Opasitas', eyeSize:'Ukuran mata', expression:'Ekspresi'};
-    timeline.replaceChildren(duration);
-    for (const [track, keys] of Object.entries(definition.tracks)) {
-        if (!keys.length) continue;
-        const row = document.createElement('div');
-        row.className = 'timeline-row';
-        const label = document.createElement('span');
-        label.textContent = trackLabels[track] || track;
-        const rail = document.createElement('div');
-        rail.className = 'timeline-rail';
-        for (const key of keys) {
-            const marker = document.createElement('span');
-            marker.className = 'keyframe';
-            marker.style.left = Math.min(100, key.t / definition.duration * 100) + '%';
-            marker.title = key.t.toFixed(2) + ' dtk · ' + key.v;
-            rail.append(marker);
-        }
-        row.append(label, rail);
-        timeline.append(row);
-    }
+function updatePauseButton() {
+    pauseButton.textContent = paused ? 'Putar' : 'Jeda';
+    pauseButton.setAttribute('aria-pressed', String(paused));
 }
 
-showTimeline();
-clipSelect.addEventListener('change', showTimeline);
-document.getElementById('clip-play').addEventListener('click', () => {
-    clip = clipSelect.value;
-    player?.playClip(clip);
-    if (paused) pauseButton.click();
+function showClip(definition, seconds, playing) {
+    clip = definition.name;
+    paused = !playing;
+    player?.pause();
+    player?.seekClip(definition, seconds);
+    if (playing) player?.resume(true);
     stageMode.textContent = labelName(clip);
     motionButtons.forEach(item => item.setAttribute('aria-pressed', 'false'));
+    updatePauseButton();
+}
+
+const timeline = createTimeline({
+    preview:(definition, seconds) => showClip(definition, seconds, false),
+    play:(definition, seconds) => showClip(definition, seconds, true),
+    pause:() => {
+        paused = true;
+        player?.pause();
+        updatePauseButton();
+    },
+    download
 });
 
 const tabs = [...document.querySelectorAll('[role=tab]')];
@@ -271,6 +266,10 @@ function activateTab(selected) {
         document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
     }
     stage.parentElement.classList.toggle('pose-active', selected.id === 'tab-pose');
+    const editingClip = selected.id === 'tab-clips';
+    document.getElementById('editor').classList.toggle('clip-workspace', editingClip);
+    document.getElementById('timeline-transport').hidden = !editingClip;
+    if (editingClip && !clip) timeline.open();
 }
 
 for (const [index, tab] of tabs.entries()) {
@@ -384,13 +383,14 @@ document.querySelectorAll('[data-gesture]').forEach(button => {
 pauseButton.addEventListener('click', () => {
     paused = !paused;
     if (paused) player?.pause();
-    else player?.resume();
-    pauseButton.textContent = paused ? 'Putar' : 'Jeda';
-    pauseButton.setAttribute('aria-pressed', String(paused));
+    else player?.resume(Boolean(clip));
+    timeline.setPlaying(Boolean(clip) && !paused);
+    updatePauseButton();
 });
 pointer.addEventListener('change', () => player?.setFollowPointer(pointer.checked && !motionPreference.matches));
 motionPreference.addEventListener('change', event => {
     paused = event.matches;
+    timeline.setPlaying(Boolean(clip) && !paused);
     scheduleRender();
 });
 

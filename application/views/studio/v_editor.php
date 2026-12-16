@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#ffffff">
     <title>Moneta · Avatar Studio</title>
     <link rel="icon" href="<?= base_url('asset/img/moneta-orbit.svg') ?>" type="image/svg+xml">
-    <link rel="stylesheet" href="<?= base_url('asset/studio/editor.css') ?>?v=3">
-    <script type="module" src="<?= base_url('asset/studio/editor.js') ?>?v=3"></script>
+    <link rel="stylesheet" href="<?= base_url('asset/studio/editor.css') ?>?v=4">
+    <script type="module" src="<?= base_url('asset/studio/editor.js') ?>?v=4"></script>
 </head>
 <body>
     <a class="skip" href="#editor">Langsung ke editor</a>
@@ -30,6 +30,16 @@
                 <div class="stage-grid" aria-hidden="true"></div>
                 <div id="avatar-preview"><p>Memuat avatar…</p></div>
             </div>
+            <div class="timeline-transport" id="timeline-transport" hidden>
+                <button type="button" id="clip-play" aria-label="Putar klip">Putar</button>
+                <div class="scrubber">
+                    <label class="sr-only" for="clip-playhead">Posisi playhead</label>
+                    <input id="clip-playhead" type="range" min="0" max="1" step="0.0001" value="0">
+                    <div class="scrubber-time"><output id="clip-time" for="clip-playhead">0.00 dtk</output><span id="clip-duration"></span></div>
+                </div>
+                <button type="button" id="clip-previous" aria-label="Frame sebelumnya">−1f</button>
+                <button type="button" id="clip-next" aria-label="Frame berikutnya">+1f</button>
+            </div>
             <div class="transport">
                 <div class="motion-buttons" role="group" aria-label="Mode animasi">
                     <button type="button" data-state="idle" aria-pressed="true">Santai</button>
@@ -39,7 +49,7 @@
                 </div>
                 <button type="button" class="action-pause" id="motion-pause" aria-pressed="false">Jeda</button>
                 <div class="player-extras">
-                    <label>Ekspresi<select id="motion-face"><option value="">Otomatis</option></select></label>
+                    <button type="button" id="face-open" aria-haspopup="dialog">Ekspresi <span id="face-current">Otomatis</span></button>
                     <div class="gesture-row" role="group" aria-label="Gestur">
                         <button type="button" data-gesture="nod">Angguk</button>
                         <button type="button" data-gesture="bounce">Lompat</button>
@@ -165,9 +175,24 @@
             </section>
             <section class="inspector-body" role="tabpanel" id="panel-clips" aria-labelledby="tab-clips" hidden>
                 <label class="stacked">Klip animasi<select id="clip-select"></select></label>
-                <button type="button" id="clip-play">Putar klip</button>
+                <label class="stacked">Track<select id="clip-track"></select></label>
+                <div class="clip-actions">
+                    <button type="button" id="key-add">+ Keyframe</button>
+                    <button type="button" id="clip-download">Unduh klip</button>
+                    <button type="button" id="clip-reset" disabled>Reset klip</button>
+                </div>
                 <h3>Linimasa keyframe</h3>
                 <div id="clip-timeline"></div>
+                <label class="stacked">Keyframe di track<select id="key-picker"></select></label>
+                <fieldset id="key-editor" hidden>
+                    <legend>Keyframe</legend>
+                    <div class="key-fields">
+                        <label class="stacked">Waktu (dtk)<input type="number" min="0" step="any" id="key-time" inputmode="decimal"></label>
+                        <div id="key-values"></div>
+                    </div>
+                    <button type="button" id="key-delete">Hapus keyframe</button>
+                </fieldset>
+                <p id="clip-status" role="status"></p>
             </section>
             <section class="inspector-body export-area" role="tabpanel" id="panel-export" aria-labelledby="tab-export" hidden>
                 <h3>Foto avatar</h3>
@@ -187,6 +212,13 @@
     <footer class="studio-footer">
         <a href="https://github.com/smontlouis/bible-strong-avatar-lab">Motion engine · Bible Strong Avatar Lab</a>
     </footer>
+    <dialog id="face-dialog" aria-labelledby="face-title">
+        <header class="inspector-title">
+            <h2 id="face-title">Ekspresi</h2>
+            <form method="dialog"><button>Tutup</button></form>
+        </header>
+        <div class="face-gallery" id="face-gallery"></div>
+    </dialog>
     <dialog id="koleksi" aria-labelledby="koleksi-title">
         <header class="inspector-title">
             <h2 id="koleksi-title">Koleksi avatar</h2>

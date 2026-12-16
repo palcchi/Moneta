@@ -6,11 +6,8 @@ The Moneta editor, presets, and CodeIgniter storage are implemented in this repo
 
 To rebuild the bundle in a separate Node workspace, install
 `@bible-strong/avatar-web@1.3.0`, `@bible-strong/avatar-core@1.3.0` and `esbuild@0.25.12`.
-Create an entry module containing:
-
-```js
-export {createAvatar} from '@bible-strong/avatar-web';
-export {surfacePresets, readCharacter, states, stateNames, clips, clipNames, faceNames} from '@bible-strong/avatar-core';
-```
-
-Bundle it with `esbuild runtime.js --bundle --minify --format=esm --target=es2020 --legal-comments=eof --outfile=avatar-runtime.js`.
+Run from a workspace where those packages can be resolved by esbuild. Bundle
+`avatar-runtime-entry.ts` with
+`esbuild avatar-runtime-entry.ts --bundle --minify --format=esm --target=es2020 --legal-comments=eof --outfile=avatar-runtime.js`.
+The MIT-licensed web renderer source is in `avatar-web-moneta.ts`, with Moneta’s
+frame callback, deterministic seeking, and explicit clip playback for the timeline.
