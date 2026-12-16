@@ -142,3 +142,56 @@ if (preview) {
         preview.firstElementChild.style.setProperty('--card-accent', accent.value);
     });
 }
+
+const providerPresets = document.querySelector('[data-issuer-presets]');
+if (providerPresets) {
+    const kind = document.getElementById('jenis');
+    const provider = document.getElementById('penerbit');
+    const presets = document.getElementById('penerbit_preset');
+    const accent = document.getElementById('accent');
+    const manualProvider = provider.closest('.form-group');
+    const bankFields = document.querySelector('[data-bank-fields]');
+    const digits = document.getElementById('digit_akhir');
+    const cardKind = preview.querySelector('.card-kind');
+
+    function updateProviderOptions() {
+        providerPresets.hidden = kind.value === 'lainnya';
+        for (const option of presets.options) {
+            option.hidden = Boolean(option.dataset.kind) && option.dataset.kind !== kind.value;
+            option.disabled = option.hidden;
+        }
+        if (presets.selectedOptions[0]?.disabled) {
+            presets.value = '';
+            provider.value = '';
+            provider.dispatchEvent(new Event('input'));
+        }
+        manualProvider.hidden = Boolean(presets.value);
+        if (bankFields) {
+            bankFields.hidden = kind.value !== 'bank';
+            bankFields.disabled = bankFields.hidden;
+        }
+        cardKind.textContent = kind.selectedOptions[0].textContent;
+    }
+
+    kind.addEventListener('change', updateProviderOptions);
+    provider.addEventListener('input', () => {
+        const option = Array.from(presets.options).find(item => !item.disabled && item.value === provider.value);
+        presets.value = option?.value || '';
+    });
+    presets.addEventListener('change', () => {
+        const option = presets.selectedOptions[0];
+        manualProvider.hidden = Boolean(option?.value);
+        if (!option?.value) {
+            provider.focus();
+            return;
+        }
+        provider.value = option.value;
+        accent.value = option.dataset.color;
+        provider.dispatchEvent(new Event('input'));
+        accent.dispatchEvent(new Event('input'));
+    });
+    digits.addEventListener('input', () => {
+        preview.querySelector('[data-card-digits]').textContent = digits.value ? '•• ' + digits.value : '';
+    });
+    updateProviderOptions();
+}

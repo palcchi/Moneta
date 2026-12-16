@@ -1,8 +1,8 @@
-<section class="page-heading">
-    <div><h1>Kartu<span>.</span></h1><p>Kartu bank dan uang elektronik yang kamu simpan.</p></div>
-    <a class="btn btn-primary" href="<?= site_url('kartu/tambah') ?>">+ Tambah kartu</a>
-</section>
-<form class="wallet-filters" action="<?= site_url('kartu') ?>" method="get">
+<header class="page-heading finance-heading">
+    <div><h1>Kartu</h1><p>Kelola kartu bank dan uang elektronik.</p></div>
+    <a class="btn btn-primary" href="<?= site_url('kartu/tambah') ?>">Tambah kartu</a>
+</header>
+<form class="wallet-filters finance-filter" action="<?= site_url('kartu') ?>" method="get">
     <label>Cari kartu<input type="search" class="form-control" name="q" maxlength="80" value="<?= html_escape($cari) ?>"></label>
     <label>Jenis kartu<select class="form-control" name="jenis"><option value="">Semua jenis</option>
         <?php foreach (jenis_kartu() as $jenis => $nama): ?>
@@ -37,3 +37,4 @@
         <?php endforeach; ?>
     </div>
 <?php endif; ?>
+

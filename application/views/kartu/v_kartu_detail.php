@@ -1,9 +1,17 @@
+<?php $profil = profil_kartu($item); ?>
 <section class="card-detail-shell">
     <div class="card-detail-copy">
         <a class="text-link back-link" data-wallet-back href="<?= site_url('kartu') ?>">← Semua kartu</a>
         <h1><?= html_escape($item->nama_kartu) ?></h1>
         <p class="muted"><?= html_escape($item->penerbit) ?> · <?= html_escape(jenis_kartu()[$item->jenis] ?? '') ?></p>
         <?php if ($item->arsip): ?><p>Diarsipkan</p><?php endif; ?>
+        <?php if (!empty($profil['pemegang']) || !empty($profil['tipe_bank']) || !empty($profil['jaringan']) || !empty($profil['berlaku'])): ?>
+            <dl class="card-facts">
+                <?php foreach (array('pemegang' => 'Pemegang', 'tipe_bank' => 'Tipe', 'jaringan' => 'Jaringan', 'berlaku' => 'Berlaku hingga') as $field => $label): ?>
+                    <?php if (!empty($profil[$field])): ?><div><dt><?= $label ?></dt><dd><?= html_escape($profil[$field]) ?></dd></div><?php endif; ?>
+                <?php endforeach; ?>
+            </dl>
+        <?php endif; ?>
         <a class="btn btn-primary" href="<?= site_url('kartu/edit/'.$item->id_kartu) ?>">Edit kartu</a>
     </div>
     <div><?php $this->load->view('kartu/v_kartu_visual'); ?></div>

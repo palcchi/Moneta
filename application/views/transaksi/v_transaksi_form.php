@@ -1,6 +1,6 @@
-<section class="form-panel surface">
+<section class="form-panel surface finance-form">
     <a class="text-link back-link" href="<?= site_url('transaksi') ?>">← Catatan</a>
-    <h1><?= html_escape($title) ?></h1>
+    <header class="form-heading"><h1><?= html_escape($title) ?></h1></header>
     <?php if (!$kartu): ?>
         <p>Simpan kartu untuk mulai mencatat pengeluaran atau uang masuk.</p>
         <a class="btn btn-primary" href="<?= site_url('kartu/tambah') ?>">Tambah kartu</a>
@@ -30,7 +30,7 @@
                 <label for="keterangan">Keterangan</label>
                 <input class="form-control" id="keterangan" name="keterangan" maxlength="120" value="<?= set_value('keterangan') ?>">
             </div>
-            <button class="btn btn-primary" type="submit">Simpan catatan</button>
+            <div class="finance-submit"><button class="btn btn-primary" type="submit">Simpan catatan</button></div>
         <?= form_close() ?>
     <?php endif; ?>
 </section>

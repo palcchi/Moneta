@@ -131,6 +131,31 @@ class Kartu extends CI_Controller
             'accent' => $accent
         );
 
+        if ($this->db->field_exists('material_options', 'kartu_wallet')) {
+            $profil = profil_kartu($kartu);
+            if ($data['jenis'] === 'bank') {
+                $pemegang = $this->input->post('pemegang');
+                if ($pemegang !== NULL && (!is_string($pemegang) || mb_strlen(trim($pemegang)) > 40)) {
+                    $this->form_kartu($kartu, 'Nama pemegang maksimal 40 karakter.');
+                    return;
+                }
+                $profil['pemegang'] = trim($pemegang ?? '');
+                $jaringan = $this->input->post('jaringan');
+                $mode = $this->input->post('tipe_bank');
+                $data_berlaku = $this->input->post('berlaku');
+                if ($data_berlaku && (!is_string($data_berlaku) || !preg_match('/^20[0-9]{2}-(0[1-9]|1[0-2])$/D', $data_berlaku))) {
+                    $this->form_kartu($kartu, 'Pilih bulan dan tahun berlaku yang valid.');
+                    return;
+                }
+                $profil['jaringan'] = in_array($jaringan, jaringan_kartu(), TRUE) ? $jaringan : '';
+                $profil['tipe_bank'] = in_array($mode, array('Debit', 'Kredit', 'Prabayar'), TRUE) ? $mode : '';
+                $profil['berlaku'] = $data_berlaku ?: '';
+            } else {
+                unset($profil['pemegang'], $profil['jaringan'], $profil['tipe_bank'], $profil['berlaku']);
+            }
+            $data['material_options'] = json_encode($profil, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+        }
+
         try {
             $foto = $this->siapkan_foto($_FILES['foto_kartu'] ?? NULL);
         } catch (RuntimeException $error) {
@@ -201,6 +226,7 @@ class Kartu extends CI_Controller
         pemilik_wallet();
         $data['title'] = $kartu ? 'Edit kartu' : 'Tambah kartu';
         $data['kartu'] = $kartu;
+        $data['profil_tersedia'] = $this->db->field_exists('material_options', 'kartu_wallet');
         $warna = set_value('accent', $kartu->accent ?? warna_kartu_acak());
         $data['warna_kartu'] = preg_match('/^#[0-9a-fA-F]{6}$/D', (string) $warna) ? $warna : warna_kartu_acak();
         $data['gagal'] = $gagal;

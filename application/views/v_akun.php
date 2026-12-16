@@ -1,9 +1,13 @@
-<section class="form-panel surface account-panel">
-    <h1>Akun Moneta</h1>
+<header class="page-heading finance-heading">
+    <div><h1>Akun</h1><p>Kelola akses ke dompet Moneta.</p></div>
+</header>
+<section class="form-panel surface account-panel finance-account">
+    <div class="account-icon" aria-hidden="true"><span class="nav-icon icon-account"></span></div>
+    <h2><?= $this->session->userdata('google_wallet_owner') ? 'Akun Google' : 'Dompet tamu' ?></h2>
     <?php if ($this->session->userdata('google_wallet_owner')): ?>
         <p>Kamu masuk dengan Google. Kartu dan tiket tersambung ke akun Google ini.</p>
         <?php if ($kartu_tamu || $tiket_tamu): ?>
-            <h2>Dompet tamu di perangkat ini</h2>
+            <h3>Pindahkan isi dompet tamu</h3>
             <p><?= (int) $kartu_tamu ?> kartu dan <?= (int) $tiket_tamu ?> tiket bisa dipindahkan ke akun ini. Foto dan catatan ikut bersama kartu. Tiket dengan QR yang sama tetap ada di dompet tamu.</p>
             <?= form_open('auth/pindahkan_dompet') ?>
                 <button class="btn btn-primary" type="submit">Pindahkan ke akun</button>

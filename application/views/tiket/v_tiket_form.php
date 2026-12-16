@@ -1,10 +1,13 @@
-<section class="form-panel surface">
+<section class="form-panel surface finance-form">
     <a class="text-link back-link" href="<?= site_url('tiket') ?>">← Tiket</a>
-    <h1><?= html_escape($title) ?></h1>
+    <header class="form-heading">
+        <h1><?= html_escape($title) ?></h1>
+        <p>Simpan QR agar mudah dibuka saat kamu membutuhkannya.</p>
+    </header>
     <?= form_open($tiket ? 'tiket/update/' . $tiket->id_tiket : 'tiket/insert') ?>
         <div class="scan-panel" data-scanner>
             <div class="list-icon ticket-icon" aria-hidden="true"><span class="nav-icon icon-ticket"></span></div>
-            <div><h2>Baca QR tiket</h2><p>Pindai dengan kamera atau pilih screenshot tiket.</p></div>
+            <div><h2>Baca QR tiket</h2><p>Pakai kamera atau pilih gambar dari galeri.</p></div>
             <div class="scan-actions">
                 <button class="btn btn-secondary" type="button" data-camera>Gunakan kamera</button>
                 <label class="btn btn-secondary scan-upload">Pilih foto
@@ -46,6 +49,7 @@
                 <input class="form-control" id="tanggal" name="tanggal" type="date" value="<?= set_value('tanggal', $tiket->tanggal ?? '') ?>">
             </div>
         </div>
-        <button class="btn btn-primary" type="submit">Simpan tiket</button>
+        <div class="finance-submit"><button class="btn btn-primary" type="submit">Simpan tiket</button></div>
     <?= form_close() ?>
 </section>
+

@@ -416,3 +416,125 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
     .wallet-home .wallet-manage { padding-inline:8px; }
     .wallet-home .wallet-actions { grid-template-columns:1fr; gap:8px; }
 }
+
+:root {
+    --background:#f5f6f2;
+    --ink:#172016;
+    --muted:#565e52;
+    --line:#e1e5da;
+    --primary:#31492a;
+    --primary-dark:#253820;
+    --primary-tint:#ebf1e3;
+    --soft:#eff2eb;
+    --action:#d9f58c;
+    --action-hover:#cde97d;
+}
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible, select:focus-visible {
+    outline-color:var(--primary);
+}
+.btn-primary, .wallet-actions a:first-child {
+    color:var(--ink);
+    background:var(--action);
+    border-color:transparent;
+}
+.btn-primary:hover, .btn-primary:focus, .wallet-actions a:first-child:hover {
+    color:var(--ink);
+    background:var(--action-hover);
+    border-color:transparent;
+}
+.finance-heading {
+    display:flex;
+    justify-content:space-between;
+    align-items:end;
+    flex-wrap:wrap;
+    gap:16px;
+}
+.finance-heading h1 { font-size:clamp(2.65rem,8vw,4.5rem); margin:0; }
+.finance-heading p { color:var(--muted); margin:8px 0 0; }
+.finance-heading .btn, .finance-submit .btn { padding-inline:20px; border-radius:18px; }
+.finance-filter {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:end;
+    gap:12px;
+    padding:16px;
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:20px;
+    margin-bottom:20px;
+}
+.finance-filter label { flex:1 1 150px; min-width:0; margin:0; }
+.finance-filter .form-control { margin-top:6px; }
+.collection-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,272px),1fr)); }
+.collection-card { padding:12px; border-radius:22px; min-width:0; }
+.collection-actions { padding:10px 0 0; }
+.collection-actions form { margin-left:0; }
+.collection-actions form:last-child { margin-left:auto; }
+.collection-actions .text-link { min-height:44px; }
+.ticket-tile { border-radius:20px; padding:10px 16px; }
+.ticket-tile .list-row { min-height:64px; }
+.ticket-cover, .scan-panel { background:#edf4e6; }
+.finance-form, .finance-account { border-radius:24px; max-width:700px; }
+.finance-form .form-heading { margin:10px 0 24px; }
+.finance-form .form-heading h1, .finance-account h2 {
+    font-size:clamp(1.85rem,6vw,2.8rem);
+    line-height:1.08;
+    letter-spacing:-.06em;
+    margin:0 0 8px;
+}
+.form-heading p, .finance-account p { color:var(--muted); }
+.finance-fields {
+    border:0;
+    padding:0;
+    margin:16px 0 24px;
+    min-width:0;
+}
+.finance-fields legend {
+    font-size:1.06rem;
+    font-weight:700;
+    margin-bottom:12px;
+}
+.finance-form .form-control, .finance-filter .form-control {
+    min-height:48px;
+    font-size:16px;
+    background-color:#fbfcf9;
+}
+.finance-form small { color:var(--muted); font-weight:500; }
+.finance-form .card-form-preview { margin-top:0; margin-bottom:28px; }
+.card-appearance { border-top:1px solid var(--line); padding-top:12px; }
+.card-appearance summary { min-height:44px; padding-block:10px; font-weight:650; }
+.card-appearance input[type=color] { width:60px; height:44px; vertical-align:middle; }
+.finance-submit { border-top:1px solid var(--line); padding-top:16px; }
+.finance-submit .btn { width:100%; min-height:50px; }
+.finance-account { margin-inline:0; }
+.finance-account h3 { font-size:1.1rem; }
+.account-icon {
+    display:grid;
+    place-items:center;
+    width:52px;
+    height:52px;
+    background:var(--primary-tint);
+    border-radius:17px;
+    margin-bottom:16px;
+}
+.card-identifiers { display:grid; justify-items:end; gap:2px; flex:none; line-height:1.1; }
+.card-network { font-size:clamp(.65rem,2.6cqw,.9rem); font-weight:700; }
+.deck-card [tabindex="-1"] .card-network { display:none; }
+@media (max-width:1023px), (pointer:coarse) {
+    .main-nav .dock-indicator { background:var(--action); }
+    .main-nav a[aria-current="page"] { color:var(--ink); }
+}
+@supports not selector(:has(a)) {
+    @media (max-width:1023px), (pointer:coarse) {
+        .main-nav a[aria-current="page"] { background:var(--action); }
+    }
+}
+@media (max-width:600px) {
+    .finance-heading { margin-bottom:18px !important; }
+    .finance-form .form-grid { grid-template-columns:1fr; }
+    .finance-filter .btn { min-height:48px; }
+    .collection-grid, .ticket-grid { grid-template-columns:minmax(0,1fr); }
+    .finance-form, .finance-account { padding:18px; }
+    .finance-account .btn { width:100%; }
+    .finance-account form + form { margin-top:8px; }
+}

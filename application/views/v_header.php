@@ -4,14 +4,14 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#f1f1f1">
+    <meta name="theme-color" content="#f5f6f2">
     <title><?= html_escape($title) ?> · Moneta</title>
     <link rel="icon" type="image/svg+xml" href="<?= base_url('asset/img/moneta-orbit.svg') ?>">
     <link rel="apple-touch-icon" href="<?= base_url('asset/img/moneta-touch.png') ?>">
     <link rel="stylesheet" href="<?= base_url('asset/css/bootstrap.min.css') ?>">
     <link rel="stylesheet" href="<?= base_url('asset/css/moneta.css') ?>">
     <link rel="stylesheet" href="<?= base_url('asset/css/wallet.css') ?>?v=6">
-    <link rel="stylesheet" href="<?= base_url('asset/css/workspace.css') ?>?v=7">
+    <link rel="stylesheet" href="<?= base_url('asset/css/workspace.css') ?>?v=8">
 </head>
 <body>
     <a class="sr-only sr-only-focusable" href="#konten">Langsung ke konten</a>

@@ -88,3 +88,32 @@ function kategori_pass()
         'custom' => 'Pass QR pribadi'
     );
 }
+
+
+function penerbit_indonesia()
+{
+    return array(
+        'bank' => array(
+            'BCA' => '#1771cc', 'Mandiri' => '#245083', 'BRI' => '#2668bd', 'BNI' => '#e56a35',
+            'BTN' => '#266eb1', 'BSI' => '#1a9289', 'CIMB Niaga' => '#b3394a', 'Danamon' => '#e88535',
+            'PermataBank' => '#28766f', 'OCBC' => '#bd2d3c', 'Bank Mega' => '#d35646',
+            'Bank Jago' => '#eca822', 'SeaBank' => '#e36f36', 'Jenius' => '#297eb5', 'blu by BCA Digital' => '#3467e5'
+        ),
+        'emoney' => array(
+            'Flazz BCA' => '#1771cc', 'Mandiri e-money' => '#eda93a', 'BRI BRIZZI' => '#2668bd',
+            'BNI TapCash' => '#d67735', 'JakCard' => '#be3b52', 'GoPay' => '#2088bc',
+            'OVO' => '#7152b3', 'DANA' => '#2188d1', 'ShopeePay' => '#ec6347', 'LinkAja' => '#c73449'
+        )
+    );
+}
+
+function jaringan_kartu()
+{
+    return array('GPN', 'Visa', 'Mastercard', 'JCB', 'American Express', 'UnionPay');
+}
+
+function profil_kartu($kartu)
+{
+    $profil = json_decode($kartu->material_options ?? '', TRUE);
+    return is_array($profil) ? $profil : array();
+}
