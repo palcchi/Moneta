@@ -212,9 +212,10 @@ button.keyframe:focus-visible::after {background:var(--accent);width:13px;height
 #face-current {color:var(--accent)}
 .face-gallery {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0}
 .face-choice {padding:5px 3px 8px;display:grid;justify-items:center;font-size:.79rem}
-.face-choice svg {width:100%;max-width:84px;fill:currentColor}
-.face-preview-head {fill:var(--accent-soft);stroke:#b3c9f2;stroke-width:2}
-.face-preview-mouth {fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round}
+.face-thumbnail {display:block;width:min(100%,96px);aspect-ratio:1;pointer-events:none}
+.face-choice svg {display:block;width:100%;height:100%}
+.face-extras summary {padding:8px 0;color:var(--muted)}
+.face-extras .face-gallery {margin-top:5px}
 .face-choice[aria-pressed=true] {background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
 @media(max-width:430px) {
     .face-gallery {grid-template-columns:repeat(3,minmax(0,1fr))}

@@ -1,6 +1,6 @@
 import {createAvatar, readCharacter, surfacePresets, states, stateNames} from './vendor/avatar-runtime.js?v=7';
-import {setupExpressions, studioFaces, expressionMotion} from './expressions.js?v=8';
-import {createTimeline} from './timeline.js?v=8';
+import {setupExpressions, studioFaces, expressionMotion} from './expressions.js?v=9';
+import {createTimeline} from './timeline.js?v=9';
 import {setupLayerControls} from './layer-controls.js?v=8';
 
 const blue = {
@@ -333,7 +333,7 @@ function syncIdleMotion() {
 }
 
 idleToggle.addEventListener('change', syncIdleMotion);
-setupExpressions(name => {
+setupExpressions(characterize({...blue, look:defaultLook}, blue.name), name => {
     face = name;
     if (name && !clip && state !== 'idle') playState('idle');
     player?.setFace(face);

@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#ffffff">
     <title>Moneta · Avatar Studio</title>
     <link rel="icon" href="<?= base_url('asset/img/moneta-orbit.svg') ?>" type="image/svg+xml">
-    <link rel="stylesheet" href="<?= base_url('asset/studio/editor.css') ?>?v=8">
-    <script type="module" src="<?= base_url('asset/studio/editor.js') ?>?v=8"></script>
+    <link rel="stylesheet" href="<?= base_url('asset/studio/editor.css') ?>?v=9">
+    <script type="module" src="<?= base_url('asset/studio/editor.js') ?>?v=9"></script>
 </head>
 <body>
     <a class="skip" href="#editor">Langsung ke editor</a>
@@ -216,7 +216,11 @@
                 <section class="inspector-body" role="tabpanel" id="panel-faces" aria-labelledby="tab-faces" hidden>
                     <header class="panel-heading"><span class="avatar-context" data-avatar-title>Biru</span><h2>Ekspresi</h2></header>
                     <label class="toggle"><input type="checkbox" id="expression-idle" checked> Gerak idle ekspresi</label>
-                    <div class="face-gallery" id="face-gallery"></div>
+                    <div class="face-gallery" id="face-gallery" aria-label="Ekspresi Bible Strong"></div>
+                    <details id="face-extras" class="face-extras">
+                        <summary>Ekspresi tambahan Moneta</summary>
+                        <div class="face-gallery" id="face-gallery-extras"></div>
+                    </details>
                 </section>
                 <section class="inspector-body export-area" role="tabpanel" id="panel-export" aria-labelledby="tab-export" hidden>
                     <header class="panel-heading"><span class="avatar-context" data-avatar-title>Biru</span><h2>Ekspor</h2></header>
