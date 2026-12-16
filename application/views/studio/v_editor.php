@@ -6,40 +6,38 @@
     <meta name="theme-color" content="#ffffff">
     <title>Moneta · Avatar Studio</title>
     <link rel="icon" href="<?= base_url('asset/img/moneta-orbit.svg') ?>" type="image/svg+xml">
-    <link rel="stylesheet" href="<?= base_url('asset/studio/editor.css') ?>?v=4">
-    <script type="module" src="<?= base_url('asset/studio/editor.js') ?>?v=4"></script>
+    <link rel="stylesheet" href="<?= base_url('asset/studio/editor.css') ?>?v=5">
+    <script type="module" src="<?= base_url('asset/studio/editor.js') ?>?v=5"></script>
 </head>
 <body>
     <a class="skip" href="#editor">Langsung ke editor</a>
     <header class="studio-header">
         <a href="<?= site_url() ?>" class="wordmark">moneta<span> studio</span></a>
-        <div class="header-actions">
-            <a class="subtle-link" href="<?= site_url('dashboard') ?>">Dompet</a>
-            <a class="subtle-link" href="<?= site_url('auth') ?>">Akun</a>
-            <button type="button" id="koleksi-open">Koleksi</button>
-        </div>
+        <button type="button" id="koleksi-open">Koleksi saya</button>
     </header>
     <main class="studio-layout" id="editor">
-        <section class="stage-workspace" aria-label="Panggung avatar">
-            <header class="project-heading">
-                <h1>Panggung</h1>
-                <button type="button" id="project-new">+ Avatar baru</button>
-            </header>
-            <div class="stage" id="avatar-stage">
-                <span class="stage-tag"><span class="live-dot" aria-hidden="true"></span><span id="stage-mode">Santai</span></span>
-                <div class="stage-grid" aria-hidden="true"></div>
-                <div id="avatar-preview"><p>Memuat avatar…</p></div>
-            </div>
-            <div class="timeline-transport" id="timeline-transport" hidden>
-                <button type="button" id="clip-play" aria-label="Putar klip">Putar</button>
-                <div class="scrubber">
-                    <label class="sr-only" for="clip-playhead">Posisi playhead</label>
-                    <input id="clip-playhead" type="range" min="0" max="1" step="0.0001" value="0">
-                    <div class="scrubber-time"><output id="clip-time" for="clip-playhead">0.00 dtk</output><span id="clip-duration"></span></div>
+        <div class="stage-workspace">
+            <section class="stage-pin" aria-label="Panggung avatar">
+                <header class="project-heading">
+                    <h1>Panggung</h1>
+                    <button type="button" id="project-new">+ Avatar baru</button>
+                </header>
+                <div class="stage" id="avatar-stage">
+                    <span class="stage-tag"><span class="live-dot" aria-hidden="true"></span><span id="stage-mode">Santai</span></span>
+                    <div class="stage-grid" aria-hidden="true"></div>
+                    <div id="avatar-preview"><p>Memuat avatar…</p></div>
                 </div>
-                <button type="button" id="clip-previous" aria-label="Frame sebelumnya">−1f</button>
-                <button type="button" id="clip-next" aria-label="Frame berikutnya">+1f</button>
-            </div>
+                <div class="timeline-transport" id="timeline-transport" hidden>
+                    <button type="button" id="clip-play" aria-label="Putar klip">Putar</button>
+                    <div class="scrubber">
+                        <label class="sr-only" for="clip-playhead">Posisi playhead</label>
+                        <input id="clip-playhead" type="range" min="0" max="1" step="0.0001" value="0">
+                        <div class="scrubber-time"><output id="clip-time" for="clip-playhead">0.00 dtk</output><span id="clip-duration"></span></div>
+                    </div>
+                    <button type="button" id="clip-previous" aria-label="Frame sebelumnya">−1f</button>
+                    <button type="button" id="clip-next" aria-label="Frame berikutnya">+1f</button>
+                </div>
+            </section>
             <div class="transport">
                 <div class="motion-buttons" role="group" aria-label="Mode animasi">
                     <button type="button" data-state="idle" aria-pressed="true">Santai</button>
@@ -57,7 +55,7 @@
                     </div>
                 </div>
             </div>
-        </section>
+        </div>
         <aside class="inspector" aria-label="Pengaturan avatar">
             <?= form_open('studio/simpan', array('id' => 'avatar-form')) ?>
                 <header class="inspector-title">
@@ -73,26 +71,22 @@
                 </div>
                 <div class="inspector-body" role="tabpanel" id="panel-avatar" aria-labelledby="tab-avatar">
                     <label for="avatar-name">Nama avatar</label>
-                    <input id="avatar-name" name="nama" type="text" maxlength="50" required value="Momo">
+                    <input id="avatar-name" name="nama" type="text" maxlength="50" required value="Biru">
                     <fieldset>
-                        <legend>Preset</legend>
-                        <div class="presets">
-                            <button type="button" data-preset="momo" class="preset preset-momo"><span aria-hidden="true"></span>Momo</button>
-                            <button type="button" data-preset="kiko" class="preset preset-kiko"><span aria-hidden="true"></span>Kiko</button>
-                            <button type="button" data-preset="nox" class="preset preset-nox"><span aria-hidden="true"></span>Nox</button>
-                        </div>
+                        <legend>Template bawaan</legend>
+                        <div class="presets" id="avatar-templates"></div>
                     </fieldset>
                     <div class="control-grid">
-                        <label>Bentuk<select data-design="shape"><option value="cube">Kotak</option><option value="sphere">Bulat</option><option value="capsule">Kapsul</option><option value="diamond">Berlian</option></select></label>
-                        <label>Mulut<select data-design="mouth"><option value="smile">Senyum</option><option value="dot">Bulat</option><option value="none">Tanpa mulut</option></select></label>
-                        <label>Warna badan<input type="color" data-design="body" value="#d8f394"></label>
-                        <label>Warna mata<input type="color" data-design="eyes" value="#1a2237"></label>
+                        <label>Bentuk<select data-design="shape"><option value="cube">Kotak</option><option value="sphere" selected>Bulat</option><option value="capsule">Kapsul</option><option value="diamond">Berlian</option></select></label>
+                        <label>Mulut<select data-design="mouth"><option value="smile">Senyum</option><option value="dot">Bulat</option><option value="none" selected>Tanpa mulut</option></select></label>
+                        <label>Warna badan<input type="color" data-design="body" value="#2563eb"></label>
+                        <label>Warna mata<input type="color" data-design="eyes" value="#ffffff"></label>
                     </div>
                     <details class="adjustments" open>
                         <summary>Detail bentuk dan wajah</summary>
-                        <label>Sudut membulat<input type="range" min="0" max="100" data-design="roundness" value="58"></label>
-                        <label>Tinggi mata<input type="range" min="0" max="100" data-design="eyeHeight" value="64"></label>
-                        <label>Jarak mata<input type="range" min="0" max="100" data-design="eyeGap" value="52"></label>
+                        <label>Sudut membulat<input type="range" min="0" max="100" data-design="roundness" value="100"></label>
+                        <label>Tinggi mata<input type="range" min="0" max="100" data-design="eyeHeight" value="59"></label>
+                        <label>Jarak mata<input type="range" min="0" max="100" data-design="eyeGap" value="48"></label>
                         <label>Lebar mata<input type="range" min="45" max="155" data-look="eyeWidth" value="96"></label>
                         <label>Posisi mata<input type="range" min="-45" max="45" data-look="eyeShift" value="-6"></label>
                         <label>Perspektif<input type="range" min="10" max="200" data-look="perspective" value="55"></label>

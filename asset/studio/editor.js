@@ -2,11 +2,39 @@ import {createAvatar, readCharacter, surfacePresets, states, stateNames} from '.
 import {setupExpressions, studioFaces} from './expressions.js?v=4';
 import {createTimeline} from './timeline.js?v=4';
 
-const presets = {
-    momo: {name:'Momo', shape:'cube', body:'#d8f394', eyes:'#1a2237', mouth:'smile', roundness:58, eyeHeight:64, eyeGap:52},
-    kiko: {name:'Kiko', shape:'sphere', body:'#f6ab99', eyes:'#472d3e', mouth:'smile', roundness:50, eyeHeight:39, eyeGap:65},
-    nox: {name:'Nox', shape:'diamond', body:'#bea4fc', eyes:'#241941', mouth:'dot', roundness:53, eyeHeight:70, eyeGap:34}
+const blue = {
+    name:'Biru', shape:'sphere', body:'#2563eb', eyes:'#ffffff',
+    mouth:'none', roundness:100, eyeHeight:59, eyeGap:48
 };
+
+function templatePart(name, shape, color, position, size, rz = 0) {
+    const [x, y, z] = position;
+    const [width, height, depth] = size;
+    return {name, shape, color, followsHead:true, x, y, z, width, height, depth,
+        rx:0, ry:0, rz, roundness:65};
+}
+
+const templates = [
+    blue,
+    {name:'Pompom', shape:'sphere', body:'#f290a6', eyes:'#52243c',
+        mouth:'smile', roundness:100, eyeHeight:49, eyeGap:51, parts:[
+            templatePart('Jambul', 'sphere', '#ef7696', [-28,-110,6], [67,67,65]),
+            templatePart('Jambul kecil', 'sphere', '#ffbcc9', [20,-112,14], [47,47,45])
+        ]},
+    {name:'Lumi', shape:'diamond', body:'#ad9df8', eyes:'#36256c',
+        mouth:'dot', roundness:60, eyeHeight:66, eyeGap:40, parts:[
+            templatePart('Antena', 'capsule', '#5946aa', [24,-113,0], [15,53,16], 16),
+            templatePart('Lampu', 'sphere', '#ffd978', [34,-140,2], [34,34,32])
+        ]},
+    {name:'Tunas', shape:'capsule', body:'#8bcf9e', eyes:'#1f4d3d',
+        mouth:'smile', roundness:100, eyeHeight:50, eyeGap:46, parts:[
+            templatePart('Daun kiri', 'diamond', '#348a57', [-30,-96,11], [44,78,29], -43),
+            templatePart('Daun kanan', 'diamond', '#4da95a', [22,-105,15], [48,86,29], 42)
+        ]},
+    {name:'Biskit', shape:'cube', body:'#ffc773', eyes:'#5d3619',
+        mouth:'dot', roundness:63, eyeHeight:46, eyeGap:53,
+        look:{eyeWidth:79, eyeShift:-6, perspective:55, nose:'none', outlineWidth:0, outlineColor:'#172644'}}
+];
 
 const form = document.getElementById('avatar-form');
 const nameField = document.getElementById('avatar-name');
@@ -118,13 +146,13 @@ function copyPart(mirror) {
     appendPart(copy);
 }
 
-function characterize(design) {
+function characterize(design, name = nameField.value.trim() || 'Avatar Moneta') {
     const shape = surfacePresets[design.shape];
     const side = design.roundness / 100;
     const primary = {...shape, roundness: shape.type === 'sphere' || shape.type === 'capsule' ? 1 : side};
     return {
-        name: nameField.value.trim() || 'Avatar Moneta',
-        body: {primary, nodes: design.parts.map(avatarNode)},
+        name,
+        body: {primary, nodes: (design.parts || []).map(avatarNode)},
         colors: {body: design.body, eyes: design.eyes},
         style: {outline:{enabled:design.look.outlineWidth > 0, color:design.look.outlineColor,
             width:design.look.outlineWidth, opacity:1}},
@@ -361,17 +389,29 @@ for (const field of partFields) {
         if (field.type !== 'checkbox' && parts[activePart]) field.value = parts[activePart][key];
     });
 }
-document.querySelectorAll('[data-preset]').forEach(button => {
-    button.addEventListener('click', () => {
-        const {name, ...design} = presets[button.dataset.preset];
-        if (locked) return;
-        for (const field of fields) field.value = design[field.dataset.design];
-        for (const field of lookFields) field.value = defaultLook[field.dataset.look];
-        if (!projectId) nameField.value = name;
-        updateStatus();
-        scheduleRender();
+const templateGrid = document.getElementById('avatar-templates');
+for (const template of templates) {
+    const {name, ...design} = template;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'preset';
+    const thumbnail = document.createElement('span');
+    thumbnail.className = 'preset-preview';
+    thumbnail.setAttribute('aria-hidden', 'true');
+    const sample = createAvatar(thumbnail, {
+        character:characterize({...design, look:design.look || defaultLook}, name),
+        paused:true, size:'100%', face:'neutral'
     });
-});
+    const artwork = thumbnail.querySelector('svg')?.cloneNode(true);
+    sample.destroy();
+    if (artwork) thumbnail.append(artwork);
+    button.append(thumbnail, name);
+    button.addEventListener('click', () => {
+        if (!allowReplace()) return;
+        loadDesign(name, design);
+    });
+    templateGrid.append(button);
+}
 
 motionButtons.forEach(button => button.addEventListener('click', () => playState(button.dataset.state)));
 document.querySelectorAll('[data-gesture]').forEach(button => {
@@ -438,8 +478,7 @@ document.getElementById('koleksi-open').addEventListener('click', () => {
 });
 document.getElementById('project-new').addEventListener('click', () => {
     if (!allowReplace()) return;
-    const {name, ...design} = presets.momo;
-    loadDesign('Avatar baru', design);
+    loadDesign('Avatar baru', blue);
     activateTab(tabs[0]);
     nameField.focus();
 });
@@ -565,7 +604,6 @@ for (const button of document.querySelectorAll('[data-export]')) {
 const start = projectRows.find(project => project.id === readSelection()) || projectRows[0];
 if (start) loadDesign(start.name, start.design, start.id);
 else {
-    const {name, ...design} = presets.momo;
-    loadDesign(name, design);
+    loadDesign(blue.name, blue);
     status.textContent = 'Avatar belum disimpan.';
 }
