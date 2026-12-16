@@ -1,5 +1,5 @@
-import {clips, clipNames, readAvatarLibrary, sampleClipTrack} from './vendor/avatar-runtime.js?v=7';
-import {expressionLabels, studioFaces} from './expressions.js?v=9';
+import {clips, clipNames, validClip, sampleClipTrack} from './motion.js?v=10';
+import {expressionLabels, studioFaces, legacyFaceNames} from './expressions.js?v=10';
 
 const tracks = {
     position:{label:'Posisi', axes:['X','Y'], limits:[-3,3], rest:[0,0]},
@@ -27,10 +27,10 @@ function loadClip(name) {
         const raw = localStorage.getItem('moneta.clip.v1.' + name);
         if (raw) {
             const draft = JSON.parse(raw);
-            const checked = readAvatarLibrary({clips:[draft], faces:studioFaces});
-            if (!checked.problems.length && draft.name === name && draft.duration === clips[name].duration) {
-                return draft;
+            for (const key of draft.tracks.expression || []) {
+                if (Object.hasOwn(legacyFaceNames,key.v)) key.v = legacyFaceNames[key.v];
             }
+            if (draft.name === name && validClip(draft,studioFaces)) return draft;
         }
     } catch {
         // Start with the catalogue when storage is unavailable or the draft can't be read.
@@ -290,7 +290,7 @@ export function createTimeline({preview, play, pause, download}) {
         }
         const config = tracks[track];
         const value = track === 'expression'
-            ? (keys.filter(key => key.t <= time && key.v !== 'blink').at(-1)?.v || 'neutral')
+            ? (keys.filter(key => key.t <= time && key.v !== 'blink').at(-1)?.v || 'moneta-neutral')
             : (keys.length ? sampleClipTrack(keys, time).map(value => rounded(value)) : [...config.rest]);
         const key = {t:time, v:value};
         current = {...current, tracks:{...current.tracks,

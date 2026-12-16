@@ -45,7 +45,7 @@ export function setupLayerControls({stage, preview, currentPart, onUpdate, onVie
         const handle = event.target.closest('[data-layer-axis]');
         if (!handle && event.target.closest('button, input, select, .construction-tools')) return;
         const target = handle || stage;
-        const scale = 300 / Math.max(1, preview.getBoundingClientRect().width * 0.57);
+        const scale = 300 / Math.max(1, preview.getBoundingClientRect().width * 0.86);
         drag = {handle, pointer:event.pointerId, target, x:event.clientX, y:event.clientY, scale,
             initial:{x:part.x, y:part.y, z:part.z}};
         target.setPointerCapture(event.pointerId);

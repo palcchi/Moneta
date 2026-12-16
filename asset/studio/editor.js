@@ -1,7 +1,8 @@
-import {createAvatar, readCharacter, surfacePresets, states, stateNames} from './vendor/avatar-runtime.js?v=7';
-import {setupExpressions, studioFaces, expressionMotion} from './expressions.js?v=9';
-import {createTimeline} from './timeline.js?v=9';
-import {setupLayerControls} from './layer-controls.js?v=8';
+import {createAvatar, readCharacter, surfacePresets} from './avatar.js?v=10';
+import {states, stateNames} from './motion.js?v=10';
+import {setupExpressions, studioFaces, expressionMotion} from './expressions.js?v=10';
+import {createTimeline} from './timeline.js?v=10';
+import {setupLayerControls} from './layer-controls.js?v=10';
 
 const blue = {
     name:'Biru', shape:'sphere', body:'#2563eb', eyes:'#ffffff',
@@ -309,6 +310,7 @@ function syncState(name) {
     stageMode.textContent = playerMode.textContent = labelName(name);
     motionButtons.forEach(item => item.setAttribute('aria-pressed', String(item.dataset.state === name)));
     const definition = states[name];
+    syncIdleMotion();
     document.getElementById('state-detail').textContent = definition.next
         ? 'Berlanjut ke ' + labelName(definition.next) + '.' : 'Memutar klip dalam siklus.';
     document.getElementById('state-clips').replaceChildren(...definition.clips.map(name => {
@@ -329,7 +331,7 @@ for (const name of stateNames) stateSelect.add(new Option(labelName(name), name)
 syncState(state);
 stateSelect.addEventListener('change', () => playState(stateSelect.value));
 function syncIdleMotion() {
-    player?.setIdleMotion(idleToggle.checked && face ? expressionMotion[face] || null : null);
+    player?.setIdleMotion(idleToggle.checked ? expressionMotion[face || states[state].face] || null : null);
 }
 
 idleToggle.addEventListener('change', syncIdleMotion);
@@ -507,7 +509,7 @@ for (const template of templates) {
     thumbnail.setAttribute('aria-hidden', 'true');
     const sample = createAvatar(thumbnail, {
         character:characterize({...design, look:design.look || defaultLook}, name),
-        paused:true, size:'100%', face:'neutral'
+        paused:true, size:'100%', face:'moneta-neutral', library:{faces:studioFaces}
     });
     const artwork = thumbnail.querySelector('svg')?.cloneNode(true);
     sample.destroy();

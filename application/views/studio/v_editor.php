@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#ffffff">
     <title>Moneta · Avatar Studio</title>
     <link rel="icon" href="<?= base_url('asset/img/moneta-orbit.svg') ?>" type="image/svg+xml">
-    <link rel="stylesheet" href="<?= base_url('asset/studio/editor.css') ?>?v=9">
-    <script type="module" src="<?= base_url('asset/studio/editor.js') ?>?v=9"></script>
+    <link rel="stylesheet" href="<?= base_url('asset/studio/editor.css') ?>?v=10">
+    <script type="module" src="<?= base_url('asset/studio/editor.js') ?>?v=10"></script>
 </head>
 <body>
     <a class="skip" href="#editor">Langsung ke editor</a>
@@ -216,7 +216,7 @@
                 <section class="inspector-body" role="tabpanel" id="panel-faces" aria-labelledby="tab-faces" hidden>
                     <header class="panel-heading"><span class="avatar-context" data-avatar-title>Biru</span><h2>Ekspresi</h2></header>
                     <label class="toggle"><input type="checkbox" id="expression-idle" checked> Gerak idle ekspresi</label>
-                    <div class="face-gallery" id="face-gallery" aria-label="Ekspresi Bible Strong"></div>
+                    <div class="face-gallery" id="face-gallery" aria-label="Ekspresi Moneta"></div>
                     <details id="face-extras" class="face-extras">
                         <summary>Ekspresi tambahan Moneta</summary>
                         <div class="face-gallery" id="face-gallery-extras"></div>
@@ -268,9 +268,6 @@
             </div>
         </aside>
     </main>
-    <footer class="studio-footer">
-        <a href="https://github.com/smontlouis/bible-strong-avatar-lab">Motion engine · Bible Strong Avatar Lab</a>
-    </footer>
     <noscript><p class="noscript">Aktifkan JavaScript untuk mengedit dan mengekspor avatar.</p></noscript>
     <script type="application/json" id="studio-projects"><?= json_encode($proyek, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE) ?></script>
 </body>

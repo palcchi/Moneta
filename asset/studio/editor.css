@@ -43,6 +43,7 @@ p {margin:6px 0 0;color:var(--muted)}
     width:min(83%,67svh,670px);aspect-ratio:1;display:grid;place-items:center;
 }
 #avatar-preview svg {display:block;width:100%;height:100%}
+.moneta-avatar {display:block}
 .photo-open {position:absolute;right:18px;bottom:18px;background:var(--panel);border-radius:9px}
 .motion-buttons,.gesture-row {display:flex;flex-wrap:wrap;gap:7px}
 .inspector {display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--page);min-width:0;border-left:1px solid var(--line);min-height:0}
@@ -90,7 +91,6 @@ input[type=range],input[type=checkbox] {accent-color:var(--accent);min-width:0}
 .export-area {gap:12px}
 .export-area p:empty {display:none}
 .export-area p {font-size:.8rem}
-.studio-footer {margin:0 auto;padding:12px clamp(14px,2.2vw,32px);width:min(100%,1470px);font-size:.78rem;color:var(--muted)}
 .noscript {padding:16px}
 @media (min-width:841px) and (min-height:551px) {
     .studio-layout {height:calc(100svh - 60px)}
@@ -115,7 +115,7 @@ input[type=range],input[type=checkbox] {accent-color:var(--accent);min-width:0}
     .inspector-scroll {overflow:visible}
     .workspace-dock {position:fixed;inset:auto 0 0;z-index:8;padding-bottom:env(safe-area-inset-bottom);
         box-shadow:0 -4px 20px #1726440c}
-    .studio-footer {padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+    .studio-layout {padding-bottom:calc(120px + env(safe-area-inset-bottom))}
     .edit-actions {position:static}
     .transport {padding:5px 8px}
     .transport .player-mode {display:none}
