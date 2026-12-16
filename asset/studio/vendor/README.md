@@ -10,7 +10,7 @@ Create an entry module containing:
 
 ```js
 export {createAvatar} from '@bible-strong/avatar-web';
-export {surfacePresets, readCharacter} from '@bible-strong/avatar-core';
+export {surfacePresets, readCharacter, states, stateNames, clips, clipNames, faceNames} from '@bible-strong/avatar-core';
 ```
 
 Bundle it with `esbuild runtime.js --bundle --minify --format=esm --target=es2020 --legal-comments=eof --outfile=avatar-runtime.js`.

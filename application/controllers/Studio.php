@@ -51,7 +51,7 @@ class Studio extends CI_Controller
 
     private function desain_valid($desain)
     {
-        if (!is_array($desain) || count($desain) !== (array_key_exists('parts', $desain) ? 8 : 7)
+        if (!is_array($desain) || count($desain) !== 7 + (int) array_key_exists('parts', $desain) + (int) array_key_exists('look', $desain)
             || !in_array($desain['shape'] ?? NULL, array('sphere', 'cube', 'capsule', 'diamond'), TRUE)
             || !in_array($desain['mouth'] ?? NULL, array('smile', 'dot', 'none'), TRUE)) {
             return FALSE;
@@ -68,6 +68,24 @@ class Studio extends CI_Controller
         }
         if (array_key_exists('parts', $desain) && !$this->bagian_valid($desain['parts'])) {
             return FALSE;
+        }
+        return !array_key_exists('look', $desain) || $this->tampilan_valid($desain['look']);
+    }
+
+    private function tampilan_valid($tampilan)
+    {
+        if (!is_array($tampilan) || count($tampilan) !== 6
+            || !in_array($tampilan['nose'] ?? NULL, array('none', 'ellipse', 'inverted-triangle', 'rounded'), TRUE)
+            || !is_string($tampilan['outlineColor'] ?? NULL)
+            || !preg_match('/^#[a-f0-9]{6}$/D', $tampilan['outlineColor'])) {
+            return FALSE;
+        }
+        $batas = array('eyeWidth' => array(45, 155), 'eyeShift' => array(-45, 45),
+            'perspective' => array(10, 200), 'outlineWidth' => array(0, 24));
+        foreach ($batas as $field => $range) {
+            if (!is_int($tampilan[$field] ?? NULL) || $tampilan[$field] < $range[0] || $tampilan[$field] > $range[1]) {
+                return FALSE;
+            }
         }
         return TRUE;
     }

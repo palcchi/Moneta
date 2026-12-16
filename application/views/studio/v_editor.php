@@ -3,11 +3,11 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#111117">
+    <meta name="theme-color" content="#ffffff">
     <title>Moneta · Avatar Studio</title>
     <link rel="icon" href="<?= base_url('asset/img/moneta-orbit.svg') ?>" type="image/svg+xml">
-    <link rel="stylesheet" href="<?= base_url('asset/studio/editor.css') ?>?v=2">
-    <script type="module" src="<?= base_url('asset/studio/editor.js') ?>?v=2"></script>
+    <link rel="stylesheet" href="<?= base_url('asset/studio/editor.css') ?>?v=3">
+    <script type="module" src="<?= base_url('asset/studio/editor.js') ?>?v=3"></script>
 </head>
 <body>
     <a class="skip" href="#editor">Langsung ke editor</a>
@@ -22,13 +22,12 @@
     <main class="studio-layout" id="editor">
         <section class="stage-workspace" aria-label="Panggung avatar">
             <header class="project-heading">
-                <div><span class="studio-label">Avatar Studio</span><h1>Desain maskotmu.</h1></div>
+                <h1>Panggung</h1>
                 <button type="button" id="project-new">+ Avatar baru</button>
             </header>
             <div class="stage" id="avatar-stage">
-                <span class="stage-tag" id="stage-mode">Santai</span>
+                <span class="stage-tag"><span class="live-dot" aria-hidden="true"></span><span id="stage-mode">Santai</span></span>
                 <div class="stage-grid" aria-hidden="true"></div>
-                <div class="stage-marker" aria-hidden="true"></div>
                 <div id="avatar-preview"><p>Memuat avatar…</p></div>
             </div>
             <div class="transport">
@@ -39,15 +38,30 @@
                     <button type="button" data-state="working" aria-pressed="false">Bekerja</button>
                 </div>
                 <button type="button" class="action-pause" id="motion-pause" aria-pressed="false">Jeda</button>
+                <div class="player-extras">
+                    <label>Ekspresi<select id="motion-face"><option value="">Otomatis</option></select></label>
+                    <div class="gesture-row" role="group" aria-label="Gestur">
+                        <button type="button" data-gesture="nod">Angguk</button>
+                        <button type="button" data-gesture="bounce">Lompat</button>
+                        <button type="button" data-gesture="spin">Berputar</button>
+                    </div>
+                </div>
             </div>
         </section>
         <aside class="inspector" aria-label="Pengaturan avatar">
             <?= form_open('studio/simpan', array('id' => 'avatar-form')) ?>
                 <header class="inspector-title">
-                    <div><h2>Karakter</h2><p id="project-status" role="status">Avatar belum disimpan.</p></div>
+                    <div><h2>Editor avatar</h2><p id="project-status" role="status">Avatar belum disimpan.</p></div>
                     <button class="primary" type="submit" id="project-save">Simpan</button>
                 </header>
-                <div class="inspector-body">
+                <div class="editor-tabs" role="tablist" aria-label="Panel editor">
+                    <?php foreach (array('avatar' => 'Avatar', 'pose' => 'Pose', 'states' => 'State', 'clips' => 'Klip', 'export' => 'Ekspor') as $key => $label): ?>
+                        <button type="button" role="tab" id="tab-<?= $key ?>" aria-controls="panel-<?= $key ?>"
+                            aria-selected="<?= $key === 'avatar' ? 'true' : 'false' ?>"
+                            tabindex="<?= $key === 'avatar' ? '0' : '-1' ?>"><?= $label ?></button>
+                    <?php endforeach; ?>
+                </div>
+                <div class="inspector-body" role="tabpanel" id="panel-avatar" aria-labelledby="tab-avatar">
                     <label for="avatar-name">Nama avatar</label>
                     <input id="avatar-name" name="nama" type="text" maxlength="50" required value="Momo">
                     <fieldset>
@@ -69,6 +83,12 @@
                         <label>Sudut membulat<input type="range" min="0" max="100" data-design="roundness" value="58"></label>
                         <label>Tinggi mata<input type="range" min="0" max="100" data-design="eyeHeight" value="64"></label>
                         <label>Jarak mata<input type="range" min="0" max="100" data-design="eyeGap" value="52"></label>
+                        <label>Lebar mata<input type="range" min="45" max="155" data-look="eyeWidth" value="96"></label>
+                        <label>Posisi mata<input type="range" min="-45" max="45" data-look="eyeShift" value="-6"></label>
+                        <label>Perspektif<input type="range" min="10" max="200" data-look="perspective" value="55"></label>
+                        <label>Hidung<select data-look="nose"><option value="none">Tanpa hidung</option><option value="ellipse">Bulat</option><option value="inverted-triangle">Segitiga</option><option value="rounded">Kotak membulat</option></select></label>
+                        <label>Tebal garis luar<input type="range" min="0" max="24" data-look="outlineWidth" value="0"></label>
+                        <label>Warna garis luar<input type="color" data-look="outlineColor" value="#172644"></label>
                     </details>
                     <section class="body-editor" aria-labelledby="body-editor-title">
                         <div class="body-editor-heading">
@@ -128,19 +148,33 @@
                             </div>
                         </div>
                     </section>
-                    <fieldset>
-                        <legend>Gestur</legend>
-                        <div class="gesture-row">
-                            <button type="button" data-gesture="nod">Angguk</button>
-                            <button type="button" data-gesture="bounce">Lompat</button>
-                            <button type="button" data-gesture="spin">Berputar</button>
-                        </div>
-                        <label class="toggle"><input type="checkbox" id="follow-pointer"> Ikuti kursor</label>
-                    </fieldset>
                 </div>
             <?= form_close() ?>
-            <section class="export-area" aria-labelledby="export-title">
-                <h2 id="export-title">Ekspor</h2>
+            <section class="inspector-body" role="tabpanel" id="panel-pose" aria-labelledby="tab-pose" hidden>
+                <h3>Arah pandang</h3>
+                <p>Geser avatar di panggung untuk mengatur arah kepala.</p>
+                <label>Horizontal<input type="range" min="-100" max="100" value="0" data-pose="0"></label>
+                <label>Vertikal<input type="range" min="-100" max="100" value="0" data-pose="1"></label>
+                <label class="toggle"><input type="checkbox" id="follow-pointer"> Ikuti kursor</label>
+                <button type="button" id="pose-reset">Reset arah</button>
+            </section>
+            <section class="inspector-body" role="tabpanel" id="panel-states" aria-labelledby="tab-states" hidden>
+                <label class="stacked">State animasi<select id="state-select"></select></label>
+                <p id="state-detail"></p>
+                <ul id="state-clips" class="state-clips"></ul>
+            </section>
+            <section class="inspector-body" role="tabpanel" id="panel-clips" aria-labelledby="tab-clips" hidden>
+                <label class="stacked">Klip animasi<select id="clip-select"></select></label>
+                <button type="button" id="clip-play">Putar klip</button>
+                <h3>Linimasa keyframe</h3>
+                <div id="clip-timeline"></div>
+            </section>
+            <section class="inspector-body export-area" role="tabpanel" id="panel-export" aria-labelledby="tab-export" hidden>
+                <h3>Foto avatar</h3>
+                <label class="stacked">Resolusi<select id="export-size"><option value="512">512 × 512</option><option value="1024" selected>1024 × 1024</option><option value="2048">2048 × 2048</option></select></label>
+                <label class="stacked">Latar foto<select id="export-background"><option value="transparent">Transparan</option><option value="solid">Warna solid</option><option value="linear">Gradasi linear</option><option value="radial">Gradasi radial</option></select></label>
+                <label class="stacked" id="export-color-field" hidden>Warna latar<input type="color" id="export-color" value="#eef4ff"></label>
+                <label class="stacked" id="export-color-end-field" hidden>Warna kedua<input type="color" id="export-color-end" value="#a5c3ff"></label>
                 <div class="gesture-row">
                     <button type="button" data-export="png">PNG</button>
                     <button type="button" data-export="svg">SVG</button>
