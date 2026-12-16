@@ -117,3 +117,39 @@ function profil_kartu($kartu)
     $profil = json_decode($kartu->material_options ?? '', TRUE);
     return is_array($profil) ? $profil : array();
 }
+
+function jenis_dompet()
+{
+    return array('tunai' => 'Tunai', 'bank' => 'Bank', 'emoney' => 'E-money');
+}
+
+function kategori_entri($jenis)
+{
+    if ($jenis === 'masuk') {
+        return array('gaji' => 'Gaji', 'hadiah' => 'Hadiah', 'refund' => 'Pengembalian dana', 'lainnya' => 'Lainnya');
+    }
+    return array('makan' => 'Makan', 'transport' => 'Transportasi', 'belanja' => 'Belanja',
+        'tagihan' => 'Tagihan', 'hiburan' => 'Hiburan', 'lainnya' => 'Lainnya');
+}
+
+function label_entri($entri)
+{
+    $label = array('awal' => 'Saldo awal', 'pindah_masuk' => 'Pindah saldo masuk', 'pindah_keluar' => 'Pindah saldo keluar');
+    return $label[$entri->jenis] ?? (kategori_entri($entri->jenis)[$entri->kategori] ?? 'Transaksi');
+}
+
+function rupiah_bulat($nilai, $opsional = FALSE)
+{
+    if ($opsional && ($nilai === NULL || $nilai === '')) {
+        return 0;
+    }
+    if (!is_string($nilai) || !preg_match('/^[0-9]{1,13}$/D', $nilai) || (int) $nilai > 1000000000000) {
+        return NULL;
+    }
+    return (int) $nilai;
+}
+
+function referensi_dompet($nilai)
+{
+    return is_string($nilai) && preg_match('/^[a-f0-9]{32}$/D', $nilai) ? $nilai : bin2hex(random_bytes(16));
+}

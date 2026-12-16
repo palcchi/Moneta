@@ -45,7 +45,7 @@ class M_kartu extends CI_Model
             ->get()->row();
     }
 
-    public function simpan_personalisasi($id, $data, $foto, $hapus)
+    public function simpan_personalisasi($id, $data, $foto, $hapus, $id_dompet = 0)
     {
         $this->db->trans_begin();
         if ($id) {
@@ -67,6 +67,15 @@ class M_kartu extends CI_Model
             ));
         } elseif ($id && $hapus) {
             $this->db->delete('foto_kartu_wallet', array('id_kartu' => $id));
+        }
+        if ($id && $id_dompet) {
+            $dompet = $this->db->query('SELECT id_dompet FROM dompet_keuangan WHERE id_dompet = ? AND pemilik = ? FOR UPDATE',
+                array($id_dompet, pemilik_wallet()));
+            if (!$dompet || !$dompet->row()) {
+                $this->db->trans_rollback();
+                return FALSE;
+            }
+            $this->db->insert('kartu_dompet', array('id_kartu' => $id, 'id_dompet' => $id_dompet));
         }
         if (!$id || !$this->db->trans_status()) {
             $this->db->trans_rollback();

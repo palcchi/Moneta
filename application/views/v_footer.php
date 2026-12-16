@@ -7,5 +7,6 @@
         <script defer src="<?= base_url('asset/js/qrcode.js') ?>?v=1"></script>
     <?php endif; ?>
     <script defer src="<?= base_url('asset/js/moneta.js') ?>?v=8"></script>
+    <script defer src="<?= base_url('asset/js/finance-core.js') ?>?v=1"></script>
 </body>
 </html>

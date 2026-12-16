@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="<?= base_url('asset/css/moneta.css') ?>">
     <link rel="stylesheet" href="<?= base_url('asset/css/wallet.css') ?>?v=6">
     <link rel="stylesheet" href="<?= base_url('asset/css/workspace.css') ?>?v=9">
+    <link rel="stylesheet" href="<?= base_url('asset/css/finance-core.css') ?>?v=1">
 </head>
 <body>
     <a class="sr-only sr-only-focusable" href="#konten">Langsung ke konten</a>
@@ -20,10 +21,25 @@
             <a class="brand" aria-label="Moneta" href="<?= site_url() ?>">
                 <img src="<?= base_url('asset/img/moneta-orbit.svg') ?>" width="38" height="38" alt=""><span aria-hidden="true">moneta</span>
             </a>
-            <nav class="main-nav" aria-label="Navigasi utama">
+            <nav class="main-nav finance-nav" aria-label="Navigasi utama">
                 <span class="dock-indicator" aria-hidden="true"></span>
-                <?php foreach (array('dashboard' => array('Dompet', 'wallet'), 'kartu' => array('Kartu', 'card'), 'tiket' => array('Tiket', 'ticket'), 'auth' => array('Akun', 'account')) as $route => $menu): ?>
-                    <a href="<?= site_url($route) ?>" <?= strtolower($this->router->class) === $route ? 'aria-current="page"' : '' ?>>
+                <?php
+                $controller = strtolower($this->router->class);
+                $aktif = array('kartu' => 'dompet', 'tiket' => 'auth')[$controller] ?? $controller;
+                if ($controller === 'transaksi' && $this->router->method === 'tambah' && $this->input->get('dompet')) {
+                    $aktif = 'dompet';
+                }
+                $menu_utama = array(
+                    'dashboard' => array('Ringkasan', 'wallet'),
+                    'transaksi' => array('Aktivitas', 'notes'),
+                    'dompet' => array('Dompet', 'card'),
+                    'dashboard#anggaran' => array('Anggaran', 'budget'),
+                    'auth' => array('Akun', 'account')
+                );
+                ?>
+                <?php foreach ($menu_utama as $route => $menu): ?>
+                    <a href="<?= $route === 'dashboard#anggaran' ? site_url('dashboard').'#anggaran' : site_url($route) ?>"
+                        <?= $aktif === $route ? 'aria-current="page"' : '' ?>>
                         <span class="nav-icon icon-<?= $menu[1] ?>" aria-hidden="true"></span><?= $menu[0] ?>
                     </a>
                 <?php endforeach; ?>

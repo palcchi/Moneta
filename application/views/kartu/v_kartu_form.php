@@ -4,7 +4,7 @@ $jenis_aktif = set_value('jenis', $kartu->jenis ?? 'bank', FALSE);
 $penerbit_aktif = set_value('penerbit', $kartu->penerbit ?? '', FALSE);
 ?>
 <section class="form-panel surface finance-form">
-    <a class="text-link back-link" href="<?= site_url('kartu') ?>">← Kartu</a>
+    <a class="text-link back-link" href="<?= site_url($id_dompet ? 'dompet/detail/'.$id_dompet : 'kartu') ?>"><?= $id_dompet ? '← Dompet' : '← Kartu' ?></a>
     <header class="form-heading">
         <h1><?= html_escape($title) ?></h1>
         <p>Pilih penerbit, lalu beri nama yang mudah kamu kenali.</p>
@@ -20,6 +20,7 @@ $penerbit_aktif = set_value('penerbit', $kartu->penerbit ?? '', FALSE);
         )); ?>
     </div>
     <?= form_open_multipart($kartu ? 'kartu/update/' . $kartu->id_kartu : 'kartu/insert') ?>
+        <?php if ($id_dompet): ?><input type="hidden" name="id_dompet" value="<?= (int) $id_dompet ?>"><?php endif; ?>
         <fieldset class="finance-fields">
             <legend>Identitas kartu</legend>
             <div class="form-grid">

@@ -6,7 +6,7 @@ class Kartu extends CI_Controller
     public function __construct()
     {
         parent::__construct();
-        $this->load->model('m_kartu');
+        $this->load->model(array('m_kartu', 'm_dompet'));
     }
 
     public function index()
@@ -51,7 +51,11 @@ class Kartu extends CI_Controller
 
     public function tambah()
     {
-        $this->form_kartu();
+        $id = $this->input->get('dompet');
+        if ($id !== NULL && (!is_string($id) || !ctype_digit($id) || !$this->m_dompet->ambil($id))) {
+            show_404();
+        }
+        $this->form_kartu(NULL, '', (int) $id);
     }
 
     public function insert()
@@ -102,19 +106,25 @@ class Kartu extends CI_Controller
             show_404();
         }
 
+        $id = $this->input->post('id_dompet');
+        $dompet = !$kartu && is_string($id) && ctype_digit($id) ? $this->m_dompet->ambil($id) : NULL;
+        if (!$kartu && $id !== NULL && !$dompet) {
+            show_404();
+        }
+        $id_dompet = $dompet ? (int) $dompet->id_dompet : 0;
         $this->form_validation->set_rules('nama_kartu', 'Nama kartu', 'trim|required|max_length[40]');
         $this->form_validation->set_rules('penerbit', 'Penerbit', 'trim|required|max_length[40]');
         $this->form_validation->set_rules('jenis', 'Jenis kartu', 'required|in_list[bank,emoney,lainnya]');
         $this->form_validation->set_rules('digit_akhir', 'Empat digit terakhir', 'trim|exact_length[4]|numeric');
 
         if (!$this->form_validation->run()) {
-            $this->form_kartu($kartu, 'Periksa nama, penerbit, dan jenis kartu. Nomor kartu cukup empat digit terakhir.');
+            $this->form_kartu($kartu, 'Periksa nama, penerbit, dan jenis kartu. Nomor kartu cukup empat digit terakhir.', $id_dompet);
             return;
         }
 
         $digit = (string) $this->form_validation->set_value('digit_akhir');
         if ($digit !== '' && !ctype_digit($digit)) {
-            $this->form_kartu($kartu, 'Masukkan empat angka terakhir kartu.');
+            $this->form_kartu($kartu, 'Masukkan empat angka terakhir kartu.', $id_dompet);
             return;
         }
 
@@ -136,7 +146,7 @@ class Kartu extends CI_Controller
             if ($data['jenis'] === 'bank') {
                 $pemegang = $this->input->post('pemegang');
                 if ($pemegang !== NULL && (!is_string($pemegang) || mb_strlen(trim($pemegang)) > 40)) {
-                    $this->form_kartu($kartu, 'Nama pemegang maksimal 40 karakter.');
+                    $this->form_kartu($kartu, 'Nama pemegang maksimal 40 karakter.', $id_dompet);
                     return;
                 }
                 $profil['pemegang'] = trim($pemegang ?? '');
@@ -144,7 +154,7 @@ class Kartu extends CI_Controller
                 $mode = $this->input->post('tipe_bank');
                 $data_berlaku = $this->input->post('berlaku');
                 if ($data_berlaku && (!is_string($data_berlaku) || !preg_match('/^20[0-9]{2}-(0[1-9]|1[0-2])$/D', $data_berlaku))) {
-                    $this->form_kartu($kartu, 'Pilih bulan dan tahun berlaku yang valid.');
+                    $this->form_kartu($kartu, 'Pilih bulan dan tahun berlaku yang valid.', $id_dompet);
                     return;
                 }
                 $profil['jaringan'] = in_array($jaringan, jaringan_kartu(), TRUE) ? $jaringan : '';
@@ -159,20 +169,20 @@ class Kartu extends CI_Controller
         try {
             $foto = $this->siapkan_foto($_FILES['foto_kartu'] ?? NULL);
         } catch (RuntimeException $error) {
-            $this->form_kartu($kartu, $error->getMessage());
+            $this->form_kartu($kartu, $error->getMessage(), $id_dompet);
             return;
         }
 
         $berhasil = $this->m_kartu->simpan_personalisasi($kartu->id_kartu ?? NULL, $data, $foto,
-            $this->input->post('hapus_foto') === '1');
+            $this->input->post('hapus_foto') === '1', $id_dompet);
 
         if (!$berhasil) {
-            $this->form_kartu($kartu, 'Kartu gagal disimpan. Coba lagi.');
+            $this->form_kartu($kartu, 'Kartu gagal disimpan. Coba lagi.', $id_dompet);
             return;
         }
 
         $this->session->set_flashdata('sukses', $kartu ? 'Perubahan kartu disimpan.' : 'Kartu disimpan ke dompet.');
-        redirect($kartu ? 'kartu/detail/'.$kartu->id_kartu : 'dashboard');
+        redirect($kartu ? 'kartu/detail/'.$kartu->id_kartu : ($id_dompet ? 'dompet/detail/'.$id_dompet : 'kartu'));
     }
 
     private function siapkan_foto($file)
@@ -221,11 +231,12 @@ class Kartu extends CI_Controller
         return $kartu;
     }
 
-    private function form_kartu($kartu = NULL, $gagal = '')
+    private function form_kartu($kartu = NULL, $gagal = '', $id_dompet = 0)
     {
         pemilik_wallet();
         $data['title'] = $kartu ? 'Edit kartu' : 'Tambah kartu';
         $data['kartu'] = $kartu;
+        $data['id_dompet'] = $id_dompet;
         $data['profil_tersedia'] = $this->db->field_exists('material_options', 'kartu_wallet');
         $warna = set_value('accent', $kartu->accent ?? warna_kartu_acak());
         $data['warna_kartu'] = preg_match('/^#[0-9a-fA-F]{6}$/D', (string) $warna) ? $warna : warna_kartu_acak();

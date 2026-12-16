@@ -6,10 +6,23 @@ class Transaksi extends CI_Controller
     public function __construct()
     {
         parent::__construct();
-        $this->load->model(array('m_kartu', 'm_transaksi'));
+        $this->load->model(array('m_kartu', 'm_transaksi', 'm_dompet'));
     }
 
     public function index()
+    {
+        $cari = $this->input->get('q');
+        $jenis = $this->input->get('jenis');
+        $data['title'] = 'Aktivitas';
+        $data['cari'] = is_string($cari) ? mb_substr(trim($cari), 0, 80) : '';
+        $data['jenis'] = in_array($jenis, array('masuk', 'keluar'), TRUE) ? $jenis : '';
+        $data['aktivitas'] = $this->m_dompet->riwayat(NULL, 50, $data['cari'], $data['jenis']);
+        $this->load->view('v_header', $data);
+        $this->load->view('keuangan/v_aktivitas');
+        $this->load->view('v_footer');
+    }
+
+    public function catatan_kartu()
     {
         $data['title'] = 'Catatan';
         $id_kartu = $this->input->get('kartu');
@@ -26,13 +39,24 @@ class Transaksi extends CI_Controller
 
     public function tambah($id_kartu = 0)
     {
-        $this->form_catatan($id_kartu);
+        if ($id_kartu) {
+            return $this->form_catatan($id_kartu);
+        }
+        $id = $this->input->get('dompet');
+        if ($id !== NULL && (!is_string($id) || !ctype_digit($id) || !$this->m_dompet->ambil((int) $id))) {
+            show_404();
+        }
+        $this->form_dompet((int) $id);
     }
 
     public function insert()
     {
         if ($this->input->method() !== 'post') {
             show_404();
+        }
+
+        if ($this->input->post('id_dompet') !== NULL) {
+            return $this->simpan_dompet();
         }
 
         $this->form_validation->set_rules('id_kartu', 'Kartu', 'required|is_natural_no_zero');
@@ -71,6 +95,49 @@ class Transaksi extends CI_Controller
 
         $this->session->set_flashdata('sukses', 'Catatan disimpan.');
         redirect('kartu/detail/'.$id_kartu);
+    }
+
+    private function simpan_dompet()
+    {
+        $id = $this->input->post('id_dompet');
+        $id = is_string($id) && ctype_digit($id) ? (int) $id : 0;
+        $jenis = $this->input->post('jenis');
+        $nominal = rupiah_bulat($this->input->post('nominal'));
+        $tanggal = $this->input->post('tanggal');
+        $referensi = $this->input->post('referensi');
+        $catatan = $this->input->post('catatan');
+        $this->form_validation->set_rules('catatan', 'Catatan', 'trim|max_length[120]');
+        $tujuan = $this->input->post('tujuan');
+        $tujuan = $jenis === 'pindah' && is_string($tujuan) && ctype_digit($tujuan) ? (int) $tujuan : 0;
+        $kategori = $jenis === 'pindah' ? '' : $this->input->post('kategori');
+        $catatan_valid = $this->form_validation->run();
+        if (!$id || !$this->m_dompet->ambil($id) || !$nominal
+            || !in_array($jenis, array('masuk', 'keluar', 'pindah'), TRUE)
+            || ($jenis === 'pindah' ? (!$tujuan || $tujuan === $id || !$this->m_dompet->ambil($tujuan))
+                : (!is_string($kategori) || !isset(kategori_entri($jenis)[$kategori])))
+            || !tanggal_valid($tanggal) || referensi_dompet($referensi) !== $referensi
+            || ($catatan !== NULL && !is_string($catatan)) || !$catatan_valid) {
+            return $this->form_dompet($id, 'Periksa dompet, nominal, kategori, dan tanggal transaksi.');
+        }
+        if (!$this->m_dompet->catat($id, $tujuan ? 'pindah_keluar' : $jenis, $nominal, $kategori,
+            trim($catatan ?? ''), $tanggal, $referensi, $tujuan)) {
+            return $this->form_dompet($id, 'Transaksi gagal disimpan. Isian masih tersedia untuk dicoba lagi.');
+        }
+        $this->session->set_flashdata('sukses', 'Transaksi tersimpan.');
+        redirect('dompet/detail/'.$id, 'location', 303);
+    }
+
+    private function form_dompet($id, $gagal = '')
+    {
+        $hari = new DateTimeImmutable('now', new DateTimeZone('Asia/Jakarta'));
+        $jenis = $this->input->post('jenis') ?? $this->input->get('jenis');
+        $data = array('title' => 'Catat transaksi', 'dompet' => $this->m_dompet->semua(),
+            'jenis_aktif' => in_array($jenis, array('masuk', 'keluar', 'pindah'), TRUE) ? $jenis : 'keluar',
+            'id_dompet' => $id, 'tanggal' => $hari->format('Y-m-d'), 'gagal' => $gagal,
+            'referensi' => referensi_dompet($this->input->post('referensi')));
+        $this->load->view('v_header', $data);
+        $this->load->view('keuangan/v_catat');
+        $this->load->view('v_footer');
     }
 
     private function form_catatan($id_kartu, $gagal = '')

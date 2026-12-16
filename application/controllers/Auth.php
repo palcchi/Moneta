@@ -7,10 +7,11 @@ class Auth extends CI_Controller
     {
         $data['title'] = 'Akun';
         $data['profil_google'] = $this->session->userdata('google_wallet_profile') ?: array();
-        $data['kartu_tamu'] = $data['tiket_tamu'] = 0;
+        $data['kartu_tamu'] = $data['tiket_tamu'] = $data['dompet_tamu'] = 0;
         if ($this->session->userdata('google_wallet_owner')) {
             $tamu = pemilik_tamu();
             $data['kartu_tamu'] = $this->db->where('pemilik', $tamu)->count_all_results('kartu_wallet');
+            $data['dompet_tamu'] = $this->db->where('pemilik', $tamu)->count_all_results('dompet_keuangan');
             $data['tiket_tamu'] = $this->db->where('pemilik', $tamu)->count_all_results('tiket_wallet');
         }
         $data['google_ready'] = is_https()
@@ -101,6 +102,7 @@ class Auth extends CI_Controller
         $tamu = pemilik_tamu();
         $this->db->trans_begin();
         $this->db->where('pemilik', $tamu)->update('kartu_wallet', array('pemilik' => $akun));
+        $this->db->where('pemilik', $tamu)->update('dompet_keuangan', array('pemilik' => $akun));
         // QR yang sudah ada di akun tetap disimpan di dompet tamu.
         $this->db->query('UPDATE tiket_wallet AS tamu LEFT JOIN tiket_wallet AS akun
             ON akun.pemilik = ? AND akun.sidik_kode = tamu.sidik_kode

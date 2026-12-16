@@ -3,7 +3,7 @@
     <a class="btn btn-primary" href="<?= site_url('transaksi/tambah') ?>">+ Tambah catatan</a>
 </section>
 <section class="surface data-panel">
-    <form class="filter-bar" action="<?= site_url('transaksi') ?>" method="get">
+    <form class="filter-bar" action="<?= site_url('transaksi/catatan_kartu') ?>" method="get">
         <div>
             <label for="filter-kartu">Kartu</label>
             <select class="form-control" id="filter-kartu" name="kartu">

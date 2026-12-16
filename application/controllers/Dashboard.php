@@ -5,14 +5,14 @@ class Dashboard extends CI_Controller
 {
     public function index()
     {
-        $this->load->model(array('m_kartu', 'm_tiket', 'm_transaksi'));
-        $data['title'] = 'Dompet';
-        $data['kartu'] = $this->m_kartu->tampil_data();
-        $data['tiket_berikutnya'] = $this->m_tiket->berikutnya();
-        $data['aktivitas'] = $this->m_transaksi->tampil_data(0, '', 3);
-
+        $this->load->model('m_dompet');
+        $bulan = new DateTimeImmutable('first day of this month', new DateTimeZone('Asia/Jakarta'));
+        $data = array('title' => 'Ringkasan', 'dompet' => $this->m_dompet->semua(),
+            'periode' => substr(tanggal_moneta($bulan->format('Y-m-d')), 2),
+            'arus' => $this->m_dompet->bulan($bulan->format('Y-m-d'), $bulan->modify('+1 month')->format('Y-m-d')),
+            'aktivitas' => $this->m_dompet->riwayat(NULL, 5));
         $this->load->view('v_header', $data);
-        $this->load->view('v_dashboard');
+        $this->load->view('keuangan/v_ringkasan');
         $this->load->view('v_footer');
     }
 }

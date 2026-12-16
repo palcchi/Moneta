@@ -15,10 +15,10 @@
     </div>
     <?php if ($masuk_google): ?>
         <p>Kartu dan tiket akun ini bisa dibuka dengan Google di perangkat lain.</p>
-        <?php if ($kartu_tamu || $tiket_tamu): ?>
+        <?php if ($kartu_tamu || $tiket_tamu || $dompet_tamu): ?>
             <div class="account-transfer">
             <h3>Kartu dan tiket di dompet tamu</h3>
-            <p><?= (int) $kartu_tamu ?> kartu dan <?= (int) $tiket_tamu ?> tiket bisa dipindahkan ke akun ini. Foto dan catatan ikut bersama kartu. Tiket dengan QR yang sama tetap ada di dompet tamu.</p>
+            <p><?= (int) $dompet_tamu ?> dompet, <?= (int) $kartu_tamu ?> kartu, dan <?= (int) $tiket_tamu ?> tiket bisa dipindahkan ke akun ini. Foto dan catatan ikut bersama kartu. Tiket dengan QR yang sama tetap ada di dompet tamu.</p>
             <?= form_open('auth/pindahkan_dompet') ?>
                 <button class="btn btn-primary" type="submit">Pindahkan ke akun</button>
             <?= form_close() ?>
@@ -34,4 +34,12 @@
     <?php else: ?>
         <p class="muted">Login Google belum tersedia di alamat ini. Kamu bisa memakai dompet tamu di perangkat ini.</p>
     <?php endif; ?>
+</section>
+
+<section class="finance-panel finance-account-links" aria-label="Isi Moneta">
+    <h2>Kartu dan tiket</h2>
+    <div class="finance-actions">
+        <a class="btn btn-secondary" href="<?= site_url('kartu') ?>">Kartu tersimpan</a>
+        <a class="btn btn-secondary" href="<?= site_url('tiket') ?>">Tiket dan QR</a>
+    </div>
 </section>
