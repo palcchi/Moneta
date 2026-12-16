@@ -18,7 +18,7 @@
     <a class="sr-only sr-only-focusable" href="#konten">Langsung ke konten</a>
     <header class="site-header">
         <div class="container header-inner">
-            <a class="brand" aria-label="Moneta" href="<?= site_url() ?>">
+            <a class="brand" aria-label="Moneta" href="<?= site_url('dashboard') ?>">
                 <img src="<?= base_url('asset/img/moneta-orbit.svg') ?>" width="38" height="38" alt=""><span aria-hidden="true">moneta</span>
             </a>
             <nav class="main-nav finance-nav" aria-label="Navigasi utama">

@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS studio_avatar (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    pemilik CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    nama VARCHAR(50) NOT NULL,
+    konfigurasi TEXT NOT NULL,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    KEY idx_studio_avatar_pemilik (pemilik, updated_at, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

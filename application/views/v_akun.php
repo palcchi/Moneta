@@ -15,10 +15,10 @@
     </div>
     <?php if ($masuk_google): ?>
         <p>Kartu dan tiket akun ini bisa dibuka dengan Google di perangkat lain.</p>
-        <?php if ($kartu_tamu || $tiket_tamu || $dompet_tamu): ?>
+        <?php if ($kartu_tamu || $tiket_tamu || $dompet_tamu || $avatar_tamu): ?>
             <div class="account-transfer">
-            <h3>Kartu dan tiket di dompet tamu</h3>
-            <p><?= (int) $dompet_tamu ?> dompet, <?= (int) $kartu_tamu ?> kartu, dan <?= (int) $tiket_tamu ?> tiket bisa dipindahkan ke akun ini. Foto dan catatan ikut bersama kartu. Tiket dengan QR yang sama tetap ada di dompet tamu.</p>
+            <h3>Data tamu di perangkat ini</h3>
+            <p><?= (int) $dompet_tamu ?> dompet, <?= (int) $kartu_tamu ?> kartu, <?= (int) $tiket_tamu ?> tiket, dan <?= (int) $avatar_tamu ?> avatar bisa dipindahkan ke akun ini. Foto dan catatan ikut bersama kartu. Tiket dengan QR yang sama tetap ada di dompet tamu.</p>
             <?= form_open('auth/pindahkan_dompet') ?>
                 <button class="btn btn-primary" type="submit">Pindahkan ke akun</button>
             <?= form_close() ?>

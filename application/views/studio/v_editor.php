@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#111117">
+    <title>Moneta · Avatar Studio</title>
+    <link rel="icon" href="<?= base_url('asset/img/moneta-orbit.svg') ?>" type="image/svg+xml">
+    <link rel="stylesheet" href="<?= base_url('asset/studio/editor.css') ?>?v=1">
+    <script type="module" src="<?= base_url('asset/studio/editor.js') ?>?v=1"></script>
+</head>
+<body>
+    <a class="skip" href="#editor">Langsung ke editor</a>
+    <header class="studio-header">
+        <a href="<?= site_url() ?>" class="wordmark">moneta<span> studio</span></a>
+        <div class="header-actions">
+            <a class="subtle-link" href="<?= site_url('dashboard') ?>">Dompet</a>
+            <a class="subtle-link" href="<?= site_url('auth') ?>">Akun</a>
+            <button type="button" id="koleksi-open">Koleksi</button>
+        </div>
+    </header>
+    <main class="studio-layout" id="editor">
+        <section class="stage-workspace" aria-label="Panggung avatar">
+            <header class="project-heading">
+                <div><span class="studio-label">Avatar Studio</span><h1>Desain maskotmu.</h1></div>
+                <button type="button" id="project-new">+ Avatar baru</button>
+            </header>
+            <div class="stage" id="avatar-stage">
+                <span class="stage-tag" id="stage-mode">Santai</span>
+                <div class="stage-grid" aria-hidden="true"></div>
+                <div class="stage-marker" aria-hidden="true"></div>
+                <div id="avatar-preview"><p>Memuat avatar…</p></div>
+            </div>
+            <div class="transport">
+                <div class="motion-buttons" role="group" aria-label="Mode animasi">
+                    <button type="button" data-state="idle" aria-pressed="true">Santai</button>
+                    <button type="button" data-state="thinking" aria-pressed="false">Berpikir</button>
+                    <button type="button" data-state="happy" aria-pressed="false">Senang</button>
+                    <button type="button" data-state="working" aria-pressed="false">Bekerja</button>
+                </div>
+                <button type="button" class="action-pause" id="motion-pause" aria-pressed="false">Jeda</button>
+            </div>
+        </section>
+        <aside class="inspector" aria-label="Pengaturan avatar">
+            <?= form_open('studio/simpan', array('id' => 'avatar-form')) ?>
+                <header class="inspector-title">
+                    <div><h2>Karakter</h2><p id="project-status" role="status">Avatar belum disimpan.</p></div>
+                    <button class="primary" type="submit" id="project-save">Simpan</button>
+                </header>
+                <div class="inspector-body">
+                    <label for="avatar-name">Nama avatar</label>
+                    <input id="avatar-name" name="nama" type="text" maxlength="50" required value="Momo">
+                    <fieldset>
+                        <legend>Preset</legend>
+                        <div class="presets">
+                            <button type="button" data-preset="momo" class="preset preset-momo"><span aria-hidden="true"></span>Momo</button>
+                            <button type="button" data-preset="kiko" class="preset preset-kiko"><span aria-hidden="true"></span>Kiko</button>
+                            <button type="button" data-preset="nox" class="preset preset-nox"><span aria-hidden="true"></span>Nox</button>
+                        </div>
+                    </fieldset>
+                    <div class="control-grid">
+                        <label>Bentuk<select data-design="shape"><option value="cube">Kotak</option><option value="sphere">Bulat</option><option value="capsule">Kapsul</option><option value="diamond">Berlian</option></select></label>
+                        <label>Mulut<select data-design="mouth"><option value="smile">Senyum</option><option value="dot">Bulat</option><option value="none">Tanpa mulut</option></select></label>
+                        <label>Warna badan<input type="color" data-design="body" value="#d8f394"></label>
+                        <label>Warna mata<input type="color" data-design="eyes" value="#1a2237"></label>
+                    </div>
+                    <details class="adjustments" open>
+                        <summary>Detail bentuk dan wajah</summary>
+                        <label>Sudut membulat<input type="range" min="0" max="100" data-design="roundness" value="58"></label>
+                        <label>Tinggi mata<input type="range" min="0" max="100" data-design="eyeHeight" value="64"></label>
+                        <label>Jarak mata<input type="range" min="0" max="100" data-design="eyeGap" value="52"></label>
+                    </details>
+                    <fieldset>
+                        <legend>Gestur</legend>
+                        <div class="gesture-row">
+                            <button type="button" data-gesture="nod">Angguk</button>
+                            <button type="button" data-gesture="bounce">Lompat</button>
+                            <button type="button" data-gesture="spin">Berputar</button>
+                        </div>
+                        <label class="toggle"><input type="checkbox" id="follow-pointer"> Ikuti kursor</label>
+                    </fieldset>
+                </div>
+            <?= form_close() ?>
+            <section class="export-area" aria-labelledby="export-title">
+                <h2 id="export-title">Ekspor</h2>
+                <div class="gesture-row">
+                    <button type="button" data-export="png">PNG</button>
+                    <button type="button" data-export="svg">SVG</button>
+                    <button type="button" data-export="json">Avatar JSON</button>
+                </div>
+                <p id="export-status" role="status"></p>
+            </section>
+        </aside>
+    </main>
+    <footer class="studio-footer">
+        <a href="https://github.com/smontlouis/bible-strong-avatar-lab">Motion engine · Bible Strong Avatar Lab</a>
+    </footer>
+    <dialog id="koleksi" aria-labelledby="koleksi-title">
+        <header class="inspector-title">
+            <h2 id="koleksi-title">Koleksi avatar</h2>
+            <form method="dialog"><button>Tutup</button></form>
+        </header>
+        <p id="koleksi-empty">Belum ada avatar tersimpan.</p>
+        <ul id="koleksi-list"></ul>
+    </dialog>
+    <noscript><p class="noscript">Aktifkan JavaScript untuk mengedit dan mengekspor avatar.</p></noscript>
+    <script type="application/json" id="studio-projects"><?= json_encode($proyek, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE) ?></script>
+</body>
+</html>
