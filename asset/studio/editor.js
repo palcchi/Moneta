@@ -18,10 +18,20 @@ const collection = document.getElementById('koleksi');
 const list = document.getElementById('koleksi-list');
 const projectRows = JSON.parse(document.getElementById('studio-projects').textContent);
 const fields = [...form.querySelectorAll('[data-design]')];
+const partPanel = document.getElementById('part-panel');
+const partSelect = document.getElementById('part-select');
+const partFields = [...partPanel.querySelectorAll('[data-part]')];
+const partAdd = document.getElementById('part-add');
+const partDuplicate = document.getElementById('part-duplicate');
+const partMirror = document.getElementById('part-mirror');
+const partRemove = document.getElementById('part-remove');
+const maxParts = 16;
 const motionButtons = [...document.querySelectorAll('[data-state]')];
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 const storageKey = 'moneta.avatar.selected';
 let projectId = null;
+let parts = [];
+let activePart = 0;
 let saved = null;
 let baseline = null;
 let rendered = null;
@@ -32,9 +42,68 @@ let frame;
 let locked = false;
 
 function readDesign() {
-    return Object.fromEntries(fields.map(field => [
+    const design = Object.fromEntries(fields.map(field => [
         field.dataset.design, field.type === 'range' ? field.valueAsNumber : field.value
     ]));
+    design.parts = parts.map(part => ({...part}));
+    return design;
+}
+
+function avatarNode(part) {
+    const surface = surfacePresets[part.shape];
+    return {
+        surface: {...surface, width:part.width, height:part.height, depth:part.depth,
+            roundness:part.roundness / 100},
+        color:part.color,
+        followsHead:part.followsHead,
+        position:[part.x, part.y, part.z],
+        rotation:[part.rx, part.ry, part.rz]
+    };
+}
+
+function refreshPartPanel() {
+    document.getElementById('part-count').textContent = parts.length + ' / ' + maxParts;
+    document.getElementById('part-empty').hidden = Boolean(parts.length);
+    partPanel.hidden = !parts.length;
+    partAdd.disabled = partDuplicate.disabled = partMirror.disabled = parts.length >= maxParts;
+    partSelect.replaceChildren(...parts.map((part, index) => new Option(part.name, index)));
+    partSelect.value = activePart;
+    const current = parts[activePart];
+    for (const field of partFields) {
+        field.disabled = !current;
+        if (!current) continue;
+        const value = current[field.dataset.part];
+        if (field.type === 'checkbox') field.checked = value;
+        else field.value = value;
+    }
+}
+
+function partChanged() {
+    updateStatus();
+    scheduleRender();
+}
+
+function appendPart(part) {
+    if (parts.length >= maxParts) return;
+    parts.push(part);
+    activePart = parts.length - 1;
+    refreshPartPanel();
+    partSelect.focus();
+    partChanged();
+}
+
+function copyPart(mirror) {
+    const current = parts[activePart];
+    if (!current) return;
+    const copy = {...current, name:Array.from(current.name).slice(0,20).join('') + (mirror ? ' cermin' : ' kopi')};
+    if (mirror) {
+        copy.x = -copy.x;
+        copy.ry = -copy.ry;
+        copy.rz = -copy.rz;
+    } else {
+        copy.x = Math.min(180, copy.x + 18);
+    }
+    appendPart(copy);
 }
 
 function characterize(design) {
@@ -43,7 +112,7 @@ function characterize(design) {
     const primary = {...shape, roundness: shape.type === 'sphere' || shape.type === 'capsule' ? 1 : side};
     return {
         name: nameField.value.trim() || 'Avatar Moneta',
-        body: {primary, nodes: []},
+        body: {primary, nodes: design.parts.map(avatarNode)},
         colors: {body: design.body, eyes: design.eyes},
         face: {
             eyes: {width:.96, height:.45 + design.eyeHeight / 100 * 1.2,
@@ -89,6 +158,9 @@ function loadDesign(name, design, id = null) {
     projectId = id;
     nameField.value = name;
     for (const field of fields) field.value = design[field.dataset.design];
+    parts = Array.isArray(design.parts) ? design.parts.map(part => ({...part})) : [];
+    activePart = 0;
+    refreshPartPanel();
     baseline = draftSignature();
     saved = id ? baseline : null;
     updateStatus();
@@ -113,6 +185,52 @@ form.addEventListener('input', event => {
     scheduleRender();
 });
 
+partAdd.addEventListener('click', () => {
+    const shape = document.getElementById('part-shape-new').value;
+    appendPart({
+        name:'Bagian ' + (parts.length + 1), shape, color:'#bea4fc', followsHead:true,
+        width:68, height:68, depth:62, x:78, y:-98, z:14,
+        rx:0, ry:0, rz:0, roundness:56
+    });
+});
+partSelect.addEventListener('change', () => {
+    activePart = Number(partSelect.value);
+    refreshPartPanel();
+});
+partDuplicate.addEventListener('click', () => copyPart(false));
+partMirror.addEventListener('click', () => copyPart(true));
+partRemove.addEventListener('click', () => {
+    if (!parts[activePart]) return;
+    parts.splice(activePart, 1);
+    activePart = Math.max(0, Math.min(activePart, parts.length - 1));
+    refreshPartPanel();
+    (parts.length ? partSelect : partAdd).focus();
+    partChanged();
+});
+for (const field of partFields) {
+    const key = field.dataset.part;
+    const numeric = field.type === 'number' || field.type === 'range';
+    field.addEventListener('input', () => {
+        const part = parts[activePart];
+        if (!part) return;
+        if (numeric) {
+            if (!Number.isInteger(field.valueAsNumber) || !field.validity.valid) return;
+            part[key] = field.valueAsNumber;
+        } else if (field.type === 'checkbox') {
+            part[key] = field.checked;
+        } else if (key === 'name') {
+            if (!field.value.trim()) return;
+            part.name = field.value.trim();
+            partSelect.selectedOptions[0].textContent = part.name;
+        } else {
+            part[key] = field.value;
+        }
+        partChanged();
+    });
+    field.addEventListener('blur', () => {
+        if (field.type !== 'checkbox' && parts[activePart]) field.value = parts[activePart][key];
+    });
+}
 document.querySelectorAll('[data-preset]').forEach(button => {
     button.addEventListener('click', () => {
         const {name, ...design} = presets[button.dataset.preset];

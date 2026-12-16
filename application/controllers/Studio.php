@@ -25,7 +25,7 @@ class Studio extends CI_Controller
         $nama = $this->input->post('nama');
         $id = $this->input->post('id');
         $raw = $this->input->post('desain');
-        $desain = is_string($raw) && strlen($raw) < 1024 ? json_decode($raw, TRUE) : NULL;
+        $desain = is_string($raw) && strlen($raw) < 8192 ? json_decode($raw, TRUE) : NULL;
         if (!is_string($nama) || trim($nama) === '' || mb_strlen(trim($nama)) > 50
             || !is_string($id) || ($id !== '' && !ctype_digit($id)) || !$this->desain_valid($desain)) {
             return $this->jawab(array('message' => 'Periksa nama dan pengaturan avatar.'), 422);
@@ -51,7 +51,7 @@ class Studio extends CI_Controller
 
     private function desain_valid($desain)
     {
-        if (!is_array($desain) || count($desain) !== 7
+        if (!is_array($desain) || count($desain) !== (array_key_exists('parts', $desain) ? 8 : 7)
             || !in_array($desain['shape'] ?? NULL, array('sphere', 'cube', 'capsule', 'diamond'), TRUE)
             || !in_array($desain['mouth'] ?? NULL, array('smile', 'dot', 'none'), TRUE)) {
             return FALSE;
@@ -64,6 +64,37 @@ class Studio extends CI_Controller
         foreach (array('eyeHeight', 'eyeGap', 'roundness') as $field) {
             if (!is_int($desain[$field] ?? NULL) || $desain[$field] < 0 || $desain[$field] > 100) {
                 return FALSE;
+            }
+        }
+        if (array_key_exists('parts', $desain) && !$this->bagian_valid($desain['parts'])) {
+            return FALSE;
+        }
+        return TRUE;
+    }
+
+    private function bagian_valid($bagian)
+    {
+        if (!is_array($bagian) || count($bagian) > 16 || array_values($bagian) !== $bagian) {
+            return FALSE;
+        }
+
+        $batas = array('width' => array(8, 240), 'height' => array(8, 240), 'depth' => array(8, 240),
+            'x' => array(-180, 180), 'y' => array(-180, 180), 'z' => array(-180, 180),
+            'rx' => array(-180, 180), 'ry' => array(-180, 180), 'rz' => array(-180, 180),
+            'roundness' => array(0, 100));
+        $bentuk = array('sphere', 'cube', 'capsule', 'cylinder', 'cone', 'diamond', 'trapezoid');
+        foreach ($bagian as $item) {
+            if (!is_array($item) || count($item) !== 14
+                || !is_string($item['name'] ?? NULL) || trim($item['name']) === '' || mb_strlen($item['name']) > 28
+                || !in_array($item['shape'] ?? NULL, $bentuk, TRUE)
+                || !is_bool($item['followsHead'] ?? NULL)
+                || !is_string($item['color'] ?? NULL) || !preg_match('/^#[a-f0-9]{6}$/D', $item['color'])) {
+                return FALSE;
+            }
+            foreach ($batas as $field => $range) {
+                if (!is_int($item[$field] ?? NULL) || $item[$field] < $range[0] || $item[$field] > $range[1]) {
+                    return FALSE;
+                }
             }
         }
         return TRUE;

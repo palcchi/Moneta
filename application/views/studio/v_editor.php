@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#111117">
     <title>Moneta · Avatar Studio</title>
     <link rel="icon" href="<?= base_url('asset/img/moneta-orbit.svg') ?>" type="image/svg+xml">
-    <link rel="stylesheet" href="<?= base_url('asset/studio/editor.css') ?>?v=1">
-    <script type="module" src="<?= base_url('asset/studio/editor.js') ?>?v=1"></script>
+    <link rel="stylesheet" href="<?= base_url('asset/studio/editor.css') ?>?v=2">
+    <script type="module" src="<?= base_url('asset/studio/editor.js') ?>?v=2"></script>
 </head>
 <body>
     <a class="skip" href="#editor">Langsung ke editor</a>
@@ -70,6 +70,64 @@
                         <label>Tinggi mata<input type="range" min="0" max="100" data-design="eyeHeight" value="64"></label>
                         <label>Jarak mata<input type="range" min="0" max="100" data-design="eyeGap" value="52"></label>
                     </details>
+                    <section class="body-editor" aria-labelledby="body-editor-title">
+                        <div class="body-editor-heading">
+                            <h3 id="body-editor-title">Bagian tubuh</h3>
+                            <span id="part-count" aria-live="polite">0 / 16</span>
+                        </div>
+                        <div class="part-actions">
+                            <label class="sr-only" for="part-shape-new">Bentuk bagian baru</label>
+                            <select id="part-shape-new">
+                                <option value="sphere">Bulat</option><option value="cube">Kotak</option>
+                                <option value="capsule">Kapsul</option><option value="cone">Kerucut</option>
+                                <option value="cylinder">Silinder</option><option value="diamond">Berlian</option>
+                                <option value="trapezoid">Trapesium</option>
+                            </select>
+                            <button type="button" id="part-add">+ Tambah</button>
+                        </div>
+                        <p id="part-empty">Tambahkan bentuk untuk membuat telinga, antena, atau aksesori.</p>
+                        <div id="part-panel" hidden>
+                            <label for="part-select">Bagian aktif</label>
+                            <select id="part-select"></select>
+                            <div class="part-actions part-edit-actions">
+                                <button type="button" id="part-duplicate">Duplikat</button>
+                                <button type="button" id="part-mirror">Cermin</button>
+                                <button type="button" id="part-remove">Hapus bagian</button>
+                            </div>
+                            <div class="control-grid part-basics">
+                                <label>Nama bagian<input type="text" data-part="name" maxlength="28"></label>
+                                <label>Warna bagian<input type="color" data-part="color"></label>
+                                <label>Bentuk bagian<select data-part="shape">
+                                    <option value="sphere">Bulat</option><option value="cube">Kotak</option>
+                                    <option value="capsule">Kapsul</option><option value="cone">Kerucut</option>
+                                    <option value="cylinder">Silinder</option><option value="diamond">Berlian</option>
+                                    <option value="trapezoid">Trapesium</option>
+                                </select></label>
+                                <label>Sudut membulat<input type="range" data-part="roundness" min="0" max="100"></label>
+                            </div>
+                            <label class="toggle"><input type="checkbox" data-part="followsHead"> Ikut rotasi kepala</label>
+                            <div class="part-transforms">
+                                <?php foreach (array(
+                                    'Posisi' => array('x' => 'X', 'y' => 'Y', 'z' => 'Z'),
+                                    'Ukuran' => array('width' => 'Lebar', 'height' => 'Tinggi', 'depth' => 'Dalam'),
+                                    'Rotasi' => array('rx' => 'X', 'ry' => 'Y', 'rz' => 'Z')
+                                ) as $group => $axes): ?>
+                                    <fieldset>
+                                        <legend><?= $group ?><?= $group === 'Rotasi' ? ' (°)' : '' ?></legend>
+                                        <div class="part-axis-grid">
+                                            <?php foreach ($axes as $axis => $label): ?>
+                                                <label><span aria-hidden="true"><?= $label ?></span>
+                                                    <input type="number" inputmode="<?= $group === 'Ukuran' ? 'numeric' : 'text' ?>"
+                                                        step="1" min="<?= $group === 'Ukuran' ? 8 : -180 ?>" max="<?= $group === 'Ukuran' ? 240 : 180 ?>"
+                                                        data-part="<?= $axis ?>" aria-label="<?= $group.' '.$label ?>">
+                                                </label>
+                                            <?php endforeach; ?>
+                                        </div>
+                                    </fieldset>
+                                <?php endforeach; ?>
+                            </div>
+                        </div>
+                    </section>
                     <fieldset>
                         <legend>Gestur</legend>
                         <div class="gesture-row">
