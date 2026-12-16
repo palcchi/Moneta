@@ -6,6 +6,7 @@ class Auth extends CI_Controller
     public function index()
     {
         $data['title'] = 'Akun';
+        $data['profil_google'] = $this->session->userdata('google_wallet_profile') ?: array();
         $data['kartu_tamu'] = $data['tiket_tamu'] = 0;
         if ($this->session->userdata('google_wallet_owner')) {
             $tamu = pemilik_tamu();
@@ -33,11 +34,13 @@ class Auth extends CI_Controller
             'client_id' => $config['GOOGLE_CLIENT_ID'],
             'redirect_uri' => $config['GOOGLE_REDIRECT_URI'],
             'response_type' => 'code',
-            'scope' => 'openid',
+            'scope' => 'openid email profile',
+            'prompt' => 'select_account',
             'state' => $state,
             'code_challenge' => $challenge,
             'code_challenge_method' => 'S256',
         ), '', '&', PHP_QUERY_RFC3986);
+        session_write_close();
         redirect('https://accounts.google.com/o/oauth2/v2/auth?'.$query);
     }
 
@@ -45,12 +48,17 @@ class Auth extends CI_Controller
     {
         $config = $this->google_config();
         $attempt = $this->session->userdata('google_oauth');
-        $this->session->unset_userdata('google_oauth');
         $state = $this->input->get('state');
         $code = $this->input->get('code');
-        if (!$attempt || time() - $attempt[2] > 600 || !is_string($state)
-            || !hash_equals($attempt[0], $state) || !is_string($code) || $code === '') {
-            return $this->login_failed();
+        if (!$attempt || time() - $attempt[2] > 600 || !is_string($state) || !hash_equals($attempt[0], $state)) {
+            return $this->login_failed('Sesi masuk sudah berakhir. Mulai lagi dari halaman Akun.');
+        }
+        $this->session->unset_userdata('google_oauth');
+        if ($this->input->get('error') === 'access_denied') {
+            return $this->login_failed('Masuk dengan Google dibatalkan.');
+        }
+        if (!is_string($code) || $code === '') {
+            return $this->login_failed('Google belum mengirim konfirmasi masuk. Silakan coba lagi.');
         }
 
         $token = $this->google_request('https://oauth2.googleapis.com/token', array(
@@ -63,16 +71,25 @@ class Auth extends CI_Controller
         ));
         $access_token = $token['access_token'] ?? '';
         if (!is_string($access_token) || !preg_match('/^[A-Za-z0-9._~+\/=\-]+$/D', $access_token)) {
-            return $this->login_failed();
+            return $this->login_failed('Konfirmasi Google gagal diverifikasi. Silakan coba lagi.');
         }
 
         $profile = $this->google_request('https://openidconnect.googleapis.com/v1/userinfo', NULL, $access_token);
         if (!isset($profile['sub']) || !is_string($profile['sub']) || $profile['sub'] === '') {
-            return $this->login_failed();
+            return $this->login_failed('Profil Google gagal dimuat. Silakan coba lagi.');
         }
         $this->session->sess_regenerate(TRUE);
-        $this->session->set_userdata('google_wallet_owner', hash('sha256', 'google:'.$profile['sub']));
-        redirect('auth');
+        $this->session->set_userdata(array(
+            'google_wallet_owner' => hash('sha256', 'google:'.$profile['sub']),
+            'google_wallet_profile' => array(
+                'name' => is_string($profile['name'] ?? NULL) ? mb_substr($profile['name'], 0, 80) : '',
+                'email' => ($profile['email_verified'] ?? FALSE) === TRUE && is_string($profile['email'] ?? NULL)
+                    ? mb_substr($profile['email'], 0, 254) : ''
+            )
+        ));
+        $this->session->set_flashdata('sukses', 'Berhasil masuk dengan Google.');
+        session_write_close();
+        redirect('auth', 'location', 303);
     }
 
     public function pindahkan_dompet()
@@ -104,9 +121,11 @@ class Auth extends CI_Controller
         if ($this->input->method() !== 'post') {
             show_404();
         }
-        $this->session->unset_userdata(array('google_wallet_owner', 'google_oauth'));
+        $this->session->unset_userdata(array('google_wallet_owner', 'google_wallet_profile', 'google_oauth'));
         $this->session->sess_regenerate(TRUE);
-        redirect('dashboard');
+        $this->session->set_flashdata('sukses', 'Kamu sudah keluar dari akun Google.');
+        session_write_close();
+        redirect('auth', 'location', 303);
     }
 
     private function google_config()
@@ -134,12 +153,16 @@ class Auth extends CI_Controller
         }
         $response = curl_exec($request);
         $status = curl_getinfo($request, CURLINFO_HTTP_CODE);
+        if ($status !== 200) {
+            log_message('error', 'Moneta Google OAuth request failed, HTTP '.$status.', cURL '.curl_errno($request));
+        }
         return $status === 200 && is_string($response) ? json_decode($response, TRUE) : NULL;
     }
 
-    private function login_failed()
+    private function login_failed($message)
     {
-        $this->session->set_flashdata('gagal', 'Login Google gagal. Silakan coba lagi.');
-        redirect('dashboard');
+        $this->session->set_flashdata('gagal', $message);
+        session_write_close();
+        redirect('auth', 'location', 303);
     }
 }

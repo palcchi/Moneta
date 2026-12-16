@@ -6,6 +6,6 @@
     <?php if (!empty($qr)): ?>
         <script defer src="<?= base_url('asset/js/qrcode.js') ?>?v=1"></script>
     <?php endif; ?>
-    <script defer src="<?= base_url('asset/js/moneta.js') ?>?v=7"></script>
+    <script defer src="<?= base_url('asset/js/moneta.js') ?>?v=8"></script>
 </body>
 </html>

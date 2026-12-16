@@ -538,3 +538,62 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
     .finance-account .btn { width:100%; }
     .finance-account form + form { margin-top:8px; }
 }
+
+.account-identity {
+    display:flex;
+    align-items:center;
+    gap:16px;
+    margin-bottom:18px;
+}
+.account-identity .account-icon { margin:0; flex:none; }
+.account-identity h2 { margin:0; overflow-wrap:anywhere; }
+.account-identity p { margin:0; overflow-wrap:anywhere; }
+.account-identity .account-state {
+    color:var(--primary-dark);
+    font-size:.8rem;
+    font-weight:700;
+    margin-bottom:3px;
+}
+.account-transfer {
+    padding:16px;
+    margin:18px 0 12px;
+    border-radius:16px;
+    background:var(--soft);
+}
+.account-transfer .btn { margin-bottom:0; }
+
+@keyframes wallet-page-in {
+    from { opacity:0; transform:translateY(9px); }
+    to { opacity:1; transform:translateY(0); }
+}
+@keyframes wallet-page-out {
+    to { opacity:0; }
+}
+@keyframes wallet-fade-in {
+    from { opacity:0; }
+    to { opacity:1; }
+}
+
+@media (prefers-reduced-motion:no-preference) {
+    .btn, .wallet-actions a, .deck-controls button {
+        transition:scale 200ms var(--smooth), background-color 160ms ease, box-shadow 160ms ease;
+    }
+    :is(.wallet-actions a, .deck-controls button):active { scale:.96; }
+    .wallet-home .dashboard-side > .widget, .account-transfer {
+        animation:wallet-page-in 340ms var(--smooth) backwards;
+    }
+    .wallet-home .dashboard-side > .widget + .widget { animation-delay:55ms; }
+    .wallet-deck .deck-card {
+        transition:transform 430ms cubic-bezier(.18,.82,.22,1.03),
+            translate 300ms var(--smooth), rotate 300ms var(--smooth);
+    }
+    ::view-transition-old(root) { animation:wallet-page-out 130ms ease both; }
+    ::view-transition-new(root) { animation:wallet-fade-in 240ms var(--smooth) both; }
+    @supports not selector(:active-view-transition) {
+        .main-content { animation:wallet-fade-in 240ms var(--smooth) both; }
+    }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+    .collection-card .card-face { transition:transform 260ms var(--smooth); }
+    .collection-card .card-open:hover .card-face { transform:translateY(-3px); }
+}

@@ -29,6 +29,13 @@ if (deck) {
         });
         if (counter) {
             counter.textContent = (active + 1) + ' / ' + total;
+            if (step && !motion.matches && typeof counter.animate === 'function') {
+                counter.getAnimations().forEach(animation => animation.cancel());
+                counter.animate(
+                    [{opacity:.55, translate:'0 3px'}, {opacity:1, translate:'0 0'}],
+                    {duration:220, easing:'ease-out'}
+                );
+            }
         }
     }
     showCard(0);
