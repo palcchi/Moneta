@@ -274,6 +274,7 @@ button.keyframe:focus-visible::after {background:var(--accent);width:13px;height
 .angle-tile svg {display:block;width:100%;height:100%}
 .pose-angles {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .pose-angles button {padding-inline:5px}
+.pose-angles button[aria-pressed=true] {background:var(--accent-soft);color:var(--accent);border-color:#8caef4}
 @media (min-width:841px) and (min-height:551px) {
     .studio-layout {grid-template-columns:minmax(0,1.7fr) minmax(390px,1fr)}
     .stage-workspace {padding:9px 10px 9px 9px}

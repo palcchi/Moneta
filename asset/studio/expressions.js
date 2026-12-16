@@ -1,4 +1,4 @@
-import {createAvatar} from './avatar.js?v=11';
+import {createAvatar} from './avatar.js?v=12';
 
 const originals = [
     ['moneta-neutral','Netral','M31 29 Q31 12 50 12 Q69 12 69 29 L69 74 Q69 89 50 89 Q31 89 31 74Z',0],

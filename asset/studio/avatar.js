@@ -1,4 +1,5 @@
 import {clips, states, sampleClipTrack} from './motion.js?v=11';
+import {headSurface, surfaceDecal, ellipseContour, curveContour} from './surface.js?v=12';
 
 const svgNS = 'http://www.w3.org/2000/svg';
 export const neutralFace = 'moneta-neutral';
@@ -92,23 +93,53 @@ function hull(points) {
 function silhouette(points, project) {
     return hull(points.map(project)).map(([x,y],i)=>(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)).join(' ')+'Z';
 }
-function sphereOutline(center,radius,project) {
-    const [x,y]=project(center);
-    const [right]=project([center[0]+radius,center[1],center[2]]);
-    const [,bottom]=project([center[0],center[1]+radius,center[2]]);
+function sphereOutline(center,radius,project,perspective) {
+    const base=1+perspective*center[2];
+    const depth=2*perspective*radius**2/(Math.sqrt(base**2+8*(perspective*radius)**2)+base);
+    const ring=Math.sqrt(radius**2-depth**2);
+    const z=center[2]+depth;
+    const [x,y]=project([center[0],center[1],z]);
+    const [right]=project([center[0]+ring,center[1],z]);
+    const [,bottom]=project([center[0],center[1]+ring,z]);
     const rx=right-x,ry=bottom-y;
     return `M${x-rx} ${y}a${rx} ${ry} 0 1 0 ${2*rx} 0a${rx} ${ry} 0 1 0 ${-2*rx} 0Z`;
 }
 
 const fallbackEyes={left:[{d:'M31 29 Q31 12 50 12 Q69 12 69 29 L69 74 Q69 89 50 89 Q31 89 31 74Z'}]};
-function eyeGroup() {
-    const group=svg('g');
-    return {group, signature:null};
+const contours=new Map();
+function eyeContour(data) {
+    if (contours.has(data)) return contours.get(data);
+    const outline=svg('path',{d:data});
+    const length=outline.getTotalLength();
+    const count=clamp(Math.ceil(length/4),32,120);
+    const points=Array.from({length:count},(_,i)=>{
+        const point=outline.getPointAtLength(length*i/count);
+        return [point.x-50,point.y-50];
+    });
+    contours.set(data,points);
+    return points;
 }
-function updateEye(eye, marks) {
-    if (eye.signature===marks) return;
-    eye.signature=marks;
-    eye.group.replaceChildren(...marks.map(mark=>svg('path',{d:mark.d})));
+function eyeGroup() {
+    return {group:svg('g'), marks:null, paths:[]};
+}
+function drawEye(eye, marks, decal, x, y, width, height) {
+    if (eye.marks!==marks) {
+        eye.marks=marks;
+        eye.paths=marks.map(({d})=>({path:svg('path'),points:eyeContour(d)}));
+        eye.group.replaceChildren(...eye.paths.map(({path})=>path));
+    }
+    for (const {path,points} of eye.paths) {
+        path.setAttribute('d',decal(points.map(([u,v])=>[x+u*width,y+v*height])));
+    }
+}
+
+function shade(id,color) {
+    const gradient=svg('radialGradient',{id,cx:'34%',cy:'26%',r:'76%'});
+    const tint=(toward, amount)=>'#'+[1,3,5].map((index,i)=>
+        Math.round(mix(parseInt(color.slice(index,index+2),16),toward[i],amount)).toString(16).padStart(2,'0')).join('');
+    const shades=[['0%',tint([255,255,255],.29)],['43%',color],['100%',tint([12,23,57],.27)]];
+    gradient.append(...shades.map(([offset,fill])=>svg('stop',{offset,'stop-color':fill})));
+    return gradient;
 }
 
 export function createAvatar(target,options) {
@@ -133,7 +164,7 @@ export function createAvatar(target,options) {
     const left=eyeGroup(), right=eyeGroup(), nose=svg('path'), mouth=svg('path');
     faceGroup.append(left.group,right.group,nose,mouth);
     const faces=Object.fromEntries((options.library?.faces||[]).map(face=>[face.name,face]));
-    let pieces;
+    let pieces, faceSurface;
     let state=options.state || 'idle', active=clips[options.clip] || null, time=0, stateIndex=0;
     let face=options.face || null, visibleFace=neutralFace, previousFace=neutralFace;
     let faceAge=1, elapsed=0, paused=Boolean(options.paused), visible=true, frame=0, lastTime;
@@ -147,10 +178,14 @@ export function createAvatar(target,options) {
     let nextBlink=2.7, blinkStart=-1;
 
     function build() {
+        faceSurface=headSurface(character.body.primary);
+        defs.replaceChildren(faceClip);
         pieces=[{surface:character.body.primary, position:[0,0,0], rotation:[0,0,0],
-            followsHead:true,color:character.colors.body,head:true},...character.body.nodes].map(node=>{
+            followsHead:true,color:character.colors.body,head:true},...character.body.nodes].map((node,index)=>{
             const group=svg('g');
-            const path=svg('path',{fill:node.color});
+            const material=clipId+'-fill-'+index;
+            defs.append(shade(material,node.color));
+            const path=svg('path',{fill:'url(#'+material+')'});
             group.append(path);
             if (node.head) group.append(faceWindow);
             const surface=node.surface;
@@ -228,7 +263,7 @@ export function createAvatar(target,options) {
             const {node,local,path,sphereRadius}=piece;
             const center=node.followsHead?rotate(node.position):node.position;
             const transform=node.followsHead?rotate:point=>point;
-            const outline=sphereRadius?sphereOutline(center,sphereRadius,project):
+            const outline=sphereRadius?sphereOutline(center,sphereRadius,project,strength/650):
                 silhouette(local.map(point=>transform(point).map((value,i)=>value+center[i])),project);
             path.setAttribute('d',outline);
             if (node.head) clipShape.setAttribute('d',outline);
@@ -263,39 +298,32 @@ export function createAvatar(target,options) {
             ? Math.sin(Math.PI*blinkPhase)**1.5 : 0;
         const lids=Math.max(blink,automaticBlink,fixedView?0:sample('lids',[0])[0]);
         const open=clamp((1-.89*lids)*(1-.94*Math.sin(smooth(shift)*Math.PI)**1.4),.055,1);
-        const normal=rotate([0,0,1]);
-        faceGroup.setAttribute('visibility',normal[2]>.09?'visible':'hidden');
         const faceConfig=character.face, surface=character.body.primary;
-        const {width,height,depth}=surface;
-        const faceZ=depth*.47;
-        const place=(x,y)=>project(rotate([x,y,faceZ]));
+        const {width,height}=surface;
+        const decal=surfaceDecal(faceSurface,rotate,project,strength/650);
         const pointGap=width*.17*faceConfig.eyes.gap;
         const y=faceConfig.eyes.shiftY*height*.5;
         const eyeSize=clamp(sample('eyeSize',[1])[0]+bigEyes,.2,3);
         const eyeWidth=.68*(width/240)*faceConfig.eyes.width*eyeSize;
-        const sideWeight=clamp(Math.sin(rotation[1]*degrees)*.22,-.22,.22);
         const eyeHeight=.63*(height/240)*faceConfig.eyes.height*open*eyeSize;
-        const [centerX,centerY]=place(0,0);
-        const [basisX,basisY]=place(1,0), [basisU,basisV]=place(0,1);
-        faceGroup.setAttribute('transform','matrix('+[basisX-centerX,basisY-centerY,basisU-centerX,basisV-centerY,centerX,centerY].join(' ')+')');
         faceGroup.setAttribute('fill',character.colors.eyes);
-        updateEye(left,marks.left);
-        updateEye(right,marks.right || marks.left);
-        left.group.setAttribute('transform',`translate(${-pointGap} ${y}) scale(${eyeWidth*(1-sideWeight)} ${eyeHeight}) translate(-50 -50)`);
-        right.group.setAttribute('transform',`translate(${pointGap} ${y}) scale(${(marks.right?eyeWidth:-eyeWidth)*(1+sideWeight)} ${eyeHeight}) translate(-50 -50)`);
+        drawEye(left,marks.left,decal,-pointGap,y,eyeWidth,eyeHeight);
+        drawEye(right,marks.right || marks.left,decal,pointGap,y,marks.right?eyeWidth:-eyeWidth,eyeHeight);
         const n=faceConfig.nose;
         if (n?.enabled) {
             const {x,y,width:w,height:h}=n;
-            nose.setAttribute('d',n.shape==='inverted-triangle'?`M${x-w/2} ${y-h/2}H${x+w/2}L${x} ${y+h/2}Z`:
-                `M${x-w/2} ${y}a${w/2} ${h/2} 0 1 0 ${w} 0a${w/2} ${h/2} 0 1 0 ${-w} 0Z`);
+            const contour=n.shape==='inverted-triangle' ? [[x-w/2,y-h/2],[x+w/2,y-h/2],[x,y+h/2]] :
+                ellipseContour(x,y,w,h);
+            nose.setAttribute('d',decal(contour));
         } else nose.removeAttribute('d');
         const m=faceConfig.mouth;
         if (m?.enabled) {
             const {x,y,width:w,height:h}=m;
             const smile=mix(faces[previousFace]?.smile || 0,faces[visibleFace]?.smile || 0,smooth(shift));
             const curve=(smile || .35)*h;
-            mouth.setAttribute('d',m.shape==='ellipse'?`M${x-w/2} ${y}a${w/2} ${h/2} 0 1 0 ${w} 0a${w/2} ${h/2} 0 1 0 ${-w} 0Z`:
-                `M${x-w/2} ${y-curve/2}Q${x} ${y+curve} ${x+w/2} ${y-curve/2}Q${x} ${y+curve+h*.48} ${x-w/2} ${y-curve/2}Z`);
+            const contour=m.shape==='ellipse' ? ellipseContour(x,y,w,h) :
+                curveContour([x-w/2,y-curve/2],[x,y+curve],[x+w/2,y-curve/2],[x,y+curve+h*.48]);
+            mouth.setAttribute('d',decal(contour));
         } else mouth.removeAttribute('d');
         if (active) options.onClipFrame?.(time);
         options.onProgress?.(selected.name,time,selected.duration);

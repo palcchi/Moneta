@@ -1,7 +1,7 @@
-import {createAvatar, readCharacter, surfacePresets} from './avatar.js?v=11';
+import {createAvatar, readCharacter, surfacePresets} from './avatar.js?v=12';
 import {states, stateNames} from './motion.js?v=11';
-import {setupExpressions, studioFaces, expressionMotion} from './expressions.js?v=11';
-import {createTimeline} from './timeline.js?v=11';
+import {setupExpressions, studioFaces, expressionMotion} from './expressions.js?v=12';
+import {createTimeline} from './timeline.js?v=12';
 import {setupLayerControls} from './layer-controls.js?v=10';
 
 const blue = {

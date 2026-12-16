@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#ffffff">
     <title>Moneta · Avatar Studio</title>
     <link rel="icon" href="<?= base_url('asset/img/moneta-orbit.svg') ?>" type="image/svg+xml">
-    <link rel="stylesheet" href="<?= base_url('asset/studio/editor.css') ?>?v=11">
-    <script type="module" src="<?= base_url('asset/studio/editor.js') ?>?v=11"></script>
+    <link rel="stylesheet" href="<?= base_url('asset/studio/editor.css') ?>?v=12">
+    <script type="module" src="<?= base_url('asset/studio/editor.js') ?>?v=12"></script>
 </head>
 <body>
     <a class="skip" href="#editor">Langsung ke editor</a>
