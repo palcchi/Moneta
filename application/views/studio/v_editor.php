@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#ffffff">
     <title>Moneta · Avatar Studio</title>
     <link rel="icon" href="<?= base_url('asset/img/moneta-orbit.svg') ?>" type="image/svg+xml">
-    <link rel="stylesheet" href="<?= base_url('asset/studio/editor.css') ?>?v=6">
-    <script type="module" src="<?= base_url('asset/studio/editor.js') ?>?v=6"></script>
+    <link rel="stylesheet" href="<?= base_url('asset/studio/editor.css') ?>?v=7">
+    <script type="module" src="<?= base_url('asset/studio/editor.js') ?>?v=7"></script>
 </head>
 <body>
     <a class="skip" href="#editor">Langsung ke editor</a>
@@ -23,6 +23,18 @@
                     <div class="stage-grid" aria-hidden="true"></div>
                     <div id="avatar-preview"><p>Memuat avatar…</p></div>
                     <button type="button" id="photo-open" class="photo-open">Foto avatar</button>
+                    <div class="construction-tools" id="construction-tools" hidden>
+                        <div class="construction-views" role="group" aria-label="Sudut pandang layer">
+                            <button type="button" data-layer-view="front" aria-pressed="true">Depan</button>
+                            <button type="button" data-layer-view="side" aria-pressed="false">Samping</button>
+                            <button type="button" data-layer-view="top" aria-pressed="false">Atas</button>
+                        </div>
+                        <div class="axis-handles" role="group" aria-label="Geser layer per sumbu">
+                            <button type="button" data-layer-axis="x" aria-label="Geser sumbu X">X <span></span></button>
+                            <button type="button" data-layer-axis="y" aria-label="Geser sumbu Y">Y <span></span></button>
+                            <button type="button" data-layer-axis="z" aria-label="Geser sumbu Z">Z <span></span></button>
+                        </div>
+                    </div>
                 </div>
                 <div class="timeline-transport" id="timeline-transport" hidden>
                     <button type="button" id="clip-play" aria-label="Putar klip">Putar</button>
@@ -92,7 +104,7 @@
                             </details>
                             <section class="body-editor" aria-labelledby="body-editor-title">
                                 <div class="body-editor-heading">
-                                    <h3 id="body-editor-title">Bagian tubuh</h3>
+                                    <h3 id="body-editor-title">Layer bentuk</h3>
                                     <span id="part-count" aria-live="polite">0 / 16</span>
                                 </div>
                                 <div class="part-actions">
@@ -107,8 +119,12 @@
                                 </div>
                                 <p id="part-empty">Tambahkan bentuk untuk membuat telinga, antena, atau aksesori.</p>
                                 <div id="part-panel" hidden>
-                                    <label for="part-select">Bagian aktif</label>
-                                    <select id="part-select"></select>
+                                    <ul class="layer-list" id="layer-list" aria-label="Layer bentuk"></ul>
+                                    <div class="part-actions layer-actions" role="group" aria-label="Urutan layer">
+                                        <button type="button" id="layer-earlier">Naik</button>
+                                        <button type="button" id="layer-later">Turun</button>
+                                        <button type="button" id="layer-move" aria-pressed="false">Geser di panggung</button>
+                                    </div>
                                     <div class="part-actions part-edit-actions">
                                         <button type="button" id="part-duplicate">Duplikat</button>
                                         <button type="button" id="part-mirror">Cermin</button>
@@ -200,6 +216,7 @@
                 </section>
                 <section class="inspector-body" role="tabpanel" id="panel-faces" aria-labelledby="tab-faces" hidden>
                     <header class="panel-heading"><span class="avatar-context" data-avatar-title>Biru</span><h2>Ekspresi</h2></header>
+                    <label class="toggle"><input type="checkbox" id="expression-idle" checked> Gerak idle ekspresi</label>
                     <div class="face-gallery" id="face-gallery"></div>
                 </section>
                 <section class="inspector-body export-area" role="tabpanel" id="panel-export" aria-labelledby="tab-export" hidden>

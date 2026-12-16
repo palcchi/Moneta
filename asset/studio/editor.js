@@ -1,6 +1,7 @@
-import {createAvatar, readCharacter, surfacePresets, states, stateNames} from './vendor/avatar-runtime.js?v=4';
-import {setupExpressions, studioFaces} from './expressions.js?v=6';
-import {createTimeline} from './timeline.js?v=4';
+import {createAvatar, readCharacter, surfacePresets, states, stateNames} from './vendor/avatar-runtime.js?v=7';
+import {setupExpressions, studioFaces, expressionMotion} from './expressions.js?v=7';
+import {createTimeline} from './timeline.js?v=7';
+import {setupLayerControls} from './layer-controls.js?v=7';
 
 const blue = {
     name:'Biru', shape:'sphere', body:'#2563eb', eyes:'#ffffff',
@@ -55,7 +56,11 @@ const fields = [...form.querySelectorAll('[data-design]')];
 const lookFields = [...form.querySelectorAll('[data-look]')];
 const defaultLook = {eyeWidth:96, eyeShift:-6, perspective:55, nose:'none', outlineWidth:0, outlineColor:'#172644'};
 const partPanel = document.getElementById('part-panel');
-const partSelect = document.getElementById('part-select');
+const layerList = document.getElementById('layer-list');
+const layerEarlier = document.getElementById('layer-earlier');
+const layerLater = document.getElementById('layer-later');
+const idleToggle = document.getElementById('expression-idle');
+let constructionRotation = null;
 const partFields = [...partPanel.querySelectorAll('[data-part]')];
 const partAdd = document.getElementById('part-add');
 const partDuplicate = document.getElementById('part-duplicate');
@@ -110,8 +115,32 @@ function refreshPartPanel() {
     document.getElementById('part-empty').hidden = Boolean(parts.length);
     partPanel.hidden = !parts.length;
     partAdd.disabled = partDuplicate.disabled = partMirror.disabled = parts.length >= maxParts;
-    partSelect.replaceChildren(...parts.map((part, index) => new Option(part.name, index)));
-    partSelect.value = activePart;
+    layerEarlier.disabled = activePart <= 0;
+    layerLater.disabled = activePart >= parts.length - 1;
+    layerList.replaceChildren(...parts.map((part, index) => {
+        const li = document.createElement('li');
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.setAttribute('aria-pressed', String(index === activePart));
+        const swatch = document.createElement('span');
+        swatch.className = 'layer-swatch';
+        swatch.style.backgroundColor = part.color;
+        swatch.setAttribute('aria-hidden', 'true');
+        const label = document.createElement('span');
+        label.textContent = part.name;
+        const number = document.createElement('small');
+        number.textContent = index + 1;
+        number.setAttribute('aria-hidden', 'true');
+        button.append(swatch, label, number);
+        button.addEventListener('click', () => {
+            activePart = index;
+            refreshPartPanel();
+            focusActiveLayer();
+            layerControls.setEnabled(true);
+        });
+        li.append(button);
+        return li;
+    }));
     const current = parts[activePart];
     for (const field of partFields) {
         field.disabled = !current;
@@ -120,7 +149,39 @@ function refreshPartPanel() {
         if (field.type === 'checkbox') field.checked = value;
         else field.value = value;
     }
+    layerControls.sync();
 }
+
+function focusActiveLayer() {
+    layerList.querySelector('button[aria-pressed="true"]')?.focus({preventScroll:true});
+}
+
+function moveLayer(distance) {
+    const next = activePart + distance;
+    if (next < 0 || next >= parts.length) return;
+    [parts[activePart], parts[next]] = [parts[next], parts[activePart]];
+    activePart = next;
+    refreshPartPanel();
+    focusActiveLayer();
+    partChanged();
+}
+
+const layerControls = setupLayerControls({
+    stage:stage.parentElement, preview:stage,
+    currentPart:() => parts[activePart],
+    onUpdate:values => {
+        Object.assign(parts[activePart], values);
+        for (const field of partFields) {
+            if (Object.hasOwn(values, field.dataset.part)) field.value = values[field.dataset.part];
+        }
+        layerControls.sync();
+        partChanged();
+    },
+    onView:rotation => {
+        constructionRotation = rotation;
+        player?.setConstructionView(rotation);
+    }
+});
 
 function partChanged() {
     updateStatus();
@@ -132,7 +193,8 @@ function appendPart(part) {
     parts.push(part);
     activePart = parts.length - 1;
     refreshPartPanel();
-    partSelect.focus();
+    focusActiveLayer();
+    layerControls.setEnabled(true);
     partChanged();
 }
 
@@ -191,17 +253,23 @@ function render() {
         status.textContent = 'Pengaturan avatar tidak dapat ditampilkan.';
         return;
     }
-    player?.destroy();
-    stage.replaceChildren();
-    const clipTime = clip ? timeline.time : 0;
-    player = createAvatar(stage, {character:checked.value, ...(clip ? {clip} : {state}), paused:paused || Boolean(clip),
-        size:'100%', lookAt:look, face:face || undefined, library:{faces:studioFaces},
-        followPointer:pointer.checked && !motionPreference.matches, ariaLabel:next.name,
-        onClipFrame: seconds => { if (clip) timeline.updateTime(seconds); },
-        onStateChange: next => { if (next && !clip) syncState(next); }});
-    if (clip) {
-        player.seekClip(timeline.definition, clipTime);
-        if (!paused) player.resume(true);
+    if (player) {
+        player.setCharacter(checked.value, next.name);
+        if (clip && paused && !constructionRotation) player.seekClip(timeline.definition, timeline.time);
+    } else {
+        stage.replaceChildren();
+        const clipTime = clip ? timeline.time : 0;
+        player = createAvatar(stage, {character:checked.value, ...(clip ? {clip} : {state}), paused:paused || Boolean(clip),
+            size:'100%', lookAt:look, face:face || undefined, library:{faces:studioFaces},
+            followPointer:pointer.checked && !motionPreference.matches, ariaLabel:next.name,
+            onClipFrame: seconds => { if (clip) timeline.updateTime(seconds); },
+            onStateChange: next => { if (next && !clip) syncState(next); }});
+        syncIdleMotion();
+        if (constructionRotation) player.setConstructionView(constructionRotation);
+        if (clip) {
+            player.seekClip(timeline.definition, clipTime);
+            if (!paused) player.resume(true);
+        }
     }
     rendered = next;
     updatePauseButton();
@@ -213,6 +281,7 @@ function scheduleRender() {
 }
 
 function loadDesign(name, design, id = null) {
+    layerControls.setEnabled(false);
     projectId = id;
     nameField.value = name;
     for (const field of fields) field.value = design[field.dataset.design];
@@ -259,9 +328,16 @@ function playState(name) {
 for (const name of stateNames) stateSelect.add(new Option(labelName(name), name));
 syncState(state);
 stateSelect.addEventListener('change', () => playState(stateSelect.value));
+function syncIdleMotion() {
+    player?.setIdleMotion(idleToggle.checked && face ? expressionMotion[face] || null : null);
+}
+
+idleToggle.addEventListener('change', syncIdleMotion);
 setupExpressions(name => {
     face = name;
+    if (name && !clip && state !== 'idle') playState('idle');
     player?.setFace(face);
+    syncIdleMotion();
 });
 
 function updatePauseButton() {
@@ -301,6 +377,7 @@ function revealPanel(panel) {
 }
 
 function showAvatarEditor(editing) {
+    if (!editing) layerControls.setEnabled(false);
     form.hidden = !editing;
     libraryPanel.hidden = editing;
     revealPanel(editing ? form : libraryPanel);
@@ -315,6 +392,7 @@ function activateTab(selected, moveToPanel = true) {
         document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
     }
     stage.parentElement.classList.toggle('pose-active', selected.id === 'tab-pose');
+    if (selected.id !== 'tab-avatar') layerControls.setEnabled(false);
     const editingClip = selected.id === 'tab-clips';
     document.getElementById('editor').classList.toggle('clip-workspace', editingClip);
     document.getElementById('timeline-transport').hidden = !editingClip;
@@ -378,10 +456,8 @@ partAdd.addEventListener('click', () => {
         rx:0, ry:0, rz:0, roundness:56
     });
 });
-partSelect.addEventListener('change', () => {
-    activePart = Number(partSelect.value);
-    refreshPartPanel();
-});
+layerEarlier.addEventListener('click', () => moveLayer(-1));
+layerLater.addEventListener('click', () => moveLayer(1));
 partDuplicate.addEventListener('click', () => copyPart(false));
 partMirror.addEventListener('click', () => copyPart(true));
 partRemove.addEventListener('click', () => {
@@ -389,7 +465,8 @@ partRemove.addEventListener('click', () => {
     parts.splice(activePart, 1);
     activePart = Math.max(0, Math.min(activePart, parts.length - 1));
     refreshPartPanel();
-    (parts.length ? partSelect : partAdd).focus();
+    if (parts.length) focusActiveLayer();
+    else partAdd.focus();
     partChanged();
 });
 for (const field of partFields) {
@@ -406,10 +483,12 @@ for (const field of partFields) {
         } else if (key === 'name') {
             if (!field.value.trim()) return;
             part.name = field.value.trim();
-            partSelect.selectedOptions[0].textContent = part.name;
+            layerList.children[activePart].querySelector('span:nth-child(2)').textContent = part.name;
         } else {
             part[key] = field.value;
+            if (key === 'color') layerList.children[activePart].querySelector('.layer-swatch').style.backgroundColor = part.color;
         }
+        layerControls.sync();
         partChanged();
     });
     field.addEventListener('blur', () => {
@@ -461,7 +540,10 @@ pointer.addEventListener('change', () => player?.setFollowPointer(pointer.checke
 motionPreference.addEventListener('change', event => {
     paused = event.matches;
     timeline.setPlaying(Boolean(clip) && !paused);
-    scheduleRender();
+    player?.setFollowPointer(pointer.checked && !event.matches);
+    if (paused) player?.pause();
+    else player?.resume(Boolean(clip));
+    updatePauseButton();
 });
 
 function readSelection() {

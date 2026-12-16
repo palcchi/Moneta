@@ -33,6 +33,8 @@ import {
   type GestureName,
 } from '@bible-strong/avatar-core'
 
+export type IdleMotion = { cycle: number; rise: number; sway: number; squash: number; eyes: number; beats: number }
+
 export type CreateAvatarOptions = {
   /**
    * The character to draw: a character exported by the Studio, or an `.avatar.json` of the
@@ -103,6 +105,9 @@ export type AvatarController = {
   pause(): void
   resume(explicitPlayback?: boolean): void
   seekClip(clip: ClipDefinition, seconds: number): void
+  setCharacter(character: AvatarCharacter, label: string): void
+  setIdleMotion(motion: IdleMotion | null): void
+  setConstructionView(rotation: [number, number, number] | null): void
   /** Look at a point, or `null` to look nowhere in particular. The head turns there smoothly. */
   setLookAt(target: readonly [number, number] | null): void
   setFollowPointer(follow: boolean): void
@@ -332,7 +337,7 @@ export function createAvatar(
     library,
   }: CreateAvatarOptions
 ): AvatarController {
-  const character = characterOf(input)
+  let character = characterOf(input)
   const mount = resolveTarget(target)
   const id = `bs-avatar-web-${++instances}`
 
@@ -343,9 +348,11 @@ export function createAvatar(
   host.style.height = dimension(size)
   host.setAttribute('role', 'img')
   host.setAttribute('aria-label', ariaLabel)
-  const picture = buildPicture(character, id)
+  let picture = buildPicture(character, id)
   picture.svg.style.transition = 'filter 300ms ease-out'
+  let isMuted = muted
   const setMuted = (on: boolean) => {
+    isMuted = on
     picture.svg.style.filter = on ? 'grayscale(1)' : ''
   }
   setMuted(muted)
@@ -383,7 +390,30 @@ export function createAvatar(
   // When the avatar was last asked for something: the first frame after it.
   let askedAt: number | undefined
 
+  let construction: [number, number, number] | null = null
+  let idleMotion: IdleMotion | null = null
+  let previousMotion: IdleMotion | null = null
+  let idleClock = 0
+  let changedAt = 0
+  const idleOffsets = (motion: IdleMotion | null) => {
+    if (!motion) return [0, 0, 0, 0]
+    const phase = 2 * Math.PI * idleClock / motion.cycle
+    const pulse = (1 - Math.cos(phase * motion.beats)) / 2
+    return [Math.sin(phase) * motion.sway, pulse * motion.rise, pulse * motion.squash, pulse * motion.eyes]
+  }
   const draw = (frame: ReturnType<typeof playerFrame> | ReturnType<typeof engineFrame> = engineFrame(engine)) => {
+    if (construction) {
+      frame = { ...playerFrame(engine.player), position:[0, 0], rotation:construction,
+        squash:[1, 1], zoom:0.57, lids:0, opacity:1 }
+    } else if (engine.state === 'idle' && !held && !prefersReducedMotion()) {
+      const progress = Math.min(1, (idleClock - changedAt) / 0.32)
+      const blend = progress * progress * (3 - 2 * progress)
+      const previous = idleOffsets(previousMotion)
+      const [x, y, stretch, eyes] = idleOffsets(idleMotion).map((value, i) => previous[i] + (value - previous[i]) * blend)
+      frame = { ...frame, position:[frame.position[0] + x, frame.position[1] + y],
+        squash:[frame.squash[0] * (1 - stretch * 0.55), frame.squash[1] * (1 + stretch)],
+        eyeSize:frame.eyeSize * (1 + eyes) }
+    }
     paint(picture, renderCharacterFrame(character, frame), id)
     if (engine.state === null && engine.player.clip) onClipFrame?.(engine.player.time)
   }
@@ -396,7 +426,9 @@ export function createAvatar(
     request = null
     if (destroyed) return
     // A frame that comes late does not throw the avatar: the engine caps its own step.
-    advanceEngine(engine, last === undefined ? 0 : (now - last) / 1000)
+    const step = last === undefined ? 0 : Math.min(0.05, (now - last) / 1000)
+    idleClock += step
+    advanceEngine(engine, step)
     last = now
     askedAt ??= now
     const frame = engineFrame(engine)
@@ -417,7 +449,7 @@ export function createAvatar(
   }
   // Something was asked of the avatar: run it, or show the pose it settles in.
   const refresh = () => {
-    if (destroyed || held) return
+    if (destroyed || held || construction) return
     if (!explicitPlayback && prefersReducedMotion()) {
       stopLoop()
       for (let step = 0; step < SETTLE_STEPS; step += 1) advanceEngine(engine, SETTLE_STEP_SECONDS)
@@ -524,6 +556,38 @@ export function createAvatar(
       resumeEngine(engine)
       ask()
     },
+    setCharacter(next, label) {
+      const rebuild = character.body.nodes.length !== next.body.nodes.length ||
+        JSON.stringify(character.style?.outline) !== JSON.stringify(next.style?.outline)
+      character = next
+      host.setAttribute('aria-label', label)
+      if (rebuild) {
+        const oldPicture = picture
+        picture = buildPicture(character, id)
+        picture.svg.style.transition = 'filter 300ms ease-out'
+        setMuted(isMuted)
+        oldPicture.svg.replaceWith(picture.svg)
+      }
+      draw()
+    },
+    setIdleMotion(motion) {
+      if (idleMotion === motion) return
+      previousMotion = idleMotion
+      idleMotion = motion
+      changedAt = idleClock
+      ask()
+    },
+    setConstructionView(rotation) {
+      construction = rotation
+      if (rotation) {
+        stopLoop()
+        settlePlayerFace(engine.player)
+        draw()
+      } else {
+        draw()
+        ask()
+      }
+    },
     seekClip(clip, seconds) {
       if (engine.state !== null) {
         // A catalogue state can leave an in-flight spinner over the character.
@@ -579,3 +643,4 @@ export function createAvatar(
 }
 
 export type { AvatarCharacter, GestureName }
+
