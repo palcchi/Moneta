@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#ffffff">
     <title>Moneta · Avatar Studio</title>
     <link rel="icon" href="<?= base_url('asset/img/moneta-orbit.svg') ?>" type="image/svg+xml">
-    <link rel="stylesheet" href="<?= base_url('asset/studio/editor.css') ?>?v=10">
-    <script type="module" src="<?= base_url('asset/studio/editor.js') ?>?v=10"></script>
+    <link rel="stylesheet" href="<?= base_url('asset/studio/editor.css') ?>?v=11">
+    <script type="module" src="<?= base_url('asset/studio/editor.js') ?>?v=11"></script>
 </head>
 <body>
     <a class="skip" href="#editor">Langsung ke editor</a>
@@ -62,6 +62,10 @@
                                 <button class="primary" type="button" id="project-edit">Edit avatar</button>
                                 <button type="button" id="project-new">+ Avatar baru</button>
                             </div>
+                        </section>
+                        <section class="editor-card" aria-labelledby="character-sheet-title">
+                            <h2 id="character-sheet-title">Sudut karakter</h2>
+                            <div class="character-sheet" id="character-sheet"></div>
                         </section>
                         <section class="editor-card" id="koleksi" aria-labelledby="koleksi-title">
                             <h2 id="koleksi-title">Koleksi saya</h2>
@@ -177,6 +181,14 @@
                     <label>Horizontal<input type="range" min="-100" max="100" value="0" data-pose="0"></label>
                     <label>Vertikal<input type="range" min="-100" max="100" value="0" data-pose="1"></label>
                     <label class="toggle"><input type="checkbox" id="follow-pointer"> Ikuti kursor</label>
+                    <div class="pose-angles" id="pose-angles" role="group" aria-label="Sudut pandang avatar">
+                        <button type="button" data-pose-view="front" aria-pressed="false">Depan</button>
+                        <button type="button" data-pose-view="quarter" aria-pressed="false">¾ depan</button>
+                        <button type="button" data-pose-view="side" aria-pressed="false">Samping</button>
+                        <button type="button" data-pose-view="back" aria-pressed="false">Belakang</button>
+                        <button type="button" data-pose-view="top" aria-pressed="false">Atas</button>
+                        <button type="button" data-pose-view="low" aria-pressed="false">Bawah</button>
+                    </div>
                     <button type="button" id="pose-reset">Reset arah</button>
                 </section>
                 <section class="inspector-body" role="tabpanel" id="panel-states" aria-labelledby="tab-states" hidden>
@@ -238,9 +250,19 @@
                 </section>
             </div>
             <div class="workspace-dock">
+                <div class="playback-status">
+                    <div class="playback-caption">
+                        <span class="player-mode"><span class="live-dot" aria-hidden="true"></span><span id="player-mode">Santai</span></span>
+                        <span id="player-clip"></span>
+                        <span id="player-time"></span>
+                    </div>
+                    <progress id="player-progress" aria-label="Progres animasi" value="0" max="1"></progress>
+                </div>
                 <div class="transport" aria-label="Pemutar animasi">
-                    <span class="player-mode"><span class="live-dot" aria-hidden="true"></span><span id="player-mode">Santai</span></span>
                     <button type="button" class="action-pause" id="motion-pause" aria-pressed="false">Jeda</button>
+                    <button type="button" id="motion-stop" aria-label="Stop animasi" title="Stop animasi">
+                        <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="3" y="3" width="10" height="10" rx="2" fill="currentColor"/></svg>
+                    </button>
                     <button type="button" id="face-open" title="Ekspresi"><span id="face-current">Otomatis</span></button>
                     <div class="gesture-row" role="group" aria-label="Gestur">
                         <button type="button" data-gesture="nod">Angguk</button>

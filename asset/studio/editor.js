@@ -1,7 +1,7 @@
-import {createAvatar, readCharacter, surfacePresets} from './avatar.js?v=10';
-import {states, stateNames} from './motion.js?v=10';
-import {setupExpressions, studioFaces, expressionMotion} from './expressions.js?v=10';
-import {createTimeline} from './timeline.js?v=10';
+import {createAvatar, readCharacter, surfacePresets} from './avatar.js?v=11';
+import {states, stateNames} from './motion.js?v=11';
+import {setupExpressions, studioFaces, expressionMotion} from './expressions.js?v=11';
+import {createTimeline} from './timeline.js?v=11';
 import {setupLayerControls} from './layer-controls.js?v=10';
 
 const blue = {
@@ -62,6 +62,17 @@ const layerEarlier = document.getElementById('layer-earlier');
 const layerLater = document.getElementById('layer-later');
 const idleToggle = document.getElementById('expression-idle');
 let constructionRotation = null;
+let inspectionRotation = null;
+const previewAngles = {
+    front:{label:'Depan',rotation:[0,0,0]}, quarter:{label:'¾ depan',rotation:[-8,37,0]},
+    side:{label:'Samping',rotation:[0,90,0]}, back:{label:'Belakang',rotation:[0,180,0]},
+    top:{label:'Atas',rotation:[-90,0,0]}, low:{label:'Bawah',rotation:[33,-22,0]}
+};
+const playbackProgress = document.getElementById('player-progress');
+const playbackClip = document.getElementById('player-clip');
+const playbackTime = document.getElementById('player-time');
+const characterSheet = document.getElementById('character-sheet');
+let sheetSignature = '';
 const partFields = [...partPanel.querySelectorAll('[data-part]')];
 const partAdd = document.getElementById('part-add');
 const partDuplicate = document.getElementById('part-duplicate');
@@ -256,7 +267,7 @@ function render() {
     }
     if (player) {
         player.setCharacter(checked.value, next.name);
-        if (clip && paused && !constructionRotation) player.seekClip(timeline.definition, timeline.time);
+        if (clip && paused && !constructionRotation && !inspectionRotation) player.seekClip(timeline.definition, timeline.time);
     } else {
         stage.replaceChildren();
         const clipTime = clip ? timeline.time : 0;
@@ -264,15 +275,17 @@ function render() {
             size:'100%', lookAt:look, face:face || undefined, library:{faces:studioFaces},
             followPointer:pointer.checked && !motionPreference.matches, ariaLabel:next.name,
             onClipFrame: seconds => { if (clip) timeline.updateTime(seconds); },
+            onProgress: updatePlaybackStatus,
             onStateChange: next => { if (next && !clip) syncState(next); }});
         syncIdleMotion();
-        if (constructionRotation) player.setConstructionView(constructionRotation);
+        if (constructionRotation || inspectionRotation) player.setConstructionView(constructionRotation || inspectionRotation);
         if (clip) {
             player.seekClip(timeline.definition, clipTime);
             if (!paused) player.resume(true);
         }
     }
     rendered = next;
+    if (!libraryPanel.hidden && document.getElementById('tab-avatar').getAttribute('aria-selected') === 'true') drawCharacterSheet(next);
     updatePauseButton();
 }
 
@@ -335,12 +348,52 @@ function syncIdleMotion() {
 }
 
 idleToggle.addEventListener('change', syncIdleMotion);
-setupExpressions(characterize({...blue, look:defaultLook}, blue.name), name => {
+const updateExpressionPreview = setupExpressions(characterize({...blue, look:defaultLook}, blue.name), name => {
     face = name;
     if (name && !clip && state !== 'idle') playState('idle');
     player?.setFace(face);
     syncIdleMotion();
 });
+
+function updatePlaybackStatus(name, seconds, duration) {
+    const clipTitle = labelName(name);
+    const time = seconds.toFixed(1) + ' / ' + duration.toFixed(1) + ' dtk';
+    if (playbackClip.textContent !== clipTitle) playbackClip.textContent = clipTitle;
+    if (playbackTime.textContent !== time) playbackTime.textContent = time;
+    playbackProgress.value = seconds/duration;
+}
+
+function inspectAngle(angle) {
+    inspectionRotation = angle ? previewAngles[angle].rotation : null;
+    for (const button of document.querySelectorAll('[data-pose-view]')) {
+        button.setAttribute('aria-pressed',String(button.dataset.poseView === angle));
+    }
+    player?.setConstructionView(inspectionRotation);
+}
+
+function drawCharacterSheet(character) {
+    const signature = JSON.stringify(character);
+    if (sheetSignature === signature) return;
+    sheetSignature = signature;
+    characterSheet.replaceChildren(...Object.entries(previewAngles).map(([name, angle]) => {
+        const button = document.createElement('button');
+        button.className = 'angle-tile';
+        button.type = 'button';
+        const thumbnail = document.createElement('span');
+        thumbnail.setAttribute('aria-hidden','true');
+        const sample = createAvatar(thumbnail,{character,paused:true,size:'100%',library:{faces:studioFaces}});
+        sample.setConstructionView(angle.rotation);
+        const image = thumbnail.querySelector('svg').cloneNode(true);
+        sample.destroy();
+        thumbnail.append(image);
+        button.append(thumbnail,angle.label);
+        button.addEventListener('click',() => {
+            activateTab(document.getElementById('tab-pose'));
+            inspectAngle(name);
+        });
+        return button;
+    }));
+}
 
 function updatePauseButton() {
     pauseButton.textContent = paused ? 'Putar' : 'Jeda';
@@ -379,7 +432,10 @@ function revealPanel(panel) {
 }
 
 function showAvatarEditor(editing) {
-    if (!editing) layerControls.setEnabled(false);
+    if (!editing) {
+        layerControls.setEnabled(false);
+        drawCharacterSheet(characterize(readDesign()));
+    }
     form.hidden = !editing;
     libraryPanel.hidden = editing;
     revealPanel(editing ? form : libraryPanel);
@@ -395,6 +451,11 @@ function activateTab(selected, moveToPanel = true) {
     }
     stage.parentElement.classList.toggle('pose-active', selected.id === 'tab-pose');
     if (selected.id !== 'tab-avatar') layerControls.setEnabled(false);
+    if (!['tab-pose','tab-export'].includes(selected.id) && inspectionRotation) inspectAngle(null);
+    stage.parentElement.classList.toggle('photo-preview',selected.id === 'tab-export');
+    if (selected.id === 'tab-export') syncPhotoPreview();
+    if (selected.id === 'tab-faces') updateExpressionPreview(characterize(readDesign()));
+    if (selected.id === 'tab-avatar' && !libraryPanel.hidden) drawCharacterSheet(characterize(readDesign()));
     const editingClip = selected.id === 'tab-clips';
     document.getElementById('editor').classList.toggle('clip-workspace', editingClip);
     document.getElementById('timeline-transport').hidden = !editingClip;
@@ -420,6 +481,7 @@ document.getElementById('project-edit').addEventListener('click', () => showAvat
 document.getElementById('project-back').addEventListener('click', () => showAvatarEditor(false));
 
 function applyPose(point) {
+    if (inspectionRotation) inspectAngle(null);
     look = point;
     poseFields.forEach((field, index) => { field.value = point ? Math.round(point[index] * 100) : 0; });
     player?.setLookAt(look);
@@ -429,6 +491,10 @@ for (const field of poseFields) {
     field.addEventListener('input', () => applyPose(poseFields.map(item => item.valueAsNumber / 100)));
 }
 document.getElementById('pose-reset').addEventListener('click', () => applyPose(null));
+document.getElementById('pose-angles').addEventListener('click', event => {
+    const button = event.target.closest('[data-pose-view]');
+    if (button) inspectAngle(button.getAttribute('aria-pressed') === 'true' ? null : button.dataset.poseView);
+});
 const poseStage = stage.parentElement;
 function dragPose(event) {
     const {left, top, width, height} = poseStage.getBoundingClientRect();
@@ -436,7 +502,8 @@ function dragPose(event) {
     applyPose([clamp(2 * (event.clientX - left) / width - 1), clamp(1 - 2 * (event.clientY - top) / height)]);
 }
 poseStage.addEventListener('pointerdown', event => {
-    if (!poseStage.classList.contains('pose-active') || event.button !== 0 || !event.isPrimary) return;
+    if (!poseStage.classList.contains('pose-active') || event.button !== 0 || !event.isPrimary ||
+        event.target.closest('button')) return;
     poseStage.setPointerCapture(event.pointerId);
     dragPose(event);
 });
@@ -536,6 +603,16 @@ pauseButton.addEventListener('click', () => {
     if (paused) player?.pause();
     else player?.resume(Boolean(clip));
     timeline.setPlaying(Boolean(clip) && !paused);
+    updatePauseButton();
+});
+document.getElementById('motion-stop').addEventListener('click', () => {
+    if (inspectionRotation) inspectAngle(null);
+    paused = true;
+    player?.pause();
+    if (clip) {
+        timeline.setPlaying(false);
+        showClip(timeline.definition,0,false);
+    } else player?.setState(state);
     updatePauseButton();
 });
 pointer.addEventListener('change', () => player?.setFollowPointer(pointer.checked && !motionPreference.matches));
@@ -665,10 +742,20 @@ async function pngFromSvg(svg, size) {
 }
 
 const photoBackground = document.getElementById('export-background');
-photoBackground.addEventListener('change', () => {
-    document.getElementById('export-color-field').hidden = photoBackground.value === 'transparent';
-    document.getElementById('export-color-end-field').hidden = !['linear','radial'].includes(photoBackground.value);
-});
+const photoColor = document.getElementById('export-color');
+const photoEndColor = document.getElementById('export-color-end');
+function syncPhotoPreview() {
+    const mode = photoBackground.value;
+    document.getElementById('export-color-field').hidden = mode === 'transparent';
+    document.getElementById('export-color-end-field').hidden = !['linear','radial'].includes(mode);
+    const colors = photoColor.value + ', ' + photoEndColor.value;
+    const backgrounds = {solid:photoColor.value, linear:'linear-gradient(to bottom right,' + colors + ')',
+        radial:'radial-gradient(circle,' + colors + ')'};
+    stage.parentElement.style.setProperty('--photo-backdrop',backgrounds[mode] || '#ffffff');
+}
+photoBackground.addEventListener('change',syncPhotoPreview);
+photoColor.addEventListener('input',syncPhotoPreview);
+photoEndColor.addEventListener('input',syncPhotoPreview);
 
 function addPhotoBackground(svg) {
     const background = photoBackground.value;

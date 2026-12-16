@@ -1,5 +1,5 @@
-import {clips, clipNames, validClip, sampleClipTrack} from './motion.js?v=10';
-import {expressionLabels, studioFaces, legacyFaceNames} from './expressions.js?v=10';
+import {clips, clipNames, validClip, sampleClipTrack} from './motion.js?v=11';
+import {expressionLabels, studioFaces, legacyFaceNames} from './expressions.js?v=11';
 
 const tracks = {
     position:{label:'Posisi', axes:['X','Y'], limits:[-3,3], rest:[0,0]},

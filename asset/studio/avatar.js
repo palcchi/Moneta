@@ -1,4 +1,4 @@
-import {clips, states, sampleClipTrack} from './motion.js?v=10';
+import {clips, states, sampleClipTrack} from './motion.js?v=11';
 
 const svgNS = 'http://www.w3.org/2000/svg';
 export const neutralFace = 'moneta-neutral';
@@ -8,6 +8,8 @@ export const surfacePresets = Object.fromEntries(Object.entries({
 }).map(([type,[width,height,depth,roundness]])=>[type,{type,width,height,depth,roundness}]));
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 const mix=(a,b,t)=>a+(b-a)*t;
+const smooth=t=>t*t*(3-2*t);
+const shortAngle=(a,b)=>a+((((b-a+180)%360)+360)%360-180);
 const degrees=Math.PI/180;
 let nextAvatarId=0;
 function svg(tag, attributes={}) {
@@ -140,6 +142,9 @@ export function createAvatar(target,options) {
     let currentOrder=[];
     const media=matchMedia('(prefers-reduced-motion: reduce)');
     let deliberateMotion=false;
+    let transition=null, lastPose=null;
+    let transitionAge=1;
+    let nextBlink=2.7, blinkStart=-1;
 
     function build() {
         pieces=[{surface:character.body.primary, position:[0,0,0], rotation:[0,0,0],
@@ -178,20 +183,34 @@ export function createAvatar(target,options) {
         const selected=active || clips[states[state].clips[stateIndex]];
         const tracks=selected.tracks;
         const sample=(name,rest)=>tracks[name]?.length ? sampleClipTrack(tracks[name],time) : rest;
-        const blend=clamp(idleAge/.35,0,1);
+        const blend=smooth(clamp(idleAge/.35,0,1));
         const from=idleOffset(state==='idle'&&!active?previousIdle:null);
         const [sway,rise,stretch,bigEyes]=idleOffset(state==='idle'&&!active?idle:null).map((n,i)=>mix(from[i],n,blend));
-        const [dx,dy]=fixedView?[0,0]:sample('position',[0,0]);
-        const [sx,sy]=fixedView?[1,1]:sample('squash',[1,1]);
-        const zoom=(fixedView?1:sample('scale',[1])[0])*.86;
-        const rotation=[...(fixedView || sample('rotation',[0,0,0]))];
+        const pose={
+            position:sample('position',[0,0]),
+            squash:sample('squash',[1,1]),
+            zoom:sample('scale',[1])[0],
+            rotation:sample('rotation',[0,0,0])
+        };
+        if (transition && !fixedView && !seek && transitionAge<.32) {
+            const easing=smooth(clamp(transitionAge/.32,0,1));
+            pose.position=pose.position.map((value,i)=>mix(transition.position[i],value,easing));
+            pose.squash=pose.squash.map((value,i)=>mix(transition.squash[i],value,easing));
+            pose.rotation=pose.rotation.map((value,i)=>mix(transition.rotation[i],shortAngle(transition.rotation[i],value),easing));
+            pose.zoom=mix(transition.zoom,pose.zoom,easing);
+        }
+        if (!fixedView) lastPose=pose;
+        const [dx,dy]=fixedView?[0,0]:pose.position;
+        const [sx,sy]=fixedView?[1,1]:pose.squash;
+        const zoom=(fixedView?1:pose.zoom)*.86;
+        const rotation=[...(fixedView || pose.rotation)];
         let lift=0;
         if (!fixedView && gesture) {
             const phase=clamp(gestureAge/(gesture==='spin'?.72:.53),0,1);
             const beat=Math.sin(Math.PI*phase);
-            if (gesture==='spin') rotation[1]+=360*phase;
-            if (gesture==='nod') rotation[0]+=21*Math.sin(phase*2*Math.PI)*beat;
-            if (gesture==='bounce') lift=beat*.27;
+            if (gesture==='spin') rotation[1]+=360*smooth(phase);
+            if (gesture==='nod') rotation[0]+=25*Math.sin(phase*2*Math.PI)*beat;
+            if (gesture==='bounce') lift=beat**1.55*.34;
             if (phase===1) gesture=null;
         }
         if (!fixedView) {
@@ -235,10 +254,15 @@ export function createAvatar(target,options) {
         const blinkKey=keys.filter(key=>key.v==='blink').at(-1);
         const blinkTime=blinkKey ? time-blinkKey.t : Infinity;
         const blink=blinkTime<.17 ? Math.sin(blinkTime/.17*Math.PI) : 0;
-        const automaticBlink=!fixedView && !active && !media.matches ?
-            Math.max(0,1-Math.abs((elapsed%4.8)-4.65)/.085):0;
+        if (elapsed>=nextBlink) {
+            blinkStart=elapsed;
+            nextBlink=elapsed+3.3+1.15*(.5+.5*Math.sin(elapsed*1.74));
+        }
+        const blinkPhase=(elapsed-blinkStart)/.17;
+        const automaticBlink=!fixedView && !active && !media.matches && blinkPhase>=0 && blinkPhase<=1
+            ? Math.sin(Math.PI*blinkPhase)**1.5 : 0;
         const lids=Math.max(blink,automaticBlink,fixedView?0:sample('lids',[0])[0]);
-        const open=clamp((1-.87*lids)*(1-.76*Math.sin(shift*Math.PI)),.1,1);
+        const open=clamp((1-.89*lids)*(1-.94*Math.sin(smooth(shift)*Math.PI)**1.4),.055,1);
         const normal=rotate([0,0,1]);
         faceGroup.setAttribute('visibility',normal[2]>.09?'visible':'hidden');
         const faceConfig=character.face, surface=character.body.primary;
@@ -248,7 +272,8 @@ export function createAvatar(target,options) {
         const pointGap=width*.17*faceConfig.eyes.gap;
         const y=faceConfig.eyes.shiftY*height*.5;
         const eyeSize=clamp(sample('eyeSize',[1])[0]+bigEyes,.2,3);
-        const eyeWidth=.63*(width/240)*faceConfig.eyes.width*eyeSize;
+        const eyeWidth=.68*(width/240)*faceConfig.eyes.width*eyeSize;
+        const sideWeight=clamp(Math.sin(rotation[1]*degrees)*.22,-.22,.22);
         const eyeHeight=.63*(height/240)*faceConfig.eyes.height*open*eyeSize;
         const [centerX,centerY]=place(0,0);
         const [basisX,basisY]=place(1,0), [basisU,basisV]=place(0,1);
@@ -256,8 +281,8 @@ export function createAvatar(target,options) {
         faceGroup.setAttribute('fill',character.colors.eyes);
         updateEye(left,marks.left);
         updateEye(right,marks.right || marks.left);
-        left.group.setAttribute('transform',`translate(${-pointGap} ${y}) scale(${eyeWidth} ${eyeHeight}) translate(-50 -50)`);
-        right.group.setAttribute('transform',`translate(${pointGap} ${y}) scale(${marks.right?eyeWidth:-eyeWidth} ${eyeHeight}) translate(-50 -50)`);
+        left.group.setAttribute('transform',`translate(${-pointGap} ${y}) scale(${eyeWidth*(1-sideWeight)} ${eyeHeight}) translate(-50 -50)`);
+        right.group.setAttribute('transform',`translate(${pointGap} ${y}) scale(${(marks.right?eyeWidth:-eyeWidth)*(1+sideWeight)} ${eyeHeight}) translate(-50 -50)`);
         const n=faceConfig.nose;
         if (n?.enabled) {
             const {x,y,width:w,height:h}=n;
@@ -267,23 +292,30 @@ export function createAvatar(target,options) {
         const m=faceConfig.mouth;
         if (m?.enabled) {
             const {x,y,width:w,height:h}=m;
-            const smile=faceSpec?.smile || 0;
+            const smile=mix(faces[previousFace]?.smile || 0,faces[visibleFace]?.smile || 0,smooth(shift));
             const curve=(smile || .35)*h;
             mouth.setAttribute('d',m.shape==='ellipse'?`M${x-w/2} ${y}a${w/2} ${h/2} 0 1 0 ${w} 0a${w/2} ${h/2} 0 1 0 ${-w} 0Z`:
                 `M${x-w/2} ${y-curve/2}Q${x} ${y+curve} ${x+w/2} ${y-curve/2}Q${x} ${y+curve+h*.48} ${x-w/2} ${y-curve/2}Z`);
         } else mouth.removeAttribute('d');
         if (active) options.onClipFrame?.(time);
+        options.onProgress?.(selected.name,time,selected.duration);
+    }
+
+    function blendNextPose() {
+        transition=lastPose;
+        transitionAge=0;
     }
 
     function tick(now) {
         if (destroyed) return;
         const delta=lastTime===undefined?0:Math.min(.05,(now-lastTime)/1000);
         lastTime=now;
-        elapsed+=delta; idleAge+=delta; faceAge+=delta; gestureAge+=delta;
+        elapsed+=delta; idleAge+=delta; faceAge+=delta; gestureAge+=delta; transitionAge+=delta;
         const selected=active || clips[states[state].clips[stateIndex]];
         time+=delta;
         if (time>=selected.duration) {
             time%=selected.duration;
+            blendNextPose();
             if (!active) {
                 const definition=states[state];
                 stateIndex=(stateIndex+1)%definition.clips.length;
@@ -322,13 +354,18 @@ export function createAvatar(target,options) {
     refresh();
     return {
         setCharacter(next,label){character=next;host.setAttribute('aria-label',label);build();draw(paused);},
-        setState(name){state=Object.hasOwn(states,name)?name:'idle';active=null;stateIndex=0;time=0;draw(paused);refresh();},
+        setState(name){
+            blendNextPose();
+            state=Object.hasOwn(states,name)?name:'idle';
+            active=null;stateIndex=0;time=0;
+            draw(paused);refresh();
+        },
         setIdleMotion(motion){previousIdle=idle;idle=motion;idleAge=0;},
         setFace(name){face=name;draw(paused || Boolean(fixedView));},
         setConstructionView(angles){fixedView=angles;if(angles)stop();draw(true);refresh();},
         setLookAt(point){manualAim=aim=point;if(paused){gaze=point||[0,0];draw(true);}},
         setFollowPointer(enabled){follow=enabled;if(!follow)aim=manualAim;},
-        seekClip(clip,seconds){active=clip;time=clamp(seconds,0,clip.duration);draw(true);},
+        seekClip(clip,seconds){transition=null;active=clip;time=clamp(seconds,0,clip.duration);draw(true);},
         pause(){paused=true;stop();},
         resume(explicit){paused=false;deliberateMotion=Boolean(explicit);refresh();},
         poke(name){gesture=name;gestureAge=0;},

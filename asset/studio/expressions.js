@@ -1,4 +1,4 @@
-import {createAvatar} from './avatar.js?v=10';
+import {createAvatar} from './avatar.js?v=11';
 
 const originals = [
     ['moneta-neutral','Netral','M31 29 Q31 12 50 12 Q69 12 69 29 L69 74 Q69 89 50 89 Q31 89 31 74Z',0],
@@ -68,6 +68,8 @@ export function setupExpressions(character, onChoose) {
     const extrasDisclosure = document.getElementById('face-extras');
     const buttons = [];
     let active = null;
+    let signature = JSON.stringify(character);
+    let avatar = character;
 
     function addChoices(container, choices) {
         for (const [name, label] of choices) {
@@ -82,14 +84,14 @@ export function setupExpressions(character, onChoose) {
                 button.style.setProperty('--face-sway', motion.sway * 22 + 'px');
                 button.style.setProperty('--face-stretch', 1 + motion.squash * 0.52);
             }
-            button.append(expressionPreview(character, name), label);
+            button.append(expressionPreview(avatar, name), label);
             button.addEventListener('click', () => {
                 active = name || null;
-                buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+                buttons.forEach(item => item.button.setAttribute('aria-pressed', String(item.button === button)));
                 currentLabel.textContent = label;
                 onChoose(active);
             });
-            buttons.push(button);
+            buttons.push({button,name});
             container.append(button);
         }
     }
@@ -100,4 +102,14 @@ export function setupExpressions(character, onChoose) {
             addChoices(extrasGallery, Object.entries(extraLabels));
         }
     });
+    return function updatePreview(next) {
+        const nextSignature = JSON.stringify(next);
+        if (nextSignature === signature) return;
+        signature = nextSignature;
+        avatar = next;
+        for (const {button,name} of buttons) {
+            const icon = button.querySelector('.face-thumbnail');
+            icon.replaceWith(expressionPreview(avatar,name));
+        }
+    };
 }
